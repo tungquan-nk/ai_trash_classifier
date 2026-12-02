@@ -1,102 +1,102 @@
 # AI Trash Classifier Backend
 
-This FastAPI service accepts an image and returns the highest-scoring trash
-labels from the configured ResNet18 V2 classifier. The model is loaded during
-application startup and reused for prediction requests.
+Dịch vụ FastAPI này nhận một ảnh và trả về các nhãn rác có điểm cao nhất từ
+bộ phân loại ResNet18 V2 đã được cấu hình. Model được nạp một lần khi ứng dụng
+khởi động và được dùng lại cho các request dự đoán.
 
-## Setup
+## Cài đặt
 
-Developed and verified with Python 3.11.5 on Windows 10.
+Đã phát triển và kiểm tra với Python 3.11.5 trên Windows 10.
 
-From the project root, create and activate a virtual environment:
+Từ thư mục gốc của project, tạo và kích hoạt môi trường ảo:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-On macOS/Linux:
+Trên macOS/Linux:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
 
-Install the backend dependencies from the project root:
+Cài các dependency của backend, chạy từ thư mục gốc của project:
 
 ```bash
 python -m pip install -r backend/requirements.txt
 ```
 
-The requirements pin `torch==2.15.0` and `torchvision==0.29.2`. The team's
-default is a CPU build. Do not switch to a CUDA build or mix CPU and CUDA
-builds.
+File requirements ghim `torch==2.15.0` và `torchvision==0.29.2`. Mặc định của
+nhóm là bản CPU. Không tự chuyển sang bản CUDA và không trộn bản CPU với bản
+CUDA.
 
-## Configuration
+## Cấu hình
 
-Relative model paths are resolved from the project root; absolute paths remain
-absolute.
+Đường dẫn model tương đối được tính từ thư mục gốc của project; đường dẫn tuyệt
+đối được giữ nguyên.
 
-| Environment variable | Default | Meaning |
+| Biến môi trường | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet18_v2_best.pth` | ResNet18 V2 checkpoint file. |
-| `MODEL_CLASSES_PATH` | `artifacts/resnet18_v2_classes.json` | JSON list of model labels in output-index order. |
-| `MODEL_DEVICE` | `auto` | Device selection: `auto`, `cpu`, or `cuda`. |
-| `MODEL_TOP_K` | `3` | Positive integer number of predictions requested. |
-| `MAX_UPLOAD_BYTES` | `10 MiB` | Positive integer upload limit for the image file. |
+| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet18_v2_best.pth` | File checkpoint ResNet18 V2. |
+| `MODEL_CLASSES_PATH` | `artifacts/resnet18_v2_classes.json` | Danh sách JSON các nhãn của model, theo thứ tự chỉ số đầu ra. |
+| `MODEL_DEVICE` | `auto` | Chọn thiết bị: `auto`, `cpu` hoặc `cuda`. |
+| `MODEL_TOP_K` | `3` | Số nguyên dương: số dự đoán được yêu cầu. |
+| `MAX_UPLOAD_BYTES` | `10 MiB` | Số nguyên dương: giới hạn kích thước file ảnh tải lên. |
 
-The decoded image limit is 10,000 pixels in width, 10,000 pixels in height,
-and 25,000,000 pixels total. The complete `/api/predict` request body is
-limited to `MAX_UPLOAD_BYTES + 1 MiB` to allow for multipart framing and part
-headers. The middleware counts the received body bytes even when
-`Content-Length` is missing; `Content-Length` is only used for an early
-rejection. The request body is spooled to a temporary file after 1 MiB in
-memory.
+Giới hạn ảnh sau khi giải mã là 10,000 pixel chiều rộng, 10,000 pixel chiều
+cao và tổng cộng 25,000,000 pixel. Toàn bộ body của request `/api/predict` bị
+giới hạn ở `MAX_UPLOAD_BYTES + 1 MiB` để chừa chỗ cho phần khung multipart và
+header của từng part. Middleware đếm số byte body thực tế nhận được, kể cả khi
+thiếu `Content-Length`; `Content-Length` chỉ dùng để từ chối sớm. Body của
+request được ghi ra file tạm sau khi vượt 1 MiB trong bộ nhớ.
 
-### Changing the model files
+### Đổi file model
 
-Change `MODEL_CHECKPOINT_PATH` and `MODEL_CLASSES_PATH` together so they refer
-to a matching checkpoint and class list. The backend loads only the configured
-paths: it does not fall back to another file or select the newest checkpoint.
-The class JSON list defines the only mapping from model output index to label:
-`classes[index]`. Keep its order as produced for the model; the backend does
-not sort it. The classifier output layer size is taken from the JSON list, and
-a checkpoint that does not load with that size causes startup to fail.
+Phải đổi `MODEL_CHECKPOINT_PATH` và `MODEL_CLASSES_PATH` cùng lúc để chúng trỏ
+tới một checkpoint và một danh sách class khớp nhau. Backend chỉ nạp đúng các
+đường dẫn đã cấu hình: không tự chuyển sang file khác và không tự chọn
+checkpoint mới nhất. Danh sách class JSON là ánh xạ duy nhất từ chỉ số đầu ra
+của model sang nhãn: `classes[index]`. Giữ nguyên thứ tự như lúc tạo ra cho
+model; backend không sắp xếp lại. Kích thước lớp đầu ra của bộ phân loại được
+lấy từ độ dài danh sách JSON, và nếu checkpoint không nạp được với kích thước
+đó thì khởi động thất bại.
 
-### Device selection
+### Chọn thiết bị
 
-`MODEL_DEVICE=auto` selects CUDA when PyTorch reports CUDA as available and
-otherwise selects CPU. `MODEL_DEVICE=cuda` causes startup to fail if CUDA is
-unavailable. The CUDA path has not been verified on any of the team's machines;
-confirm that a compatible GPU and driver are available before selecting it.
+`MODEL_DEVICE=auto` chọn CUDA khi PyTorch báo CUDA khả dụng, ngược lại chọn
+CPU. `MODEL_DEVICE=cuda` làm khởi động thất bại nếu CUDA không khả dụng. Đường
+chạy CUDA chưa được kiểm chứng trên máy nào của nhóm; hãy xác nhận có GPU và
+driver tương thích trước khi chọn.
 
-## Run the server
+## Chạy server
 
-From the project root, with the virtual environment active:
+Từ thư mục gốc của project, khi môi trường ảo đang được kích hoạt:
 
 ```bash
 python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-The interactive API documentation is at `http://127.0.0.1:8000/docs`.
+Tài liệu API tương tác ở `http://127.0.0.1:8000/docs`.
 
-### Startup behavior
+### Hành vi khi khởi động
 
-The application loads the model once in its startup lifespan, before serving
-requests. It does not load the model inside a prediction request. If loading
-fails, startup fails and the process does not serve requests.
+Ứng dụng nạp model một lần trong lifespan khởi động, trước khi phục vụ
+request. Nó không nạp model bên trong request dự đoán. Nếu nạp thất bại thì
+khởi động thất bại và tiến trình không phục vụ request nào.
 
-With the Uvicorn command above, startup failure exits with code `3` for an
-exception raised in the lifespan, including `ModelFileError`, `ModelLoadError`,
-or `ModelConfigurationError`. A configuration error raised while importing
-`config.py` exits with code `1`; this includes invalid `MODEL_DEVICE`,
-`MODEL_TOP_K`, or `MAX_UPLOAD_BYTES` values.
+Với lệnh Uvicorn ở trên, khởi động thất bại thoát với mã `3` khi có ngoại lệ
+ném ra trong lifespan, gồm `ModelFileError`, `ModelLoadError` hoặc
+`ModelConfigurationError`. Lỗi cấu hình ném ra lúc import `config.py` thoát với
+mã `1`; gồm cả các giá trị sai của `MODEL_DEVICE`, `MODEL_TOP_K` hoặc
+`MAX_UPLOAD_BYTES`.
 
-## Endpoints
+## Endpoint
 
 ### `GET /health`
 
-Returns `200` with:
+Trả `200` với:
 
 ```json
 {"status": "ok"}
@@ -104,63 +104,62 @@ Returns `200` with:
 
 ### `POST /api/predict`
 
-Send `multipart/form-data` with the image in the `file` field. A successful
-response contains the original filename and up to `MODEL_TOP_K` predictions:
+Gửi `multipart/form-data` với ảnh nằm trong field `file`. Response thành công
+chứa tên file gốc và tối đa `MODEL_TOP_K` dự đoán:
 
 ```json
 {"filename": "Cardboard_115.jpg", "predictions": [{"label": "cardboard", "confidence": 0.9999860525131226}, {"label": "glass", "confidence": 6.912132903380552e-06}, {"label": "plastic", "confidence": 6.756355105608236e-06}]}
 ```
 
-`MODEL_TOP_K` defaults to `3`. The response count is capped at the number of
-labels in the class JSON; for example, `MODEL_TOP_K=10` with six classes
-returns six predictions. Predictions are ordered by decreasing confidence.
+`MODEL_TOP_K` mặc định là `3`. Số phần tử trả về bị cắt theo số nhãn trong
+class JSON; ví dụ `MODEL_TOP_K=10` với sáu class trả về sáu dự đoán. Các dự
+đoán được sắp theo confidence giảm dần.
 
-### Error responses
+### Response lỗi
 
-Errors use a JSON object with a `detail` string.
+Lỗi dùng một đối tượng JSON có chuỗi `detail`.
 
-| Status | `detail` | When it occurs |
+| Status | `detail` | Khi nào xảy ra |
 | --- | --- | --- |
-| `400` | `Uploaded file is empty.` | The uploaded file has no bytes. |
-| `400` | `Uploaded file is not a valid image.` | The uploaded bytes cannot be decoded as an image. |
-| `413` | `Image exceeds the upload size limit.` | The image file is larger than `MAX_UPLOAD_BYTES`. |
-| `413` | `Image dimensions exceed the supported limits.` | The decoded image exceeds a width, height, or total-pixel limit. |
-| `413` | `Request body exceeds the total upload size limit.` | The full `/api/predict` request body exceeds `MAX_UPLOAD_BYTES + 1 MiB`. |
-| `422` | `Request is missing required fields or is malformed.` | The required `file` field is missing or the request is malformed. |
-| `500` | `Internal server error.` | An unexpected server error occurs; details are logged server-side. |
-| `503` | `Prediction is unavailable: the model is not loaded.` | Defensive internal state when prediction is called without a loaded model. |
+| `400` | `Uploaded file is empty.` | File tải lên không có byte nào. |
+| `400` | `Uploaded file is not a valid image.` | Các byte tải lên không giải mã được thành ảnh. |
+| `413` | `Image exceeds the upload size limit.` | File ảnh lớn hơn `MAX_UPLOAD_BYTES`. |
+| `413` | `Image dimensions exceed the supported limits.` | Ảnh sau khi giải mã vượt giới hạn chiều rộng, chiều cao hoặc tổng số pixel. |
+| `413` | `Request body exceeds the total upload size limit.` | Toàn bộ body của request `/api/predict` vượt `MAX_UPLOAD_BYTES + 1 MiB`. |
+| `422` | `Request is missing required fields or is malformed.` | Thiếu field `file` bắt buộc hoặc request sai định dạng. |
+| `500` | `Internal server error.` | Có lỗi bất ngờ ở server; chi tiết được ghi log phía server. |
+| `503` | `Prediction is unavailable: the model is not loaded.` | Trạng thái phòng vệ nội bộ khi gọi dự đoán mà model chưa được nạp. |
 
-The `503` response is a defensive internal state. Because startup is
-fail-fast, it is not expected while the server is running. Clients should
-handle it with their general `5xx` error handling and do not need separate
-logic for `503`.
+Response `503` là trạng thái phòng vệ nội bộ. Vì khởi động theo kiểu fail-fast
+nên không kỳ vọng nó xảy ra khi server đang chạy. Client nên xử lý nó bằng
+cách xử lý lỗi `5xx` chung, không cần logic riêng cho `503`.
 
-Other HTTP exceptions, including an unknown path or unsupported method, pass
-through the HTTP exception handler: it preserves the status and returns the
-exception's string detail in the same JSON shape.
+Các ngoại lệ HTTP khác, gồm đường dẫn không tồn tại hoặc method không được hỗ
+trợ, đi qua handler ngoại lệ HTTP: handler giữ nguyên status và trả chuỗi
+detail của ngoại lệ trong cùng định dạng JSON.
 
-## Image preprocessing
+## Tiền xử lý ảnh
 
-For inference, the backend applies this pipeline:
+Khi suy luận, backend áp dụng pipeline sau:
 
 `convert("RGB")` -> `Resize(256)` -> `CenterCrop(224)` -> `ToTensor()` ->
 `Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])`.
 
-This matches the deterministic evaluation preprocessing in the training code
-and the preprocessing in the project app. The backend does not apply
-`exif_transpose`; for an image whose rotation is stored in EXIF metadata, the
-model sees the stored pixel orientation. Changing this behavior is a decision
-for the AI team.
+Pipeline này khớp với tiền xử lý đánh giá có tính xác định trong code huấn
+luyện và với tiền xử lý trong app của project. Backend không áp dụng
+`exif_transpose`; với ảnh có hướng xoay lưu trong metadata EXIF, model nhìn
+thấy ảnh theo hướng pixel đã lưu. Việc thay đổi hành vi này do nhóm AI quyết
+định.
 
-## Nginx reverse proxy example
+## Ví dụ reverse proxy Nginx
 
-With the default `MAX_UPLOAD_BYTES` of 10 MiB, `client_max_body_size 11m`
-allows the 10 MiB file plus the application's 1 MiB request-body allowance.
-The application still enforces its own total-body limit. If
-`MAX_UPLOAD_BYTES` changes, set the proxy limit to at least
-`MAX_UPLOAD_BYTES + 1 MiB`.
+Với `MAX_UPLOAD_BYTES` mặc định là 10 MiB, `client_max_body_size 11m` cho phép
+file 10 MiB cộng với phần dư 1 MiB của body request mà ứng dụng chừa ra. Ứng
+dụng vẫn tự áp giới hạn tổng body của nó. Nếu `MAX_UPLOAD_BYTES` thay đổi, hãy
+đặt giới hạn ở proxy ít nhất bằng `MAX_UPLOAD_BYTES + 1 MiB`.
 
-The proxy timeout settings help limit resource use by slow clients.
+Các thiết lập timeout của proxy giúp hạn chế việc client chậm chiếm tài
+nguyên.
 
 ```nginx
 location / {
@@ -171,24 +170,25 @@ location / {
 }
 ```
 
-## Tests
+## Test
 
-With the project-root virtual environment active, run from the project root:
+Khi môi trường ảo ở thư mục gốc của project đang được kích hoạt, chạy từ thư
+mục gốc của project:
 
 ```bash
 python -m pytest backend/tests
 ```
 
-From `backend/` on Windows, use:
+Từ `backend/` trên Windows, dùng:
 
 ```powershell
 ..\.venv\Scripts\python.exe -m pytest tests
 ```
 
-The real-checkpoint test is skipped by default. To enable it, set
+Test dùng checkpoint thật mặc định bị bỏ qua. Để bật, đặt
 `RUN_REAL_MODEL_TESTS=1`:
 
-PowerShell, from the project root:
+PowerShell, từ thư mục gốc của project:
 
 ```powershell
 $env:RUN_REAL_MODEL_TESTS = "1"
@@ -196,22 +196,22 @@ python -m pytest backend/tests/test_real_model.py -v
 Remove-Item Env:RUN_REAL_MODEL_TESTS
 ```
 
-Remove the variable after this run so a later `pytest` command does not
-unintentionally run the real-model test.
+Hãy gỡ biến này sau lần chạy đó để lệnh `pytest` về sau không vô tình chạy
+test model thật.
 
-bash, from the project root:
+bash, từ thư mục gốc của project:
 
 ```bash
 RUN_REAL_MODEL_TESTS=1 python -m pytest backend/tests/test_real_model.py -v
 ```
 
-The test needs image files under `datasets/split_v2/test/<class>/`. Dataset
-image files are ignored by Git, so they must be present in the local checkout.
+Test này cần các file ảnh trong `datasets/split_v2/test/<class>/`. Các file ảnh
+dataset bị Git bỏ qua, nên chúng phải có sẵn trong bản checkout trên máy.
 
-## Known limitations
+## Giới hạn đã biết
 
-- CORS is not configured by this backend.
-- The CUDA path has not been verified on a team machine; confirm GPU and driver
-  availability before using it.
-- Concurrent use has only had a light check with four parallel requests. There
-  is no lock around inference, and this is not a load-capacity guarantee.
+- Backend này không cấu hình CORS.
+- Đường chạy CUDA chưa được kiểm chứng trên máy nào của nhóm; hãy xác nhận có
+  GPU và driver trước khi dùng.
+- Việc dùng đồng thời mới được kiểm tra nhẹ với bốn request song song. Không có
+  lock quanh bước suy luận, và đây không phải bảo đảm về khả năng chịu tải.
