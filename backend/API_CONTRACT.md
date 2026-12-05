@@ -344,3 +344,4 @@ Xóa một bản ghi lịch sử. **Chỉ chủ sở hữu bản ghi mới đư�
 | `JWT_SECRET_KEY` | Giá trị dev-only cục bộ (bắt buộc đặt env thật khi deploy) | Khóa bí mật ký HS256 JWT (khuyến nghị >= 32 ký tự). Không commit khóa thật vào Git. |
 | `JWT_EXPIRE_MINUTES` | `1440` (24 giờ) | Số nguyên dương: thời hạn sống của access token (phút). |
 | `CORS_ALLOW_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Danh sách origin được phép gọi cross-origin, phân tách bởi dấu phẩy. |
+| `FRONTEND_DIST_DIR` | `<PROJECT_ROOT>/frontend/dist` | Thư mục build tĩnh của Frontend (`index.html` + `assets/`). Khi tồn tại, FastAPI tự phục vụ SPA cùng origin (`python run_server.py` hoặc `uvicorn`) và gắn các HTTP security header cơ bản (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), trong khi `/api/*` không khớp vẫn luôn trả JSON `404`. |

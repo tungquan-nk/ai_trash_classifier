@@ -23,6 +23,7 @@ DEFAULT_JWT_SECRET_KEY = "ecosort-dev-secret-key-change-me-in-production"
 DEFAULT_JWT_ALGORITHM = "HS256"
 DEFAULT_JWT_EXPIRE_MINUTES = 1440
 DEFAULT_CORS_ALLOW_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+DEFAULT_FRONTEND_DIST_DIR = "frontend/dist"
 
 
 def _resolve_project_path(raw_path: str) -> Path:
@@ -131,3 +132,6 @@ JWT_SECRET_KEY = _get_jwt_secret_key()
 JWT_ALGORITHM = DEFAULT_JWT_ALGORITHM
 JWT_EXPIRE_MINUTES = _get_jwt_expire_minutes()
 CORS_ALLOW_ORIGINS = _get_cors_allow_origins()
+FRONTEND_DIST_DIR = _resolve_project_path(
+    os.getenv("FRONTEND_DIST_DIR", DEFAULT_FRONTEND_DIST_DIR)
+)
