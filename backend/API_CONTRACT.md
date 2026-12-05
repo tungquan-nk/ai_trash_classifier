@@ -4,9 +4,9 @@
 
 Tài liệu này mô tả hợp đồng mà backend hiện đang cung cấp; mã nguồn là nguồn sự thật (`backend/app/api/routes/predictions.py:60-88`, `backend/app/schemas/prediction.py:6-25`). OpenAPI JSON và Swagger UI của FastAPI có tại `/openapi.json` và `/docs`; cả hai đều trả HTTP 200 trong một lần kiểm tra HTTP cục bộ.
 
-## 2. Origin
+## 2. Origin & CORS
 
-Backend không cấu hình CORS (tìm `cors|allow_origins` trong `backend/app` không ra kết quả nào). Client trên trình duyệt phải gọi API cùng origin với trang. Reverse proxy phải chuyển tiếp `/api/predict` và, nếu cần, `/health` mà không thay đổi; phải giữ nguyên `Content-Type` multipart cùng `boundary` của nó, và cho phép body request tối thiểu `MAX_UPLOAD_BYTES + 1 MiB` (`backend/app/core/config.py:7-8,85-86`; xem `backend/README.md` về cấu hình). Tài liệu này không quy định cấu hình proxy cụ thể.
+Backend hỗ trợ CORS có kiểm soát thông qua biến môi trường `CORS_ALLOW_ORIGINS` (danh sách origin phân tách bằng dấu phẩy; mặc định cho dev cục bộ: `http://localhost:5173,http://127.0.0.1:5173`). Khi triển khai production hoặc dùng Vite dev proxy, client nên gọi API cùng origin qua reverse proxy. Reverse proxy phải chuyển tiếp `/api/*` và, nếu cần, `/health` mà không thay đổi; phải giữ nguyên `Content-Type` multipart cùng `boundary` của nó, và cho phép body request tối thiểu `MAX_UPLOAD_BYTES + 1 MiB` (`backend/app/core/config.py`; xem `backend/README.md` về cấu hình). Tài liệu này không quy định cấu hình proxy cụ thể.
 
 ## 3. Health
 
@@ -106,3 +106,241 @@ if (!response.ok) throw new Error(`Prediction failed (${response.status})`);
 const result = await response.json();
 const { label, confidence } = result.predictions[0];
 ```
+
+---
+
+## 13. Mở rộng V1: Xác thực người dùng (Auth JWT)
+
+Tất cả các endpoint mới đều giữ nguyên định dạng lỗi nhất quán `{"detail": "..."}`. Không bao giờ trả `password` hoặc `password_hash` trong bất kỳ response nào.
+
+### 13.1 `POST /api/auth/register`
+
+Tạo tài khoản mới với mật khẩu băm bằng `bcrypt` và trả ngay JWT access token.
+
+- **Request JSON:**
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "secret123",
+    "full_name": "Nguyen Van A"
+  }
+  ```
+  - `email`: email hợp lệ (tự động `strip()` và chuyển chữ thường).
+  - `password`: chuỗi độ dài từ `6` ký tự trở lên và độ dài UTF-8 tối đa `72` byte (giới hạn an toàn của `bcrypt`).
+  - `full_name`: chuỗi tùy chọn (mặc định `""`, tối đa `100` ký tự sau khi `strip()`).
+- **Response `201 Created`:**
+  ```json
+  {
+    "access_token": "<jwt>",
+    "token_type": "bearer",
+    "user": {
+      "id": 1,
+      "email": "user@example.com",
+      "full_name": "Nguyen Van A",
+      "created_at": "2026-12-05T05:10:00Z"
+    }
+  }
+  ```
+- **Lỗi:**
+  - `409 Conflict`: `{"detail": "Email is already registered."}`
+  - `422 Unprocessable Entity`: `{"detail": "Request is missing required fields or is malformed."}`
+
+### 13.2 `POST /api/auth/login`
+
+Xác thực bằng email + mật khẩu và cấp JWT (HS256).
+
+- **Request JSON:**
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "secret123"
+  }
+  ```
+- **Response `200 OK`:** Cùng cấu trúc `AuthTokenResponse` như `/api/auth/register`.
+- **Lỗi:**
+  - `401 Unauthorized`: `{"detail": "Invalid email or password."}`
+  - `422 Unprocessable Entity`: `{"detail": "Request is missing required fields or is malformed."}`
+
+### 13.3 `GET /api/auth/me`
+
+Lấy thông tin người dùng hiện tại từ header `Authorization: Bearer <access_token>`.
+
+- **Response `200 OK`:**
+  ```json
+  {
+    "id": 1,
+    "email": "user@example.com",
+    "full_name": "Nguyen Van A",
+    "created_at": "2026-12-05T05:10:00Z"
+  }
+  ```
+- **Lỗi:**
+  - `401 Unauthorized`: `{"detail": "Not authenticated."}` (thiếu header/Bearer) hoặc `{"detail": "Invalid or expired token."}` (token sai chữ ký, hết hạn hoặc user không tồn tại).
+
+---
+
+## 14. Quy ước Đơn giá & Validation cho Lịch sử phân loại
+
+- Tập nhãn `label` hợp lệ (6 lớp chuẩn của model): `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`.
+- `quantity`: số thực hữu hạn, bắt buộc `0 < quantity <= 1,000,000` (tránh tràn số nguyên 64-bit của SQLite).
+- `unit`: bắt buộc thuộc `["item", "kg"]`.
+- `confidence`: số thực hữu hạn trong `[0.0, 1.0]`.
+- Bảng đơn giá tham chiếu chuẩn (VND — đồng bộ với `docs/UI_DESIGN_IFML.md`):
+
+| `label` | `recyclable` | `item` (VND / cái, chai, lon, thùng, xấp) | `kg` (VND / kg) |
+| --- | --- | ---: | ---: |
+| `plastic` | `true` | `500` | `8000` |
+| `metal` | `true` | `1200` | `22000` |
+| `cardboard` | `true` | `1000` | `3500` |
+| `paper` | `true` | `500` | `3000` |
+| `glass` | `true` | `1000` | `2000` |
+| `trash` | `false` | `0` | `0` |
+
+- **Tính `estimated_value`:** Backend là nguồn sự thật (source of truth), tính `estimated_value` bằng làm tròn số học nửa-lên (`ROUND_HALF_UP`, nhất quán với `Math.round` của JavaScript) từ `quantity * unit_price` (số nguyên VND, `>= 0`). Trường `estimated_value` trong request `POST /api/history` là **tùy chọn** (nếu client gửi kèm thì phải `>= 0` và hữu hạn; server luôn lưu giá trị chuẩn theo bảng đơn giá để đảm bảo nhất quán FE/BE và chống sửa giá).
+
+---
+
+## 15. Lịch sử Phân loại & Tổng hợp Giỏ ve chai (`/api/history`)
+
+Mọi endpoint `/api/history*` đều yêu cầu header `Authorization: Bearer <access_token>` (`401 Unauthorized` nếu không hợp lệ) và chỉ thao tác trên dữ liệu thuộc về người dùng hiện tại. Mọi mốc thời gian `created_at` được lưu và so sánh theo UTC, trả về định dạng ISO 8601 UTC (`...Z`).
+
+### 15.1 `POST /api/history`
+
+Lưu một phiên phân loại vào cơ sở dữ liệu của người dùng hiện tại.
+
+- **Request JSON:**
+  ```json
+  {
+    "label": "plastic",
+    "confidence": 0.94,
+    "quantity": 5,
+    "unit": "item",
+    "estimated_value": 2500,
+    "filename": "bottle.jpg",
+    "note": "Chai nước suối"
+  }
+  ```
+  - Bắt buộc: `label`, `confidence`, `quantity`, `unit`.
+  - Tùy chọn: `estimated_value` (`>= 0`), `filename` (tối đa 255 ký tự), `note` (tối đa 500 ký tự).
+- **Response `201 Created`:**
+  ```json
+  {
+    "id": 1,
+    "user_id": 1,
+    "label": "plastic",
+    "confidence": 0.94,
+    "quantity": 5.0,
+    "unit": "item",
+    "estimated_value": 2500,
+    "recyclable": true,
+    "filename": "bottle.jpg",
+    "note": "Chai nước suối",
+    "created_at": "2026-12-05T05:10:00Z"
+  }
+  ```
+- **Lỗi:** `401` (chưa đăng nhập), `422` (dữ liệu không hợp lệ: `quantity <= 0`, `unit` sai, `label` sai, `confidence` ngoài `[0, 1]`, `estimated_value < 0`).
+
+### 15.2 `GET /api/history`
+
+Lấy danh sách lịch sử phân loại của người dùng hiện tại (mới nhất trước: `created_at DESC, id DESC`), hỗ trợ lọc và phân trang.
+
+- **Query Parameters:**
+  - `period`: `week | month | year | all` (mặc định `all`). Cửa sổ trượt theo UTC: `week` = 7 ngày gần nhất, `month` = 30 ngày gần nhất, `year` = 365 ngày gần nhất, `all` = toàn bộ.
+  - `waste_type`: tùy chọn, thuộc 6 nhãn chuẩn (`cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`).
+  - `search`: tùy chọn, tìm kiếm không phân biệt hoa thường trên `label`, `filename`, `note`.
+  - `page`: số nguyên `>= 1` (mặc định `1`).
+  - `page_size`: số nguyên trong `[1, 100]` (mặc định `20`).
+- **Response `200 OK`:**
+  ```json
+  {
+    "items": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "label": "plastic",
+        "confidence": 0.94,
+        "quantity": 5.0,
+        "unit": "item",
+        "estimated_value": 2500,
+        "recyclable": true,
+        "filename": "bottle.jpg",
+        "note": "Chai nước suối",
+        "created_at": "2026-12-05T05:10:00Z"
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 1
+  }
+  ```
+
+### 15.3 `GET /api/history/summary`
+
+Tổng hợp tổng tiền tiết kiệm, thống kê tái chế, **Giỏ ve chai theo loại** (chỉ gom các loại có thể tái chế, loại trừ `trash`) và chuỗi theo ngày (`daily_series`) cho biểu đồ.
+
+- **Query Parameters:**
+  - `period`: `week | month | year | all` (mặc định `all`).
+  - `waste_type`: tùy chọn, thuộc 6 nhãn chuẩn.
+  - `search`: tùy chọn, tìm kiếm không phân biệt hoa thường (hỗ trợ Unicode tiếng Việt) trên `label`, `filename`, `note` để giữ KPI/biểu đồ đồng bộ với bảng lịch sử.
+  - `tz_offset_minutes`: tùy chọn, số nguyên trong `[-720, 840]` (mặc định `0` = UTC; ví dụ `420` cho `UTC+7` Việt Nam) dùng để gom nhóm cột ngày `daily_series` theo ngày lịch địa phương của client mà không ảnh hưởng cửa sổ trượt UTC của `period`.
+- **Response `200 OK`:**
+  ```json
+  {
+    "period": "month",
+    "total_estimated_value": 16900,
+    "total_sessions": 4,
+    "recyclable_sessions": 3,
+    "recyclable_rate": 0.75,
+    "total_items": 8.0,
+    "total_kg": 1.5,
+    "scrap_basket": [
+      {
+        "label": "plastic",
+        "session_count": 2,
+        "total_items": 5.0,
+        "total_kg": 1.5,
+        "total_estimated_value": 14500
+      },
+      {
+        "label": "metal",
+        "session_count": 1,
+        "total_items": 2.0,
+        "total_kg": 0.0,
+        "total_estimated_value": 2400
+      }
+    ],
+    "daily_series": [
+      {
+        "date": "2026-12-05",
+        "estimated_value": 16900,
+        "sessions": 4
+      }
+    ]
+  }
+  ```
+  - `recyclable_rate`: số thực trong `[0.0, 1.0]` (trả `0.0` khi `total_sessions == 0`).
+  - `scrap_basket`: sắp xếp theo `total_estimated_value DESC, label ASC`; không chứa `trash`.
+  - `daily_series`: sắp xếp tăng dần theo ngày `YYYY-MM-DD` (mặc định UTC hoặc đã dịch theo `tz_offset_minutes`).
+
+### 15.4 `DELETE /api/history/{id}`
+
+Xóa một bản ghi lịch sử. **Chỉ chủ sở hữu bản ghi mới được phép xóa.**
+
+- **Response thành công:** `204 No Content` (body rỗng).
+- **Lỗi:**
+  - `401 Unauthorized`: chưa đăng nhập hoặc token không hợp lệ.
+  - `403 Forbidden`: `{"detail": "Not authorized to delete this history record."}` (bản ghi tồn tại nhưng thuộc người dùng khác).
+  - `404 Not Found`: `{"detail": "History record not found."}` (không tồn tại bản ghi).
+  - `422 Unprocessable Entity`: `id` không phải số nguyên hợp lệ.
+
+---
+
+## 16. Biến môi trường bổ sung (Database, JWT, CORS)
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `DATABASE_URL` | `sqlite:///<PROJECT_ROOT>/backend/ecosort.db` | Chuỗi kết nối SQLAlchemy (hỗ trợ đường dẫn file SQLite hoặc `sqlite:///:memory:`). |
+| `JWT_SECRET_KEY` | Giá trị dev-only cục bộ (bắt buộc đặt env thật khi deploy) | Khóa bí mật ký HS256 JWT (khuyến nghị >= 32 ký tự). Không commit khóa thật vào Git. |
+| `JWT_EXPIRE_MINUTES` | `1440` (24 giờ) | Số nguyên dương: thời hạn sống của access token (phút). |
+| `CORS_ALLOW_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Danh sách origin được phép gọi cross-origin, phân tách bởi dấu phẩy. |

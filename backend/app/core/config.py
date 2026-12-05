@@ -18,6 +18,12 @@ DEFAULT_MODEL_CLASSES_PATH = "artifacts/resnet18_v2_classes.json"
 DEFAULT_MODEL_DEVICE = "auto"
 DEFAULT_MODEL_TOP_K = 3
 
+DEFAULT_DATABASE_PATH = "backend/ecosort.db"
+DEFAULT_JWT_SECRET_KEY = "ecosort-dev-secret-key-change-me-in-production"
+DEFAULT_JWT_ALGORITHM = "HS256"
+DEFAULT_JWT_EXPIRE_MINUTES = 1440
+DEFAULT_CORS_ALLOW_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
 
 def _resolve_project_path(raw_path: str) -> Path:
     """Resolve absolute paths as given and relative paths from project root."""
@@ -84,3 +90,44 @@ def get_max_upload_bytes() -> int:
 
 MAX_UPLOAD_BYTES = get_max_upload_bytes()
 MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + REQUEST_MULTIPART_OVERHEAD_BYTES
+
+
+def _get_database_url() -> str:
+    raw_url = os.getenv("DATABASE_URL")
+    if raw_url and raw_url.strip():
+        return raw_url.strip()
+    default_path = (PROJECT_ROOT / DEFAULT_DATABASE_PATH).resolve()
+    return f"sqlite:///{default_path.as_posix()}"
+
+
+def _get_jwt_expire_minutes() -> int:
+    raw_value = os.getenv("JWT_EXPIRE_MINUTES", str(DEFAULT_JWT_EXPIRE_MINUTES))
+    try:
+        value = int(raw_value)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("JWT_EXPIRE_MINUTES must be a positive integer") from exc
+    if str(value) != raw_value.strip() or value <= 0:
+        raise RuntimeError("JWT_EXPIRE_MINUTES must be a positive integer")
+    return value
+
+
+def _get_cors_allow_origins() -> list[str]:
+    raw_value = os.getenv("CORS_ALLOW_ORIGINS", DEFAULT_CORS_ALLOW_ORIGINS)
+    return [origin.strip() for origin in raw_value.split(",") if origin.strip()]
+
+
+def _get_jwt_secret_key() -> str:
+    raw_value = os.getenv("JWT_SECRET_KEY")
+    if raw_value is None:
+        return DEFAULT_JWT_SECRET_KEY
+    secret = raw_value.strip()
+    if not secret:
+        raise RuntimeError("JWT_SECRET_KEY must not be empty")
+    return secret
+
+
+DATABASE_URL = _get_database_url()
+JWT_SECRET_KEY = _get_jwt_secret_key()
+JWT_ALGORITHM = DEFAULT_JWT_ALGORITHM
+JWT_EXPIRE_MINUTES = _get_jwt_expire_minutes()
+CORS_ALLOW_ORIGINS = _get_cors_allow_origins()

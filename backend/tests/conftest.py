@@ -1,6 +1,33 @@
-"""Shared test doubles for API and inference tests."""
+"""Shared test doubles and fixtures for API and inference tests."""
 
+from pathlib import Path
+import sys
+
+import pytest
+from sqlalchemy.orm import sessionmaker
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+@pytest.fixture(autouse=True)
+def isolate_default_database(monkeypatch, tmp_path: Path):
+    """Redirect default SQLAlchemy engine to a temp SQLite file during tests.
+
+    Prevents tests that enter FastAPI lifespan without overriding get_db
+    (such as test_model_lifecycle.py) from creating backend/ecosort.db on disk.
+    """
+    from app.core import database as db_module
+
+    test_db = tmp_path / "default_isolated.db"
+    isolated_engine = db_module.create_db_engine(f"sqlite:///{test_db.as_posix()}")
+    isolated_session = sessionmaker(autocommit=False, autoflush=False, bind=isolated_engine)
+    monkeypatch.setattr(db_module, "engine", isolated_engine)
+    monkeypatch.setattr(db_module, "SessionLocal", isolated_session)
+    try:
+        yield
+    finally:
+        isolated_engine.dispose()
 
 
 class FixedLogitsModel(torch.nn.Module):
