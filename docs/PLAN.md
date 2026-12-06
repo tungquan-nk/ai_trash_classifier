@@ -3,7 +3,7 @@
 > **Tài liệu nguồn:** [docs/SPEC.md](file:///E:/HUST/20261_Project_AI/ai-trash-classifier/docs/SPEC.md) · [docs/UI_DESIGN_IFML.md](file:///E:/HUST/20261_Project_AI/ai-trash-classifier/docs/UI_DESIGN_IFML.md) · `backend/API_CONTRACT.md` (trên branch `backend`)
 
 ## Nguyên tắc thực hiện
-1. **Tích hợp từ branch `backend`:** Tạo nhánh làm việc mới từ `backend` (ví dụ `feat/fullstack-v1`) để giữ nguyên code FastAPI + ResNet-18 đã có tests.
+1. **Tích hợp từ branch `backend`:** Tạo nhánh làm việc mới từ `backend` (ví dụ `feat/fullstack-v1`) để giữ nguyên code FastAPI + ResNet-50 đã có tests.
 2. **Contract-first & Review Backend liên tục:** Trước khi làm bất kỳ màn hình Frontend nào, phải rà soát/cập nhật `backend/API_CONTRACT.md` và test Backend tương ứng.
 3. **Vertical Slicing:** Mỗi mục tạo ra một lát cắt chạy được thật, kiểm thử được ngay.
 
@@ -29,7 +29,7 @@
   * Form nhập **Số lượng / Khối lượng** (tự gợi ý đơn vị theo loại rác) + tính tiền tiết kiệm real-time.
   * Lưu: nếu là **Khách** → chỉ cache **1 phiên gần nhất** vào `localStorage`; nếu đã **Đăng nhập** → gọi `POST /api/history`.
 * **Review Backend:** Kiểm tra payload `POST /api/history` khớp 100% với schema Backend, giá tiền tính/lưu nhất quán giữa FE và BE.
-* **Checkpoint:** Quét ảnh thật với ResNet-18 hoạt động trên cả chế độ Khách và Tài khoản.
+* **Checkpoint:** Quét ảnh thật với ResNet-50 hoạt động trên cả chế độ Khách và Tài khoản.
 
 ### Mục 4: Slice 2 — Trang Tài khoản (Đăng ký / Đăng nhập / Hồ sơ)
 * **Mục tiêu:** Xây dựng trang `/account` theo IFML (`<<XOR>>` chưa đăng nhập vs đã đăng nhập):

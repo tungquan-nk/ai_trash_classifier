@@ -34,7 +34,7 @@ class ClassifierService:
         self._transform: Any | None = None
 
     def load(self) -> None:
-        """Read class metadata and load the configured ResNet18 checkpoint."""
+        """Read class metadata and load the configured ResNet checkpoint."""
         if self.model is not None:
             return
 
@@ -55,11 +55,15 @@ class ClassifierService:
         except RuntimeError as exc:
             raise ModelConfigurationError(f"Could not resolve model device: {exc}") from exc
 
+        arch = config.MODEL_ARCH
+        arch_label = "ResNet50" if arch == "resnet50" else "ResNet18"
+
         try:
-            model = models.resnet18(weights=None)
+            model_builder = getattr(models, arch)
+            model = model_builder(weights=None)
             model.fc = torch.nn.Linear(model.fc.in_features, len(classes))
         except Exception as exc:
-            raise ModelLoadError("Could not initialize the ResNet18 model") from exc
+            raise ModelLoadError(f"Could not initialize the {arch_label} model") from exc
 
         try:
             state_dict = torch.load(
@@ -72,7 +76,7 @@ class ClassifierService:
             model.eval()
         except Exception as exc:
             raise ModelLoadError(
-                f"Could not load checkpoint into ResNet18 from {checkpoint_path}; "
+                f"Could not load checkpoint into {arch_label} from {checkpoint_path}; "
                 "the checkpoint may be incompatible with this architecture; "
                 f"cause: {type(exc).__name__}: {exc}"
             ) from exc

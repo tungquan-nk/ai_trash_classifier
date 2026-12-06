@@ -28,6 +28,8 @@ export interface WasteCategoryInfo {
   badgeClassName: string
   accentDotClassName: string
   disposalTip: string
+  /** Fixed V1 example savings message shown to Guest users without quantity input */
+  guestSavingsExample: string
 }
 
 export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
@@ -42,6 +44,8 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-teal-50 text-teal-800 border-teal-200',
     accentDotClassName: 'bg-teal-500',
     disposalTip: 'Đổ hết nước, bóp dẹp chai và bỏ vào thùng rác tái chế nhựa.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 kg nhựa, bạn có thể tiết kiệm đến 8.000 đ. Đăng nhập để kiểm soát tiền tiết kiệm ngay.',
   },
   metal: {
     key: 'metal',
@@ -54,6 +58,8 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-indigo-50 text-indigo-800 border-indigo-200',
     accentDotClassName: 'bg-indigo-500',
     disposalTip: 'Tráng sạch vỏ lon, đập dẹp gọn để bán ve chai được giá hơn.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 kg kim loại, bạn có thể tiết kiệm đến 22.000 đ. Đăng nhập để kiểm soát tiền tiết kiệm ngay.',
   },
   cardboard: {
     key: 'cardboard',
@@ -66,6 +72,8 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-amber-50 text-amber-800 border-amber-200',
     accentDotClassName: 'bg-amber-500',
     disposalTip: 'Gấp phẳng, giữ khô ráo và tách băng keo trước khi gom bán.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 kg bìa carton, bạn có thể tiết kiệm đến 3.500 đ. Đăng nhập để kiểm soát tiền tiết kiệm ngay.',
   },
   paper: {
     key: 'paper',
@@ -78,6 +86,8 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     accentDotClassName: 'bg-emerald-500',
     disposalTip: 'Giữ giấy sạch, khô ráo và không dính dầu mỡ để tái chế hiệu quả.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 kg giấy, bạn có thể tiết kiệm đến 3.000 đ. Đăng nhập để kiểm soát tiền tiết kiệm ngay.',
   },
   glass: {
     key: 'glass',
@@ -90,6 +100,8 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-sky-50 text-sky-800 border-sky-200',
     accentDotClassName: 'bg-sky-500',
     disposalTip: 'Rửa sơ chai lọ, để nguyên vẹn và bọc cẩn thận tránh vỡ.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 kg thủy tinh, bạn có thể tiết kiệm đến 2.000 đ. Đăng nhập để kiểm soát tiền tiết kiệm ngay.',
   },
   trash: {
     key: 'trash',
@@ -102,6 +114,8 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-red-50 text-red-700 border-red-200',
     accentDotClassName: 'bg-red-500',
     disposalTip: 'Rác không tái chế (0đ) — vui lòng bỏ vào thùng rác sinh hoạt thông thường.',
+    guestSavingsExample:
+      'Rác thải này không thể bán ve chai (0 đ), hãy bỏ vào thùng rác sinh hoạt. Đăng nhập để theo dõi lịch sử phân loại rác của bạn ngay.',
   },
 }
 

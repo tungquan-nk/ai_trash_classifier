@@ -13,6 +13,7 @@ from app.core import config
 
 def reload_config(monkeypatch, **values):
     for name in (
+        "MODEL_ARCH",
         "MODEL_CHECKPOINT_PATH",
         "MODEL_CLASSES_PATH",
         "MODEL_DEVICE",
@@ -26,12 +27,24 @@ def reload_config(monkeypatch, **values):
 
 def test_model_defaults_point_to_existing_v2_files(monkeypatch) -> None:
     cfg = reload_config(monkeypatch)
-    assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet18_v2_best.pth"
-    assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "artifacts/resnet18_v2_classes.json"
+    assert cfg.MODEL_ARCH == "resnet50"
+    assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_v2_best.pth"
+    assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "artifacts/resnet50_v2_classes.json"
     assert cfg.MODEL_CHECKPOINT_PATH.is_file()
     assert cfg.MODEL_CLASSES_PATH.is_file()
     assert cfg.MODEL_DEVICE == "auto"
     assert cfg.MODEL_TOP_K == 3
+
+
+@pytest.mark.parametrize("arch", ["resnet18", "resnet50"])
+def test_supported_model_architectures(monkeypatch, arch: str) -> None:
+    cfg = reload_config(monkeypatch, MODEL_ARCH=arch)
+    assert cfg.MODEL_ARCH == arch
+
+
+def test_invalid_model_arch_is_a_clear_configuration_error(monkeypatch) -> None:
+    with pytest.raises(RuntimeError, match="MODEL_ARCH must be one of"):
+        reload_config(monkeypatch, MODEL_ARCH="mobilenet")
 
 
 def test_model_paths_can_be_overridden_by_relative_environment_paths(monkeypatch) -> None:
@@ -95,7 +108,7 @@ def test_relative_paths_do_not_depend_on_current_working_directory(monkeypatch, 
     original_cwd = Path.cwd()
     try:
         os.chdir(tmp_path)
-        assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet18_v2_best.pth"
-        assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "artifacts/resnet18_v2_classes.json"
+        assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_v2_best.pth"
+        assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "artifacts/resnet50_v2_classes.json"
     finally:
         os.chdir(original_cwd)

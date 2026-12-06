@@ -1,67 +1,62 @@
-import {
-  isQuantityUnit,
-  isWasteLabel,
-  MAX_QUANTITY,
-  type QuantityUnit,
-  type WasteLabel,
-} from '@/lib/wasteCatalog'
+import type { PredictionResponse } from '@/lib/api'
 
-export const GUEST_LATEST_SESSION_KEY = 'ecosort_guest_latest_session'
+export const GUEST_LATEST_SCAN_KEY = 'ecosort_guest_latest_scan'
 
-export interface GuestSessionRecord {
-  id: string
-  label: WasteLabel
-  confidence: number
-  quantity: number
-  unit: QuantityUnit
-  estimated_value: number
-  recyclable: boolean
-  filename: string | null
-  note: string | null
-  created_at: string
+export type ScanSourceTab = 'camera' | 'upload'
+
+export interface GuestScanSnapshot {
+  sourceTab: ScanSourceTab
+  prediction: PredictionResponse
+  selectedIndex: number
+  scannedAt: string
 }
 
-function isValidGuestRecord(raw: unknown): raw is GuestSessionRecord {
+function isValidPredictionPayload(raw: unknown): raw is PredictionResponse {
+  if (typeof raw !== 'object' || raw === null) return false
+  const obj = raw as Record<string, unknown>
+  if (typeof obj.filename !== 'string' || !Array.isArray(obj.predictions)) return false
+  if (obj.predictions.length === 0) return false
+  return obj.predictions.every((item) => {
+    if (typeof item !== 'object' || item === null) return false
+    const p = item as Record<string, unknown>
+    return (
+      typeof p.label === 'string' &&
+      p.label.length > 0 &&
+      typeof p.confidence === 'number' &&
+      Number.isFinite(p.confidence) &&
+      p.confidence >= 0 &&
+      p.confidence <= 1
+    )
+  })
+}
+
+function isValidGuestScanSnapshot(raw: unknown): raw is GuestScanSnapshot {
   if (typeof raw !== 'object' || raw === null) return false
   const record = raw as Record<string, unknown>
-
+  if (record.sourceTab !== 'camera' && record.sourceTab !== 'upload') return false
+  if (!isValidPredictionPayload(record.prediction)) return false
+  const candidateCount = Math.min(3, record.prediction.predictions.length)
   return (
-    typeof record.id === 'string' &&
-    record.id.length > 0 &&
-    typeof record.label === 'string' &&
-    isWasteLabel(record.label) &&
-    typeof record.confidence === 'number' &&
-    Number.isFinite(record.confidence) &&
-    record.confidence >= 0 &&
-    record.confidence <= 1 &&
-    typeof record.quantity === 'number' &&
-    Number.isFinite(record.quantity) &&
-    record.quantity > 0 &&
-    record.quantity <= MAX_QUANTITY &&
-    typeof record.unit === 'string' &&
-    isQuantityUnit(record.unit) &&
-    typeof record.estimated_value === 'number' &&
-    Number.isFinite(record.estimated_value) &&
-    record.estimated_value >= 0 &&
-    typeof record.recyclable === 'boolean' &&
-    (record.filename === null || typeof record.filename === 'string') &&
-    (record.note === null || typeof record.note === 'string') &&
-    typeof record.created_at === 'string' &&
-    record.created_at.length > 0
+    typeof record.selectedIndex === 'number' &&
+    Number.isInteger(record.selectedIndex) &&
+    record.selectedIndex >= 0 &&
+    record.selectedIndex < candidateCount &&
+    typeof record.scannedAt === 'string' &&
+    record.scannedAt.length > 0
   )
 }
 
 /**
- * Read the single latest Guest classification session from localStorage.
- * Returns null if missing, unreadable, or malformed.
+ * Read the Guest scan result stored in sessionStorage (survives in-app route switches,
+ * automatically cleared when the browser tab/window closes).
  */
-export function readGuestSession(): GuestSessionRecord | null {
+export function readGuestScan(): GuestScanSnapshot | null {
   try {
-    const serialized = window.localStorage.getItem(GUEST_LATEST_SESSION_KEY)
+    const serialized = window.sessionStorage.getItem(GUEST_LATEST_SCAN_KEY)
     if (!serialized) return null
     const parsed: unknown = JSON.parse(serialized)
-    if (!isValidGuestRecord(parsed)) {
-      window.localStorage.removeItem(GUEST_LATEST_SESSION_KEY)
+    if (!isValidGuestScanSnapshot(parsed)) {
+      window.sessionStorage.removeItem(GUEST_LATEST_SCAN_KEY)
       return null
     }
     return parsed
@@ -71,20 +66,20 @@ export function readGuestSession(): GuestSessionRecord | null {
 }
 
 /**
- * Overwrite strictly 1 latest Guest session in localStorage (no list / no sync on login).
+ * Save the latest Guest scan result to sessionStorage (no sync when logging in).
  */
-export function saveGuestSession(record: GuestSessionRecord): boolean {
+export function saveGuestScan(snapshot: GuestScanSnapshot): boolean {
   try {
-    window.localStorage.setItem(GUEST_LATEST_SESSION_KEY, JSON.stringify(record))
+    window.sessionStorage.setItem(GUEST_LATEST_SCAN_KEY, JSON.stringify(snapshot))
     return true
   } catch {
     return false
   }
 }
 
-export function clearGuestSession(): void {
+export function clearGuestScan(): void {
   try {
-    window.localStorage.removeItem(GUEST_LATEST_SESSION_KEY)
+    window.sessionStorage.removeItem(GUEST_LATEST_SCAN_KEY)
   } catch {
     // Ignore storage errors in restricted environments
   }

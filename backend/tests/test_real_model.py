@@ -17,7 +17,7 @@ from app.core import config
 from app.services.classifier import ClassifierService
 
 
-def test_real_checkpoint_matches_independent_resnet18_reference(monkeypatch) -> None:
+def test_real_checkpoint_matches_independent_resnet50_reference(monkeypatch) -> None:
     if os.getenv("RUN_REAL_MODEL_TESTS") != "1":
         pytest.skip("Set RUN_REAL_MODEL_TESTS=1 to load the real checkpoint and images.")
 
@@ -51,7 +51,7 @@ def test_real_checkpoint_matches_independent_resnet18_reference(monkeypatch) -> 
 
     # Construct and load a separate model as the reference; do not use service.model.
     reference_classes = json.loads(config.MODEL_CLASSES_PATH.read_text(encoding="utf-8"))
-    reference_model = models.resnet18(weights=None)
+    reference_model = models.resnet50(weights=None)
     reference_model.fc = torch.nn.Linear(reference_model.fc.in_features, len(reference_classes))
     reference_model.load_state_dict(
         torch.load(
@@ -62,7 +62,7 @@ def test_real_checkpoint_matches_independent_resnet18_reference(monkeypatch) -> 
     )
     reference_model.to(service.device)
     reference_model.eval()
-    weight_transform = models.ResNet18_Weights.DEFAULT.transforms()
+    weight_transform = models.ResNet50_Weights.DEFAULT.transforms()
     reference_transform = transforms.Compose(
         [
             transforms.Resize(256),

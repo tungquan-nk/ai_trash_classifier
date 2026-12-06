@@ -4,7 +4,7 @@
 Xây dựng web app **EcoSort AI** hoàn chỉnh (Frontend + Backend + AI Model) giúp **cá nhân / hộ gia đình** phân loại rác bằng camera trực tiếp hoặc tải ảnh lên, biết ngay loại rác có thể tái chế/bán ve chai hay không, ước tính số tiền tiết kiệm theo **số lượng hoặc khối lượng thực tế**, và quản lý lịch sử phân loại trên cả **Desktop** lẫn **Mobile**.
 
 ### User Stories & Acceptance Criteria (V1)
-- **Khách (Guest):** Có thể tải ảnh hoặc chụp live để AI phân loại ngay; chỉ cache **1 phiên gần nhất** trên trình duyệt (`localStorage`). Khi đăng nhập vào Tài khoản, phiên Khách **không** tự đồng bộ lên Tài khoản.
+- **Khách (Guest):** Có thể chụp live hoặc tải ảnh để AI phân loại ngay; hiển thị kết quả kèm câu gợi ý mức tiết kiệm ví dụ cố định (không cần nhập số lượng/kg) và nút đăng nhập; lưu tạm kết quả vừa quét trong `sessionStorage` (chỉ tồn tại trong phiên tab hiện tại, mất khi đóng tab). Khi đăng nhập vào Tài khoản, phiên Khách **không** tự đồng bộ lên Tài khoản.
 - **Tài khoản (Authenticated User):** Có thể đăng ký, đăng nhập, đăng xuất; lưu phiên phân loại kèm **số lượng/khối lượng** vào Database; xem lịch sử phân loại và tổng tiền tiết kiệm theo **Tuần / Tháng / Năm / Tất cả**.
 - **Hệ thống AI (`POST /api/predict`):** Phân loại 6 lớp (`cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`). Khi `confidence < 0.70`, UI hiển thị Top 2–3 gợi ý để người dùng xác nhận lại nhãn đúng trước khi lưu. Không bao giờ giả lập kết quả khi API lỗi.
 
@@ -12,7 +12,7 @@ Xây dựng web app **EcoSort AI** hoàn chỉnh (Frontend + Backend + AI Model)
 
 ## 2. Tech Stack
 - **Frontend:** React 18+ + TypeScript + Vite + Tailwind CSS + **shadcn/ui** + Lucide Icons + Font mặc định **Montserrat**.
-- **Backend:** FastAPI (Python 3.13, từ branch `backend`) + PyTorch ResNet-18 (`checkpoints/resnet18_v2_best.pth`) + SQLite + SQLAlchemy (hoặc SQLModel) + JWT Auth (`PyJWT` / `passlib[bcrypt]`).
+- **Backend:** FastAPI (Python 3.13, từ branch `backend`) + PyTorch ResNet-50 (`checkpoints/resnet50_v2_best.pth`, `artifacts/resnet50_v2_classes.json`) + SQLite + SQLAlchemy (hoặc SQLModel) + JWT Auth (`PyJWT` / `bcrypt`).
 - **Integration:** Vite dev proxy (`/api` → `http://127.0.0.1:8000`) khi dev; FastAPI serve static `frontend/dist` (hoặc reverse proxy cùng origin) khi chạy production/demo.
 
 ---
@@ -86,7 +86,7 @@ ai-trash-classifier/
 ---
 
 ## 8. Success Criteria (V1)
-1. Người dùng mới (Khách) quét/tải ảnh rác nhận kết quả từ ResNet-18 thật trong `< 2s` (local), chỉ thấy cache 1 phiên gần nhất.
+1. Người dùng mới (Khách) quét/tải ảnh rác nhận kết quả từ ResNet-50 thật trong `< 2s` (local), chỉ giữ tạm trong `sessionStorage` của tab hiện tại.
 2. Đăng ký / Đăng nhập hoạt động thật với SQLite + JWT; đăng nhập xong chuyển sang dữ liệu Tài khoản (không dính cache Khách).
 3. Lưu phiên phân loại có nhập **số lượng** (chai/lon) hoặc **khối lượng** (kg) và tính tiền tiết kiệm chính xác theo đơn giá.
 4. Trang Quản lý hiển thị đúng lịch sử từ DB, lọc được theo `Tuần / Tháng / Năm / Tất cả`, có góc nhìn **Giỏ ve chai hiện tại**.

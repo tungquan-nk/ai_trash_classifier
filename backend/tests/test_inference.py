@@ -116,7 +116,7 @@ def test_preprocessing_matches_reference_for_non_square_color_pattern(monkeypatc
 
     service.predict(encode_image(image))
 
-    weight_transform = models.ResNet18_Weights.DEFAULT.transforms()
+    weight_transform = models.ResNet50_Weights.DEFAULT.transforms()
     # Build the reference independently from the documented evaluation pipeline.
     reference_transform = transforms.Compose(
         [
