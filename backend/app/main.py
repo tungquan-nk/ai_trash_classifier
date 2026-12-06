@@ -124,7 +124,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 api = FastAPI(
     title="AI Trash Classifier Backend",
     version="0.1.0",
-    description="Image upload and trash classification API powered by the configured ResNet18 model.",
+    description="Image upload and trash classification API powered by the configured ResNet50 model.",
     lifespan=lifespan,
 )
 api.include_router(router)

@@ -61,7 +61,6 @@ export interface SaveSessionFormData {
 
 interface ScanResultAndSaveCardProps {
   prediction: PredictionResponse
-  isAuthenticated: boolean
   isSaving: boolean
   saveError: string | null
   onSave: (data: SaveSessionFormData) => Promise<boolean>
@@ -70,7 +69,6 @@ interface ScanResultAndSaveCardProps {
 
 export function ScanResultAndSaveCard({
   prediction,
-  isAuthenticated,
   isSaving,
   saveError,
   onSave,
@@ -486,9 +484,7 @@ export function ScanResultAndSaveCard({
                 ? 'Đang lưu...'
                 : isAlreadySaved
                   ? 'Đã lưu phiên này'
-                  : isAuthenticated
-                    ? 'Lưu vào lịch sử tài khoản'
-                    : 'Lưu phiên gần nhất (Khách)'}
+                  : 'Lưu vào lịch sử tài khoản'}
             </span>
           </Button>
 

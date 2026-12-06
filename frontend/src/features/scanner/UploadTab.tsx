@@ -114,7 +114,7 @@ export function UploadTab({
             {isDragging ? 'Thả ảnh vào đây để quét ngay' : 'Kéo thả ảnh hoặc nhấn để chọn'}
           </p>
           <p className="mt-1.5 max-w-sm text-xs text-muted-foreground sm:text-sm">
-            Hỗ trợ JPG, PNG, WebP (tối đa 10 MB). Ảnh sẽ được gửi trực tiếp tới mô hình AI ResNet-18.
+            Hỗ trợ JPG, PNG, WebP (tối đa 10 MB). Ảnh sẽ được gửi trực tiếp tới mô hình AI ResNet-50.
           </p>
           <span className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-xs">
             <Upload className="size-4" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function UploadTab({
                 className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-slate-950/55 text-white backdrop-blur-[2px]"
               >
                 <Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" />
-                <p className="text-sm font-semibold">Đang phân tích bằng AI ResNet-18...</p>
+                <p className="text-sm font-semibold">Đang phân tích bằng AI ResNet-50...</p>
               </div>
             )}
           </div>

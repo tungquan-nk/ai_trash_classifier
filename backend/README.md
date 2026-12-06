@@ -1,7 +1,7 @@
 # AI Trash Classifier Backend
 
 Dịch vụ FastAPI này nhận một ảnh và trả về các nhãn rác có điểm cao nhất từ
-bộ phân loại ResNet18 V2 đã được cấu hình. Model được nạp một lần khi ứng dụng
+bộ phân loại ResNet50 V2 đã được cấu hình (hoặc ResNet18 qua `MODEL_ARCH`). Model được nạp một lần khi ứng dụng
 khởi động và được dùng lại cho các request dự đoán.
 
 ## Cài đặt
@@ -39,8 +39,9 @@ CUDA.
 
 | Biến môi trường | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet18_v2_best.pth` | File checkpoint ResNet18 V2. |
-| `MODEL_CLASSES_PATH` | `artifacts/resnet18_v2_classes.json` | Danh sách JSON các nhãn của model, theo thứ tự chỉ số đầu ra. |
+| `MODEL_ARCH` | `resnet50` | Kiến trúc xương sống PyTorch (`resnet50` hoặc `resnet18`). |
+| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_v2_best.pth` | File checkpoint ResNet50 V2. |
+| `MODEL_CLASSES_PATH` | `artifacts/resnet50_v2_classes.json` | Danh sách JSON các nhãn của model, theo thứ tự chỉ số đầu ra. |
 | `MODEL_DEVICE` | `auto` | Chọn thiết bị: `auto`, `cpu` hoặc `cuda`. |
 | `MODEL_TOP_K` | `3` | Số nguyên dương: số dự đoán được yêu cầu. |
 | `MAX_UPLOAD_BYTES` | `10 MiB` | Số nguyên dương: giới hạn kích thước file ảnh tải lên. |

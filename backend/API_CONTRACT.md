@@ -26,7 +26,7 @@ HTTP 200 có cấu trúc sau (`backend/app/schemas/prediction.py:6-17`):
 | --- | --- |
 | `filename` | Tên file do client gửi (`backend/app/api/routes/predictions.py:88`). |
 | `predictions` | Danh sách các đối tượng dự đoán. |
-| `predictions[].label` | Nhãn class. File class hiện tại liệt kê `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash` (`artifacts/resnet18_v2_classes.json:1-8`). |
+| `predictions[].label` | Nhãn class. File class hiện tại liệt kê `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash` (`artifacts/resnet50_v2_classes.json:1-8`). |
 | `predictions[].confidence` | Xác suất softmax dạng float trong khoảng `[0, 1]`, không phải phần trăm (`backend/app/services/classifier.py:144-153`). Chỉ nhân 100 khi hiển thị phần trăm. |
 
 Các dự đoán được sắp theo confidence giảm dần. Phần tử đầu tiên là dự đoán chính. `MODEL_TOP_K` mặc định là `3`, bị cắt theo số class đã cấu hình, và chỉ các xác suất top-K được trả về nằm trong response, nên tổng của chúng có thể nhỏ hơn `1` (`backend/app/core/config.py:19,37-45,55`; `backend/app/services/classifier.py:146-153`).

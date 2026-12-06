@@ -18,7 +18,7 @@ from app.services import classifier as classifier_module
 
 class FakeModel:
     def __init__(self) -> None:
-        self.fc = SimpleNamespace(in_features=512)
+        self.fc = SimpleNamespace(in_features=2048)
         self.loaded_state = None
         self.to_device = None
         self.eval_called = False
@@ -72,7 +72,7 @@ def install_torch_stubs(monkeypatch, *, cuda_available: bool = False, load_error
     torch_stub.nn = SimpleNamespace(Linear=make_linear)
     torch_stub.load = load
     torchvision_stub = ModuleType("torchvision")
-    torchvision_stub.models = SimpleNamespace(resnet18=make_model)
+    torchvision_stub.models = SimpleNamespace(resnet18=make_model, resnet50=make_model)
     monkeypatch.setitem(sys.modules, "torch", torch_stub)
     monkeypatch.setitem(sys.modules, "torchvision", torchvision_stub)
     return fake_model, created, linear_calls, load_calls
@@ -91,8 +91,8 @@ def test_service_loads_classes_model_and_checkpoint(monkeypatch, tmp_path: Path)
     assert service.model is model
     assert service.device == "cpu"
     assert created == [None]
-    assert linear_calls == [(512, 3)]
-    assert model.fc.in_features == 512
+    assert linear_calls == [(2048, 3)]
+    assert model.fc.in_features == 2048
     assert model.fc.out_features == 3
     resolve_device.assert_called_once_with(False)
     assert load_calls == [(config.MODEL_CHECKPOINT_PATH, "cpu", True)]
