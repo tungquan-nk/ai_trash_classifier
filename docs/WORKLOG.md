@@ -86,6 +86,12 @@
 
 ---
 
+## Bổ sung tài liệu Backend & Push `feat/fullstack-v1` (2026-12-06)
+- **Files đã tạo:** `backend/DEVELOPMENT.md` (hướng dẫn cấu trúc `backend/app/`, chạy uvicorn/`run_server.py` trên Windows, bảng biến môi trường, quy trình thêm endpoint/model/service và chạy `pytest`).
+- **Git:** Commit toàn bộ thay đổi trên `feat/fullstack-v1` và push lên `origin/feat/fullstack-v1`.
+
+---
+
 ## Tinh gọn Trang chủ `/` & Đồng bộ ResNet-50 + Luồng Khách `sessionStorage` (2026-12-06)
 - **Branch/Base:** `feat/fullstack-v1` (base commit `a419efe`, chưa commit).
 - **Đồng bộ ResNet-50:** Cập nhật nốt các tham chiếu model chính sang `ResNet-50` (`checkpoints/resnet50_v2_best.pth`, `artifacts/resnet50_v2_classes.json`) tại `backend/tests/test_inference.py`, `backend/API_CONTRACT.md`, `backend/README.md`, `docs/SPEC.md` và `docs/PLAN.md` (vẫn giữ tùy chọn `MODEL_ARCH=resnet18`).
