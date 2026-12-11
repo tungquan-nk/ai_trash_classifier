@@ -16,8 +16,8 @@ from torchvision import models, transforms
 
 BASE_DIR = Path(__file__).resolve().parent
 
-MODEL_PATH = BASE_DIR / "checkpoints" / "resnet18_v2_best.pth"
-CLASSES_PATH = BASE_DIR / "artifacts" / "resnet18_v2_classes.json"
+MODEL_PATH = BASE_DIR / "checkpoints" / "resnet50_v2_best.pth"
+CLASSES_PATH = BASE_DIR / "artifacts" / "resnet50_v2_classes.json"
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -91,7 +91,7 @@ def load_model():
     with open(CLASSES_PATH, "r", encoding="utf-8") as f:
         classes = json.load(f)
 
-    model = models.resnet18(weights=None)
+    model = models.resnet50(weights=None)
 
     model.fc = nn.Linear(
         model.fc.in_features,
@@ -201,7 +201,7 @@ try:
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("Model", "ResNet18")
+    col1.metric("Model", "ResNet50")
     col2.metric("Số lớp", len(classes))
     col3.metric(
         "Thiết bị",

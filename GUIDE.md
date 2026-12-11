@@ -211,7 +211,7 @@ Mở trình duyệt và truy cập:
 1. Mở giao diện ứng dụng.
 2. Nhấn nút tải ảnh lên.
 3. Chọn ảnh rác từ máy tính.
-4. Hệ thống xử lý ảnh và đưa vào mô hình ResNet18 V2.
+4. Chọn ResNet18 hoặc ResNet50 trong mục **Mô hình phân loại**. Ứng dụng tự dự đoán lại ảnh đang mở khi đổi mô hình.
 5. Mô hình dự đoán loại rác.
 6. Giao diện hiển thị kết quả phân loại.
 
@@ -317,3 +317,20 @@ python -m pip install -r requirements.txt
 PyTorch nên được cài riêng theo CPU hoặc CUDA để tránh cài nhầm phiên bản.
 
 Lưu ý quan trọng nhất: Nếu nhóm muốn mọi thành viên chỉ cần `git clone` là chạy được ngay, cần đảm bảo file `resnet18_v2_best.pth` và `resnet18_v2_classes.json` được chia sẻ qua Git LFS hoặc một kho lưu trữ chung. Không nên đưa toàn bộ dataset và môi trường `.venv` lên GitHub.
+
+## 11. Huấn luyện và đánh giá ResNet50
+
+Chạy các lệnh sau từ thư mục gốc của dự án sau khi cài thư viện. ResNet50 dùng bộ ảnh đã chia sẵn trong `datasets/split_v2` với 4.277 ảnh train, 917 ảnh validation và 917 ảnh test. Lần đầu huấn luyện cần mạng để tải trọng số ImageNet nếu máy chưa có bản lưu.
+
+```bash
+python -u src/train_resnet.py --model resnet50 --epochs 30 --batch-size 16
+python src/evaluate_resnet_v2.py --model resnet50
+```
+
+PyTorch tự chọn CUDA nếu có và dùng mixed precision khi huấn luyện ResNet50 trên GPU. Nếu gặp lỗi thiếu bộ nhớ GPU, giảm `--batch-size` xuống 8. Quá trình fine-tune có thể dừng sớm sau 7 epoch liên tiếp mà Macro-F1 trên tập validation không tăng.
+
+- `checkpoints/resnet50_v2_best.pth` lưu trọng số của epoch có Macro-F1 validation cao nhất.
+- `artifacts/resnet50_v2_classes.json` và `artifacts/resnet50_v2_history.csv` lưu thứ tự nhãn và lịch sử theo epoch.
+- Lệnh đánh giá in Accuracy, Macro-F1 và Weighted-F1 trên tập test, đồng thời tạo `artifacts/resnet50_v2_predictions.csv` và `artifacts/resnet50_v2_confusion_matrix.png`.
+
+Để dùng ResNet50 trên Streamlit, đặt checkpoint và file nhãn ở đúng đường dẫn trên rồi chọn **ResNet50** trong mục **Mô hình phân loại**. Ứng dụng mở với ResNet18 theo mặc định.

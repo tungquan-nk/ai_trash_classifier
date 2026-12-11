@@ -1,15 +1,15 @@
 
-"""Huấn luyện ResNet18 phân loại rác bằng transfer learning.
+"""Huấn luyện ResNet18 hoặc ResNet50 phân loại rác bằng transfer learning.
 
 Script đọc dữ liệu đã chia thành train/validation, tinh chỉnh mô hình pretrained,
 theo dõi Macro-F1 để chọn checkpoint tốt nhất và lưu lịch sử huấn luyện.
 """
 
+from argparse import ArgumentParser
 from pathlib import Path
 import json
 import random
 import csv
-import copy
 
 import numpy as np
 import torch
@@ -17,7 +17,7 @@ import torch.nn as nn
 
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms, models
-from torchvision.models import ResNet18_Weights
+from torchvision.models import ResNet18_Weights, ResNet50_Weights
 
 from sklearn.metrics import accuracy_score, f1_score
 
@@ -48,9 +48,18 @@ DATA_DIR = BASE_DIR / "datasets" / "split_v2"
 CHECKPOINT_DIR = BASE_DIR / "checkpoints"
 ARTIFACT_DIR = BASE_DIR / "artifacts"
 
-BEST_MODEL_PATH = CHECKPOINT_DIR / "resnet18_v2_best.pth"
-CLASSES_PATH = ARTIFACT_DIR / "resnet18_v2_classes.json"
-HISTORY_PATH = ARTIFACT_DIR / "resnet18_v2_history.csv"
+parser = ArgumentParser(description=__doc__)
+parser.add_argument("--model", choices=("resnet18", "resnet50"), default="resnet18")
+parser.add_argument("--epochs", type=int, default=EPOCHS)
+parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+args = parser.parse_args()
+if args.epochs < 1 or args.batch_size < 1:
+    parser.error("--epochs và --batch-size phải lớn hơn 0")
+
+model_name = f"{args.model}_v2"
+BEST_MODEL_PATH = CHECKPOINT_DIR / f"{model_name}_best.pth"
+CLASSES_PATH = ARTIFACT_DIR / f"{model_name}_classes.json"
+HISTORY_PATH = ARTIFACT_DIR / f"{model_name}_history.csv"
 
 
 # ==========================================
@@ -71,7 +80,7 @@ device = torch.device(
 )
 
 print("=" * 50)
-print("RESNET18 - WASTE CLASSIFICATION V2")
+print(f"{args.model.upper()} - WASTE CLASSIFICATION V2")
 print("=" * 50)
 
 print("Device:", device)
@@ -84,9 +93,9 @@ if device.type == "cuda":
 # 3. IMAGE TRANSFORMS
 # ==========================================
 
-# Dùng trọng số pretrained mặc định của ResNet18 và lấy chuẩn hóa đầu vào
+# Dùng trọng số pretrained mặc định và lấy chuẩn hóa đầu vào
 # (mean/std) tương ứng với dữ liệu mà mô hình đã được huấn luyện.
-weights = ResNet18_Weights.DEFAULT
+weights = (ResNet50_Weights if args.model == "resnet50" else ResNet18_Weights).DEFAULT
 
 mean = weights.transforms().mean
 std = weights.transforms().std
@@ -114,12 +123,7 @@ train_transform = transforms.Compose([
 ])
 
 # Validation không dùng augmentation ngẫu nhiên để phép đo ổn định, nhất quán.
-eval_transform = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
-    transforms.ToTensor(),
-    transforms.Normalize(mean, std),
-])
+eval_transform = weights.transforms(resize_size=256)
 
 
 # ==========================================
@@ -165,7 +169,7 @@ with open(CLASSES_PATH, "w", encoding="utf-8") as f:
 # pin_memory có lợi khi chuyển batch từ RAM sang GPU.
 train_loader = DataLoader(
     train_dataset,
-    batch_size=BATCH_SIZE,
+    batch_size=args.batch_size,
     shuffle=True,
     num_workers=NUM_WORKERS,
     pin_memory=(device.type == "cuda")
@@ -173,7 +177,7 @@ train_loader = DataLoader(
 
 val_loader = DataLoader(
     val_dataset,
-    batch_size=BATCH_SIZE,
+    batch_size=args.batch_size,
     shuffle=False,
     num_workers=NUM_WORKERS,
     pin_memory=(device.type == "cuda")
@@ -181,12 +185,12 @@ val_loader = DataLoader(
 
 
 # ==========================================
-# 6. INITIALIZE RESNET18
+# 6. INITIALIZE MODEL
 # ==========================================
 
-# Tải ResNet18 đã pretrained. Thay tầng fully-connected cuối để số logits
+# Tải ResNet đã pretrained. Thay tầng fully-connected cuối để số logits
 # đầu ra bằng số lớp của bộ dữ liệu hiện tại.
-model = models.resnet18(weights=weights)
+model = models.get_model(args.model, weights=weights)
 
 in_features = model.fc.in_features
 
@@ -273,7 +277,10 @@ history = []
 
 # Mỗi vòng lặp gồm một lượt cập nhật trên train, một lượt đánh giá trên val,
 # sau đó cập nhật scheduler, ghi lịch sử và lưu mô hình tốt nhất.
-for epoch in range(EPOCHS):
+use_amp = args.model == "resnet50" and device.type == "cuda"
+scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+
+for epoch in range(args.epochs):
 
     # --------------------------------------
     # TRAIN
@@ -286,7 +293,7 @@ for epoch in range(EPOCHS):
     train_total = 0
 
     # train() bật các hành vi huấn luyện như cập nhật thống kê BatchNorm.
-    for images, labels in train_loader:
+    for step, (images, labels) in enumerate(train_loader, start=1):
 
         images = images.to(
             device,
@@ -302,13 +309,13 @@ for epoch in range(EPOCHS):
         # trọng số mô hình bằng optimizer.
         optimizer.zero_grad(set_to_none=True)
 
-        outputs = model(images)
+        with torch.autocast(device_type=device.type, enabled=use_amp):
+            outputs = model(images)
+            loss = criterion(outputs, labels)
 
-        loss = criterion(outputs, labels)
-
-        loss.backward()
-
-        optimizer.step()
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
 
         # Cộng loss theo số ảnh để cuối epoch tính trung bình chính xác,
         # kể cả khi batch cuối có kích thước nhỏ hơn.
@@ -321,6 +328,9 @@ for epoch in range(EPOCHS):
         ).sum().item()
 
         train_total += batch_size
+
+        if args.model == "resnet50" and step % 100 == 0:
+            print(f"Epoch {epoch + 1}/{args.epochs} | Train batch {step}/{len(train_loader)}", flush=True)
 
     # Chỉ số train tổng hợp trên toàn bộ ảnh trong epoch.
     train_loss = train_loss_sum / train_total
@@ -412,7 +422,7 @@ for epoch in range(EPOCHS):
     # --------------------------------------
 
     print(
-        f"\nEpoch [{epoch + 1:02d}/{EPOCHS}] "
+        f"\nEpoch [{epoch + 1:02d}/{args.epochs}] "
         f"LR: {current_lr:.6f}"
     )
 

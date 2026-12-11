@@ -1,4 +1,5 @@
 
+from argparse import ArgumentParser
 from pathlib import Path
 import json
 
@@ -8,8 +9,8 @@ import torch
 import torch.nn as nn
 import matplotlib.pyplot as plt
 
-from torchvision import datasets, transforms, models
-from torchvision.models import ResNet18_Weights
+from torchvision import datasets, models
+from torchvision.models import ResNet18_Weights, ResNet50_Weights
 from torch.utils.data import DataLoader
 
 from sklearn.metrics import (
@@ -29,8 +30,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 TEST_DIR = BASE_DIR / "datasets/split_v2/test"
 MANIFEST_PATH = BASE_DIR / "datasets/split_v2/test_manifest.csv"
 
-MODEL_PATH = BASE_DIR / "checkpoints/resnet18_v2_best.pth"
-CLASSES_PATH = BASE_DIR / "artifacts/resnet18_v2_classes.json"
+parser = ArgumentParser(description="Đánh giá mô hình trên tập test split_v2.")
+parser.add_argument("--model", choices=("resnet18", "resnet50"), default="resnet18")
+args = parser.parse_args()
+model_name = f"{args.model}_v2"
+
+MODEL_PATH = BASE_DIR / "checkpoints" / f"{model_name}_best.pth"
+CLASSES_PATH = BASE_DIR / "artifacts" / f"{model_name}_classes.json"
 
 ARTIFACT_DIR = BASE_DIR / "artifacts"
 
@@ -62,17 +68,8 @@ print("Classes:", classes)
 # 3. PREPROCESSING
 # ==========================================
 
-weights = ResNet18_Weights.DEFAULT
-
-mean = weights.transforms().mean
-std = weights.transforms().std
-
-test_transform = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
-    transforms.ToTensor(),
-    transforms.Normalize(mean, std),
-])
+weights = (ResNet50_Weights if args.model == "resnet50" else ResNet18_Weights).DEFAULT
+test_transform = weights.transforms(resize_size=256)
 
 
 # ==========================================
@@ -106,7 +103,7 @@ print("Test images:", len(test_dataset))
 # 5. LOAD MODEL
 # ==========================================
 
-model = models.resnet18(weights=None)
+model = models.get_model(args.model, weights=None)
 
 model.fc = nn.Linear(
     model.fc.in_features,
@@ -178,7 +175,7 @@ weighted_f1 = f1_score(
 )
 
 print("\n" + "=" * 55)
-print("RESNET18 V2 - TEST RESULTS")
+print(f"{args.model.upper()} V2 - TEST RESULTS")
 print("=" * 55)
 
 print(f"Test images: {len(test_dataset)}")
@@ -213,7 +210,7 @@ cm = confusion_matrix(
 plt.figure(figsize=(9, 7))
 
 plt.imshow(cm, interpolation="nearest")
-plt.title("ResNet18 V2 - Confusion Matrix")
+plt.title(f"{args.model} V2 - Confusion Matrix")
 plt.colorbar()
 
 positions = np.arange(num_classes)
@@ -239,7 +236,7 @@ plt.xlabel("Predicted label")
 
 plt.tight_layout()
 
-cm_path = ARTIFACT_DIR / "resnet18_v2_confusion_matrix.png"
+cm_path = ARTIFACT_DIR / f"{model_name}_confusion_matrix.png"
 
 plt.savefig(cm_path, dpi=200)
 plt.close()
@@ -290,7 +287,7 @@ if MANIFEST_PATH.exists():
         inplace=True
     )
 
-predictions_path = ARTIFACT_DIR / "resnet18_v2_predictions.csv"
+predictions_path = ARTIFACT_DIR / f"{model_name}_predictions.csv"
 
 predictions_df.to_csv(
     predictions_path,
