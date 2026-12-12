@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "size": 400,
+  "cap": 1000,
+  "classes": [
+    "battery",
+    "biological",
+    "cardboard",
+    "clothes",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "shoes",
+    "trash"
+  ],
+  "batch_size": 8,
+  "accum_steps": 4,
+  "epochs": 20,
+  "pretrained": "IMAGENET1K_V1",
+  "augmentation": "flip + affine approximation",
+  "normalization": "ImageNet RGB",
+  "optimizer": "Adam",
+  "lr": 0.001,
+  "torch_version": "2.6.0+cu126"
+}

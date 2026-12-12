@@ -15,14 +15,29 @@ kaggle.json
 .vscode/
 .idea/
 
-# Images, machine-specific paths, and experiment outputs
+# Images, machine-specific paths, and local experiments
 /datasets/
-/checkpoints/
-/results/
 /logs/
 *.pth
 *.pt
 *.log
+*.tmp
+
+# Share the trained baseline and its reports
+/checkpoints/**
+!/checkpoints/resnet50_baseline/
+!/checkpoints/resnet50_baseline/best.pth
+!/checkpoints/resnet50_baseline/last.pth
+/results/**
+!/results/dataset_analysis/
+!/results/dataset_analysis/*.csv
+!/results/dataset_analysis/*.png
+!/results/resnet50_baseline/
+!/results/resnet50_baseline/*.csv
+!/results/resnet50_baseline/*.json
+!/results/resnet50_baseline/*.png
+!/results/resnet50_baseline/tensorboard/
+!/results/resnet50_baseline/tensorboard/events.out.tfevents.baseline
 
 # External repository and locally extracted notebooks
 /references/garbage-dataset-experiments/
