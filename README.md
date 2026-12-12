@@ -10,7 +10,9 @@ Nhánh `feat/resnet50-baseline` dùng PyTorch để phân loại một ảnh và
 | `clothes` | Quần áo | `shoes` | Giày dép |
 | `glass` | Thủy tinh | `trash` | Rác khác |
 
-**Repo chỉ chứa mã nguồn và hướng dẫn.** Khi clone lần đầu, hãy làm các bước 1–3 để tạo `best.pth`. Nếu đã có checkpoint từ dự án này, đặt tệp tại `checkpoints/resnet50_baseline/best.pth` rồi chuyển từ bước 1 sang bước 4 để thử ảnh riêng.
+**Dùng ngay cho web.** Nhánh này có sẵn [best.pth](checkpoints/resnet50_baseline/best.pth) ở epoch 15 và [báo cáo đánh giá](results/resnet50_baseline/test_metrics.json). Để phân loại ảnh, làm bước 1 rồi chuyển thẳng đến bước 4. Bạn có thể bỏ qua việc tải dữ liệu và huấn luyện.
+
+[last.pth](checkpoints/resnet50_baseline/last.pth) lưu cả trạng thái huấn luyện ở epoch 20. Backend chỉ cần `best.pth` và mã Python. Giữ nguyên đường dẫn `checkpoints/resnet50_baseline/best.pth` khi triển khai.
 
 ## 1. Cài đặt
 
@@ -24,7 +26,18 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-Cài PyTorch 2.6.0 và TorchVision 0.21.0 cho CUDA 12.6, sau đó cài các gói còn lại của môi trường đã dùng để huấn luyện.
+### Chạy web hoặc dự đoán trên CPU
+
+Trong môi trường ảo, cài các gói sau rồi chuyển tới bước 4.
+
+```bash
+python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy==2.2.6 pillow==12.3.0 scikit-learn==1.7.2 tensorboard==2.22.0 tqdm==4.70.1
+```
+
+### Huấn luyện hoặc đánh giá trên GPU
+
+Nếu dùng GPU, chọn cấu hình này ở bước cài đặt. Cài PyTorch 2.6.0 và TorchVision 0.21.0 cho CUDA 12.6, sau đó cài các gói còn lại của môi trường đã dùng để huấn luyện.
 
 ```bash
 python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu126
@@ -33,18 +46,6 @@ python src/check_gpu.py
 ```
 
 Kiểm tra kết quả có `CUDA available: True` và `GPU computation: SUCCESS` trước khi huấn luyện.
-
-<details>
-<summary>Chỉ dự đoán ảnh trên CPU khi đã có best.pth</summary>
-
-Sau khi kích hoạt môi trường ảo, dùng hai lệnh sau thay cho phần cài CUDA và `requirements.txt`, rồi chuyển đến bước 4.
-
-```bash
-python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install numpy==2.2.6 pillow==12.3.0 scikit-learn==1.7.2 tensorboard==2.22.0 tqdm==4.70.1
-```
-
-</details>
 
 ## 2. Tải, kiểm tra và chia dữ liệu
 
@@ -57,7 +58,7 @@ python src/split_dataset.py
 ```
 
 1. `download_dataset.py` tải dữ liệu qua KaggleHub hoặc dùng bản đã lưu trong bộ nhớ đệm. Script ghi đường dẫn vào `datasets/dataset_path.txt`.
-2. `inspect_dataset.py` kiểm tra ảnh và ghi thư mục đã chọn vào `datasets/original_path.txt`. Nếu có nhiều lựa chọn, nhập số tương ứng với `original`. Xem danh sách ảnh lỗi tại `results/dataset_analysis/invalid_images.csv` trước khi chia.
+2. `inspect_dataset.py` kiểm tra ảnh và ghi thư mục đã chọn vào `datasets/original_path.txt`. Nếu có nhiều lựa chọn, nhập số tương ứng với `original`. Các đường dẫn trong [danh sách ảnh](results/dataset_analysis/dataset_manifest.csv) tính từ thư mục đã chọn. Xem danh sách ảnh lỗi tại `results/dataset_analysis/invalid_images.csv` trước khi chia.
 3. `split_dataset.py` chia ảnh theo từng lớp với tỷ lệ 80/10/10 và seed 42. Kiểm tra `datasets/splits/split_statistics.csv` và `datasets/splits/leakage_report.json`. Giá trị `[]` nghĩa là không có ảnh trùng khớp từng byte giữa các tập.
 
 | Thư mục trong `datasets/processed/gd_original/` | Số ảnh | Mục đích |
@@ -70,6 +71,15 @@ Script huấn luyện kiểm tra tên lớp và số ảnh ở bảng trên. N�
 
 ## 3. Huấn luyện
 
+**Chỉ làm bước này nếu muốn huấn luyện lại.** Bản clone đã có checkpoint, nên script sẽ ngăn ghi đè. Trước khi bắt đầu một lần huấn luyện mới, chuyển hai thư mục tham khảo sang vị trí riêng. Các lệnh dưới đây dành cho bản clone mới, khi hai thư mục `reference` chưa tồn tại.
+
+```bash
+mv checkpoints/resnet50_baseline checkpoints/reference
+mv results/resnet50_baseline results/reference
+```
+
+Sau đó bắt đầu huấn luyện.
+
 ```bash
 python src/train_resnet50_baseline.py --epochs 20 --batch-size 8 --accum-steps 4 --workers 2
 ```
@@ -80,13 +90,13 @@ Lần đầu chạy cần Internet để tải trọng số `IMAGENET1K_V1` nế
 - `checkpoints/resnet50_baseline/best.pth` lưu mô hình có accuracy cao nhất trên tập validation. `last.pth` lưu trạng thái sau epoch gần nhất. Quá trình học dừng sớm nếu validation loss không giảm trong 3 epoch liên tiếp.
 - `results/resnet50_baseline/` chứa `config.json`, danh sách ảnh đã chọn trong `train_subset.json`, lịch sử `history.csv` và nhật ký TensorBoard.
 
-Nếu bị gián đoạn, tiếp tục từ `last.pth` với cùng cấu hình, kể cả tổng số epoch và phiên bản PyTorch.
+Nếu lần chạy mới bị gián đoạn, tiếp tục từ `last.pth` với cùng cấu hình, kể cả tổng số epoch và phiên bản PyTorch. Checkpoint đi kèm repo đã hoàn thành cả 20 epoch nên `--resume` trên bản đó sẽ báo đã hoàn tất.
 
 ```bash
 python src/train_resnet50_baseline.py --resume --epochs 20 --batch-size 8 --accum-steps 4 --workers 2
 ```
 
-Để huấn luyện lại từ đầu, di chuyển cả `checkpoints/resnet50_baseline/` và `results/resnet50_baseline/` của lần trước sang nơi lưu trữ khác. Để theo dõi trong lúc chạy, mở terminal thứ hai, kích hoạt môi trường ảo và chạy lệnh sau, rồi mở [TensorBoard](http://localhost:6006).
+Để theo dõi trong lúc chạy, mở terminal thứ hai, kích hoạt môi trường ảo và chạy lệnh sau, rồi mở [TensorBoard](http://localhost:6006).
 
 ```bash
 tensorboard --logdir results/resnet50_baseline/tensorboard
@@ -108,6 +118,29 @@ python src/train_resnet50_baseline.py --predict datasets/processed/gd_original/t
 
 Phần trăm là điểm softmax của lớp có điểm cao nhất cho ảnh đó. Để đo độ chính xác của mô hình trên nhiều ảnh, chạy bước 5.
 
+### Tích hợp vào backend Python
+
+Khởi chạy backend từ thư mục gốc của repo. Nạp mô hình một lần khi mỗi tiến trình khởi động, rồi gọi `classify(file)` cho từng tệp ảnh đã được backend kiểm tra. Hàm nhận một luồng tệp nhị phân như `request.files["image"].stream` trong Flask hoặc `upload.file` trong FastAPI.
+
+```python
+import torch
+from PIL import Image
+from src.train_resnet50_baseline import CLASSES, load_best, transform
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model, _ = load_best(device)
+preprocess = transform()
+
+@torch.inference_mode()
+def classify(file):
+    with Image.open(file) as image:
+        x = preprocess(image.convert("RGB")).unsqueeze(0).to(device)
+    score, index = model(x).softmax(dim=1)[0].max(dim=0)
+    return {"label": CLASSES[index.item()], "confidence": score.item()}
+```
+
+Backend có thể trả trực tiếp kết quả dạng JSON cho giao diện. Giá trị `confidence` nằm trong khoảng 0–1, ví dụ `{"label": "biological", "confidence": 0.9746}`.
+
 ## 5. Đánh giá trên tập test
 
 Sau khi chuẩn bị dữ liệu và có `best.pth`, chạy lệnh sau để đánh giá toàn bộ 1.236 ảnh test.
@@ -126,7 +159,7 @@ Chương trình in báo cáo và ghi các tệp sau vào `results/resnet50_basel
 
 ### Kết quả tham khảo
 
-Lần huấn luyện 20 epoch với cấu hình trên chọn epoch 15. Khi đánh giá lại checkpoint này, mô hình dự đoán đúng 1.146 trong 1.236 ảnh test.
+[Lịch sử huấn luyện](results/resnet50_baseline/history.csv) ghi lại 20 epoch. Mô hình ở epoch 15 dự đoán đúng 1.146 trong 1.236 ảnh test. Xem [báo cáo từng lớp](results/resnet50_baseline/classification_report.json) và [ma trận nhầm lẫn](results/resnet50_baseline/confusion_matrix.png).
 
 | Accuracy | Macro F1 | Weighted F1 | F1 của lớp `trash` |
 | ---: | ---: | ---: | ---: |

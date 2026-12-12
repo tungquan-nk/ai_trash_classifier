@@ -105,6 +105,7 @@ for class_name in sorted(CLASSES):
         images,
         desc=class_name
     ):
+        relative_path = image_path.relative_to(dataset).as_posix()
         try:
             with Image.open(image_path) as img:
                 img.verify()
@@ -115,7 +116,7 @@ for class_name in sorted(CLASSES):
                 width, height = img.size
 
                 records.append({
-                    "path": str(image_path.resolve()),
+                    "path": relative_path,
                     "class": class_name,
                     "width": width,
                     "height": height,
@@ -125,8 +126,8 @@ for class_name in sorted(CLASSES):
 
         except Exception as error:
             invalid_images.append({
-                "path": str(image_path),
-                "error": str(error)
+                "path": relative_path,
+                "error": str(error).replace(str(image_path), relative_path)
             })
 
 df = pd.DataFrame(records)
