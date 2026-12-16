@@ -2,6 +2,23 @@
 
 **Tiếp tục dự án sau khi pull.** Đọc [quy tắc cho agent](AGENTS.md) và [nhật ký bàn giao](log.md) để biết bước đã hoàn thành, cấu hình đã chọn và việc tiếp theo. Phần hướng dẫn web bên dưới dùng mô hình V0.
 
+## Tải mô hình ngày 2
+
+Trên nhánh `feature/resnet50-improvements`, nhóm web có thể tải trực tiếp [V4 best.pth](checkpoints/resnet50_v4/best.pth) (epoch 17, khoảng 91 MiB). V4 đạt accuracy 97,38% và macro F1 96,81% trên validation. Chưa có kết quả test V4. Xem [so sánh ngày 2](results/day2_summary.md) và [hướng dẫn thực nghiệm](configs/day2.md).
+
+Để lấy toàn bộ checkpoint, cài Git LFS rồi chạy các lệnh sau. Nếu đã clone đúng nhánh, chỉ cần chạy `git lfs pull` trong repo.
+
+```bash
+git lfs install
+git clone --branch feature/resnet50-improvements --single-branch https://github.com/tungquan-nk/ai_trash_classifier.git
+cd ai_trash_classifier
+git lfs pull
+```
+
+V0 và `checkpoints/resnet50_v4/best.pth` nằm trong Git thường. Các checkpoint còn lại dùng Git LFS. Các thư mục có hậu tố `_sanity` chỉ chứa lần chạy thử. Xem [nhật ký đã ẩn đường dẫn máy](results/run_logs/) nếu cần đối chiếu quá trình chạy.
+
+## Hướng dẫn baseline V0
+
 Nhánh `feat/resnet50-baseline` dùng PyTorch để phân loại một ảnh vào một trong 10 nhóm rác. Mô hình dùng ResNet50 đã học trên ImageNet, giữ cố định phần trích xuất đặc trưng và chỉ huấn luyện phần phân loại.
 
 | Nhãn | Loại rác | Nhãn | Loại rác |

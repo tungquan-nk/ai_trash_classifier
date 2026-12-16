@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "run": "resnet50_v2a_sanity",
+  "base": "v1a",
+  "seed": 42,
+  "mode": "sanity",
+  "test_used": false,
+  "split_counts": {
+    "train": 32,
+    "val": 16
+  },
+  "sample_paths": {
+    "train": [
+      "train/cardboard/cardboard_467.jpg",
+      "train/battery/battery_551.jpg",
+      "train/glass/glass_222.jpg",
+      "train/glass/glass_1238.jpg",
+      "train/clothes/clothes_829.jpg",
+      "train/cardboard/cardboard_991.jpg",
+      "train/cardboard/cardboard_311.jpg",
+      "train/shoes/shoes_425.jpg",
+      "train/cardboard/cardboard_1294.jpg",
+      "train/trash/trash_360.jpg",
+      "train/paper/paper_887.jpg",
+      "train/battery/battery_675.jpg",
+      "train/battery/battery_639.jpg",
+      "train/cardboard/cardboard_151.jpg",
+      "train/clothes/clothes_751.jpg",
+      "train/glass/glass_1007.jpg",
+      "train/plastic/plastic_997.jpg",
+      "train/battery/battery_579.jpg",
+      "train/shoes/shoes_71.jpg",
+      "train/clothes/clothes_377.jpg",
+      "train/shoes/shoes_418.jpg",
+      "train/paper/paper_844.jpg",
+      "train/clothes/clothes_782.jpg",
+      "train/plastic/plastic_140.jpg",
+      "train/trash/trash_339.jpg",
+      "train/glass/glass_279.jpg",
+      "train/battery/battery_22.jpg",
+      "train/clothes/clothes_1364.jpg",
+      "train/paper/paper_9.jpg",
+      "train/metal/metal_526.jpg",
+      "train/glass/glass_273.jpg",
+      "train/clothes/clothes_1289.jpg"
+    ],
+    "val": [
+      "val/clothes/clothes_70.jpg",
+      "val/metal/metal_554.jpg",
+      "val/cardboard/cardboard_295.jpg",
+      "val/cardboard/cardboard_1393.jpg",
+      "val/paper/paper_1327.jpg",
+      "val/cardboard/cardboard_176.jpg",
+      "val/metal/metal_913.jpg",
+      "val/metal/metal_690.jpg",
+      "val/glass/glass_1565.jpg",
+      "val/biological/biological_244.jpg",
+      "val/plastic/plastic_1573.jpg",
+      "val/shoes/shoes_269.jpg",
+      "val/cardboard/cardboard_75.jpg",
+      "val/paper/paper_1301.jpg",
+      "val/cardboard/cardboard_1129.jpg",
+      "val/shoes/shoes_591.jpg"
+    ]
+  },
+  "stages": [
+    {
+      "stage": "head",
+      "lr": [
+        0.001
+      ],
+      "optimizer_steps": 1,
+      "trainable_parameters": 263562,
+      "trainable_tensors": 4,
+      "changed_tensors_by_module": {
+        "fc": 4
+      },
+      "changed_frozen_tensors": 0,
+      "changed_batchnorm_buffers": 0
+    },
+    {
+      "stage": "fine_tune",
+      "lr": [
+        0.0001,
+        1e-05
+      ],
+      "optimizer_steps": 1,
+      "trainable_parameters": 15228298,
+      "trainable_tensors": 34,
+      "changed_tensors_by_module": {
+        "layer4": 30,
+        "fc": 4
+      },
+      "changed_frozen_tensors": 0,
+      "changed_batchnorm_buffers": 0
+    }
+  ],
+  "train_validation_seconds": 2.8448188610000216,
+  "best_epoch": 2,
+  "last_epoch": 2,
+  "checkpoints_sha256": {
+    "head.pth": "73240a8bc2afe340200584b07f40051ca27e973e3368d57e2283fcd28255913c",
+    "best.pth": "c348ee585cf3e52acd1a2caa614f72b3e0f5ff5cd116c53e4cf44ebd47f98509",
+    "last.pth": "f0175f8372216151bd1e122e2c7a7ec108f7aff6037b087581c54e2f6cfcd94d"
+  },
+  "finite_losses": true,
+  "finite_model_and_optimizer_tensors": true,
+  "oom": false,
+  "cpu_fp32_reload": {
+    "logits_shape": [
+      16,
+      10
+    ],
+    "finite": true,
+    "correct": 2
+  }
+}

@@ -1,0 +1,11 @@
+OK: Python 3.10.12, pinned packages, V0 artifacts, 12259 split paths, 8269 V0 train images.
+
+train:   0%|          | 0/4 [00:00<?, ?it/s]
+train:  25%|██▌       | 1/4 [00:02<00:08,  2.68s/it]
+train:  75%|███████▌  | 3/4 [00:02<00:00,  1.36it/s]
+
+
+eval:   0%|          | 0/2 [00:00<?, ?it/s]
+eval:  50%|█████     | 1/2 [00:00<00:00,  5.85it/s]
+
+{"epoch": 1, "stage": "head", "lr": 0.001, "train_loss": 2.3221435546875, "train_acc": 0.0625, "train_macro_f1": 0.0125, "val_loss": 2.317626953125, "val_acc": 0.125, "val_macro_f1": 0.05428571428571429, "seconds": 3.4644120410000028}

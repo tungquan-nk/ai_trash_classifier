@@ -1,0 +1,17 @@
+{
+  "hash_bits": 64,
+  "max_distance": 5,
+  "images_hashed": {
+    "train": 9802,
+    "val": 1221,
+    "test": 1236
+  },
+  "suspected_pairs": 3,
+  "pairs_by_split": {
+    "train-val": 2,
+    "train-test": 0,
+    "val-test": 1
+  },
+  "invalid_images": [],
+  "manual_review_required": true
+}

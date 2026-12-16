@@ -1,0 +1,90 @@
+{
+  "split": "val",
+  "primary_metric": "macro_f1",
+  "secondary_metric": "accuracy",
+  "samples": 1221,
+  "winner": {
+    "run": "v4",
+    "epoch": 17,
+    "epochs_run": 18,
+    "macro_f1_pct": 96.81249489394708,
+    "accuracy_pct": 97.37919737919738,
+    "trash_f1_pct": 88.42105263157895,
+    "metal_precision_pct": 97.77777777777777,
+    "errors": 32,
+    "peak_f1_epoch": 17,
+    "peak_f1_pct": 96.81249489394708,
+    "glass_plastic": 3,
+    "cardboard_paper": 6,
+    "glass_metal": 4,
+    "checkpoint": "checkpoints/resnet50_v4/best.pth",
+    "sha256": "7ac16af54d5d248148e5835738d952b2dd8b70e3597b4bc30af2defecec5f3d9"
+  },
+  "selected_vs": {
+    "v2b": {
+      "fixed": 10,
+      "new_errors": 6,
+      "both_wrong": 26,
+      "delta_macro_f1_pp": 0.21671154762691458,
+      "percentile_95_pp": [
+        -0.6184048247054249,
+        1.0210113903664715
+      ]
+    },
+    "v2a": {
+      "fixed": 16,
+      "new_errors": 6,
+      "both_wrong": 26,
+      "delta_macro_f1_pp": 0.5467097620682466,
+      "percentile_95_pp": [
+        -0.30384147152324786,
+        1.3802664119191776
+      ]
+    },
+    "v1a": {
+      "fixed": 43,
+      "new_errors": 8,
+      "both_wrong": 24,
+      "delta_macro_f1_pp": 2.6822238642010774,
+      "percentile_95_pp": [
+        1.3919612290766237,
+        4.022861454299296
+      ]
+    },
+    "v0": {
+      "fixed": 47,
+      "new_errors": 8,
+      "both_wrong": 24,
+      "delta_macro_f1_pp": 3.0870891422335376,
+      "percentile_95_pp": [
+        1.7867086616907213,
+        4.401572439541376
+      ]
+    },
+    "v3": {
+      "fixed": 54,
+      "new_errors": 13,
+      "both_wrong": 19,
+      "delta_macro_f1_pp": 3.2119299830034294,
+      "percentile_95_pp": [
+        1.7398785749838261,
+        4.68271676836332
+      ]
+    },
+    "v1": {
+      "fixed": 54,
+      "new_errors": 9,
+      "both_wrong": 23,
+      "delta_macro_f1_pp": 3.6896342773146387,
+      "percentile_95_pp": [
+        2.2408406427242267,
+        5.121127298341148
+      ]
+    }
+  },
+  "bootstrap": {
+    "method": "paired_stratified_by_true_class",
+    "repeats": 10000,
+    "seed": 42
+  }
+}
