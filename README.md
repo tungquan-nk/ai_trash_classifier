@@ -1,4 +1,5 @@
 # Phân loại rác với ResNet50
+https://docs.google.com/document/d/1uSDeGTBcPFo8-GwNiNQdqh1TmLyqU2lMItQFQF8_gG8/edit?usp=sharing
 
 **Tiếp tục dự án sau khi pull.** Đọc [quy tắc cho agent](AGENTS.md) và [nhật ký bàn giao](log.md) để biết bước đã hoàn thành, cấu hình đã chọn và việc tiếp theo. Phần hướng dẫn web bên dưới dùng mô hình V0.
 
@@ -185,6 +186,33 @@ Chương trình in báo cáo và ghi các tệp sau vào `results/resnet50_basel
 | 92,72% | 92,06% | 92,74% | 83,15% |
 
 Kết quả có thể thay đổi giữa các lần huấn luyện. Ví dụ, trong lần đánh giá trên, mô hình nhận nhầm 14 trong 175 ảnh thủy tinh thành nhựa. Có thể kiểm tra ô hàng `glass`, cột `plastic` trong ma trận để đối chiếu sau khi huấn luyện lại.
+
+## 6. Ứng dụng Web Fullstack (EcoSort AI)
+
+Repo tích hợp sẵn Backend (FastAPI + SQLite + JWT + ResNet50 Baseline 10 lớp) tại `backend/` và Frontend (React + TypeScript + Vite + Tailwind) tại `frontend/`.
+
+### Chuẩn bị môi trường
+1. Cài đặt Python dependencies (từ thư mục gốc):
+   ```bash
+   pip install -r backend/requirements.txt
+   ```
+2. Build Frontend (yêu cầu Node.js >= 20):
+   ```bash
+   cd frontend
+   npm install
+   npm run build
+   cd ..
+   ```
+
+### Chạy 1 lệnh (Single-origin server)
+```bash
+python run_server.py
+```
+Truy cập `http://127.0.0.1:8000` (API Docs: `/docs`, Health: `/health`, Predict: `POST /api/predict`).
+
+### Chế độ phát triển (Dev 2 terminal)
+- Backend: `uvicorn app.main:app --app-dir backend --reload --port 8000`
+- Frontend: `cd frontend && npm run dev`
 
 ## Tài liệu tham khảo
 

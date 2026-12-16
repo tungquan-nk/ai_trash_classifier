@@ -6,15 +6,30 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Local configuration and credentials
+# OS
+.DS_Store
+Thumbs.db
+
+# Local configuration, databases, and credentials
 .env
 .env.*
 !.env.example
 /configs/report.local.md
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+data/
 .kaggle/
 kaggle.json
 .vscode/
 .idea/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
 
 # Images, machine-specific paths, and local experiments
 /datasets/
