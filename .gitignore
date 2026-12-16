@@ -10,6 +10,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/configs/report.local.md
 .kaggle/
 kaggle.json
 .vscode/

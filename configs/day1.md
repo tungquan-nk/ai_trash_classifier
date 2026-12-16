@@ -1,5 +1,7 @@
 # Môi trường thực nghiệm ngày 1
 
+Ngày 1 đã hoàn tất 10/10 công việc. Xem [cấu hình và lệnh huấn luyện ngày 2](day2.md) để bắt đầu với V2a.
+
 Nhánh `feature/resnet50-improvements` bắt đầu từ V0 ở commit `500a259`. Sáu script bổ sung được viết theo giao diện lệnh trong kế hoạch ngày 1 do chưa có bản ZIP gốc `resnet50_day1_toolkit.zip`. Nếu có ZIP sau này, hãy giải nén vào thư mục riêng để đối chiếu. Lệnh `unzip -n` sẽ bỏ qua các tệp đã có cùng tên.
 
 ## Kiểm tra lại môi trường
