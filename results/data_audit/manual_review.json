@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-15",
+  "source": "leakage_phash_report.json",
+  "candidates": "suspected_pairs.csv",
+  "locked_paths_sha256": "0ad3b6411a0e40d24cc2707fde647340fc9d2e29b25e3b0a1591e0f9dae6cc90",
+  "images_checked": 12259,
+  "distinct_sha256": 12259,
+  "exact_duplicates_across_splits": 0,
+  "invalid_images": [],
+  "phash_bits": 64,
+  "max_distance": 5,
+  "cross_split_comparisons": 25592670,
+  "comparisons_by_split": {
+    "train-val": 11968242,
+    "train-test": 12115272,
+    "val-test": 1509156
+  },
+  "candidates_reviewed": 3,
+  "confirmed_near_duplicates": 0,
+  "false_positives": 3,
+  "pending_review": 0,
+  "action": "keep_existing_split",
+  "next_step": "STEP 3",
+  "scope_vi": "Đã xem cả hai ảnh gốc của từng cặp do pHash đánh dấu giữa các tập. Kết quả chỉ áp dụng cho ngưỡng đã chọn. Ảnh bị cắt, xoay hoặc chỉnh sửa mạnh vẫn có thể bị bỏ sót.",
+  "review": [
+    {
+      "path_a": "train/battery/battery_405.jpg",
+      "path_b": "val/battery/battery_345.jpg",
+      "phash_a": "bec09a33ac89a33e",
+      "phash_b": "bac2da33a489a33e",
+      "hamming_distance": 4,
+      "decision": "false_positive",
+      "reason_vi": "Hai viên pin laptop đều nằm chéo trên nền trắng. Ảnh 405 có tem mã vạch trắng ở đầu dưới trái. Ảnh 345 có ký hiệu CE ở vị trí này, cách bố trí chữ và góc chụp cũng khác."
+    },
+    {
+      "path_a": "train/cardboard/cardboard_1333.jpg",
+      "path_b": "val/glass/glass_499.jpg",
+      "phash_a": "b3cccc31cc339966",
+      "phash_b": "b3cccc19cc319d66",
+      "hamming_distance": 4,
+      "decision": "false_positive",
+      "reason_vi": "Hộp giấy đựng nước dừa có chữ BIO và hình quả dừa. Ảnh còn lại là chai thủy tinh xanh cổ dài. Hai vật thể khác nhau, cùng đứng giữa nền trắng."
+    },
+    {
+      "path_a": "val/metal/metal_158.jpg",
+      "path_b": "test/metal/metal_435.jpg",
+      "phash_a": "b399cccccc26cc33",
+      "phash_b": "f399cc4c8c66cc33",
+      "hamming_distance": 4,
+      "decision": "false_positive",
+      "reason_vi": "Lon Bardahl có nhãn nhiều màu được chụp gần ngang tầm. Lon bạc trơn được chụp từ trên xuống, thấy rõ khoen mở nắp."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "common": {
+    "base": "v1a",
+    "epochs": 20,
+    "workers": 2
+  },
+  "v2": {
+    "optimizer": "adam",
+    "batch_size": 4,
+    "accum_steps": 8,
+    "warmup_epochs": 5,
+    "head_lr": 0.0001,
+    "backbone_lr": 0.00001
+  },
+  "v2a": {
+    "unfreeze": "layer4"
+  },
+  "v2b": {
+    "unfreeze": "layer3+layer4"
+  },
+  "v4": {
+    "unfreeze": "layer3+layer4",
+    "brightness": 0.1,
+    "contrast": 0.1
+  },
+  "v3": {
+    "batch_size": 8,
+    "accum_steps": 4,
+    "brightness": 0.1,
+    "contrast": 0.1
+  }
+}

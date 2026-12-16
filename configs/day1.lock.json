@@ -1,0 +1,75 @@
+{
+  "baseline_commit": "500a2594f221f8a86c25fb2089571dbd2481dcc8",
+  "environment": {
+    "python": "3.10.12",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_vram_mib": 4096,
+    "torch_cuda": "12.6",
+    "packages": {
+      "torch": "2.6.0+cu126",
+      "torchvision": "0.21.0+cu126",
+      "ImageHash": "4.3.2",
+      "scipy": "1.15.3",
+      "codecarbon": "3.3.3",
+      "split-folders": "0.6.1"
+    }
+  },
+  "dataset": {
+    "handle": "sumn2u/garbage-classification-v2/versions/12",
+    "variant": "original",
+    "root": "datasets/processed/gd_original",
+    "split_seed": 42,
+    "split_ratio": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "counts": {
+      "train": 9802,
+      "val": 1221,
+      "test": 1236
+    },
+    "sorted_relative_paths_sha256": "0ad3b6411a0e40d24cc2707fde647340fc9d2e29b25e3b0a1591e0f9dae6cc90"
+  },
+  "baseline": {
+    "seed": 42,
+    "size": 400,
+    "cap": 1000,
+    "classes": [
+      "battery",
+      "biological",
+      "cardboard",
+      "clothes",
+      "glass",
+      "metal",
+      "paper",
+      "plastic",
+      "shoes",
+      "trash"
+    ],
+    "batch_size": 8,
+    "accum_steps": 4,
+    "epochs": 20,
+    "pretrained": "IMAGENET1K_V1",
+    "augmentation": "flip + affine approximation",
+    "normalization": "ImageNet RGB",
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "torch_version": "2.6.0+cu126",
+    "workers": 2,
+    "train_images": 8269,
+    "best_epoch": 15
+  },
+  "selection": {
+    "split": "val",
+    "primary_metric": "macro_f1",
+    "secondary_metric": "accuracy"
+  },
+  "sha256": {
+    "requirements.txt": "5c41534fff92dc324694d365eabcdf95d3586473f3d16ceb74f5af017c7b6ec2",
+    "src/train_resnet50_baseline.py": "26244ad4d21b08241e2ea20dba35ead8cbbbc389e62619e0ca1a1bd47076a5b2",
+    "results/resnet50_baseline/config.json": "dc9b7f6d7b1d7dce0b911ef5d4722bc396859e827846baffcf8ad661642ced89",
+    "results/resnet50_baseline/train_subset.json": "27c749d24d295ca7b11275d4d2d3453b16eb240f9813bd093628f26d15efd2de",
+    "checkpoints/resnet50_baseline/best.pth": "7d3a350e37bf945bde3d36a5d38e79dd59fb8a24defb2602e9944b3e8f4d147a"
+  }
+}

@@ -14,6 +14,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+/configs/report.local.md
 *.db
 *.db-wal
 *.db-shm
@@ -38,21 +39,20 @@ frontend/dist/
 *.log
 *.tmp
 
-# Share the trained baseline and its reports
+# Published experiments and reports
 /checkpoints/**
-!/checkpoints/resnet50_baseline/
-!/checkpoints/resnet50_baseline/best.pth
-!/checkpoints/resnet50_baseline/last.pth
+!/checkpoints/resnet50_*/
+!/checkpoints/resnet50_*/*.pth
 /results/**
+!/results/day[12]_*.*
+!/results/data_audit/
+!/results/data_audit/**
 !/results/dataset_analysis/
-!/results/dataset_analysis/*.csv
-!/results/dataset_analysis/*.png
-!/results/resnet50_baseline/
-!/results/resnet50_baseline/*.csv
-!/results/resnet50_baseline/*.json
-!/results/resnet50_baseline/*.png
-!/results/resnet50_baseline/tensorboard/
-!/results/resnet50_baseline/tensorboard/events.out.tfevents.baseline
+!/results/dataset_analysis/**
+!/results/resnet50_*/
+!/results/resnet50_*/**
+!/results/run_logs/
+!/results/run_logs/*.log
 
 # External repository and locally extracted notebooks
 /references/garbage-dataset-experiments/
