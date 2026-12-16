@@ -1,0 +1,3 @@
+*.pth binary
+results/**/events.out.tfevents.* binary
+results/**/*.csv text eol=lf
