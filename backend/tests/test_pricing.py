@@ -16,8 +16,19 @@ from app.core.pricing import (
 )
 
 
-def test_pricing_table_covers_all_six_model_classes_and_both_units() -> None:
-    expected_labels = {"cardboard", "glass", "metal", "paper", "plastic", "trash"}
+def test_pricing_table_covers_all_ten_model_classes_and_both_units() -> None:
+    expected_labels = {
+        "battery",
+        "biological",
+        "cardboard",
+        "clothes",
+        "glass",
+        "metal",
+        "paper",
+        "plastic",
+        "shoes",
+        "trash",
+    }
     assert set(VALID_WASTE_LABELS) == expected_labels
     assert set(VALID_UNITS) == {"item", "kg"}
     assert set(WASTE_UNIT_PRICES.keys()) == expected_labels
@@ -38,6 +49,14 @@ def test_pricing_table_covers_all_six_model_classes_and_both_units() -> None:
         ("paper", "kg", 0.3, 900),
         ("glass", "item", 3, 3000),
         ("glass", "kg", 1.25, 2500),
+        ("clothes", "item", 2, 4000),
+        ("clothes", "kg", 1.5, 7500),
+        ("shoes", "item", 2, 6000),
+        ("shoes", "kg", 1.5, 6000),
+        ("battery", "item", 4, 0),
+        ("battery", "kg", 1.0, 0),
+        ("biological", "item", 3, 0),
+        ("biological", "kg", 2.0, 0),
         ("trash", "item", 10, 0),
         ("trash", "kg", 5.0, 0),
     ],
@@ -68,6 +87,10 @@ def test_calculate_estimated_value_rounds_fractional_vnd() -> None:
         ("cardboard", True),
         ("paper", True),
         ("glass", True),
+        ("clothes", True),
+        ("shoes", True),
+        ("battery", False),
+        ("biological", False),
         ("trash", False),
     ],
 )

@@ -3,12 +3,11 @@ import {
   ArrowRight,
   Check,
   Lightbulb,
-  Recycle,
   RotateCcw,
   Sparkles,
-  Trash2,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { WasteStatusBadge } from '@/components/WasteStatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import type { PredictionResponse } from '@/lib/api'
@@ -85,22 +84,7 @@ export function GuestScanResultCard({
                 >
                   {activeCategory.nameVi}
                 </Badge>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    'h-7 rounded-full px-2.5 text-xs font-semibold',
-                    activeCategory.recyclable
-                      ? 'border-primary/35 bg-primary-light text-primary-dark'
-                      : 'border-destructive/30 bg-destructive/10 text-destructive',
-                  )}
-                >
-                  {activeCategory.recyclable ? (
-                    <Recycle className="size-3.5" aria-hidden="true" />
-                  ) : (
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  )}
-                  <span>{activeCategory.recyclable ? 'Có thể tái chế' : 'Không tái chế'}</span>
-                </Badge>
+                <WasteStatusBadge category={activeCategory} />
               </div>
               <span className="font-mono text-xs text-muted-foreground">{activeCategory.key}</span>
             </div>

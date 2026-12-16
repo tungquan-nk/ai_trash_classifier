@@ -723,3 +723,64 @@ def test_cors_and_openapi_error_schemas_for_new_endpoints(history_env) -> None:
     ):
         schema_ref = paths[path][method]["responses"][code]["content"]["application/json"]["schema"]["$ref"]
         assert schema_ref.endswith("/ErrorResponse")
+
+
+def test_ten_class_collectible_and_special_non_recyclable_history_rules(history_env) -> None:
+    client, _ = history_env
+    headers, _ = register_and_get_headers(client, "tenclasses@example.com")
+
+    clothes_res = client.post(
+        "/api/history",
+        headers=headers,
+        json={"label": "clothes", "confidence": 0.91, "quantity": 2, "unit": "kg"},
+    )
+    assert clothes_res.status_code == 201
+    assert clothes_res.json()["recyclable"] is True
+    assert clothes_res.json()["estimated_value"] == 10000
+
+    shoes_res = client.post(
+        "/api/history",
+        headers=headers,
+        json={"label": "shoes", "confidence": 0.89, "quantity": 1, "unit": "item"},
+    )
+    assert shoes_res.status_code == 201
+    assert shoes_res.json()["recyclable"] is True
+    assert shoes_res.json()["estimated_value"] == 3000
+
+    battery_res = client.post(
+        "/api/history",
+        headers=headers,
+        json={
+            "label": "battery",
+            "confidence": 0.96,
+            "quantity": 4,
+            "unit": "item",
+            "estimated_value": 99999,
+        },
+    )
+    assert battery_res.status_code == 201
+    assert battery_res.json()["recyclable"] is False
+    assert battery_res.json()["estimated_value"] == 0
+
+    bio_res = client.post(
+        "/api/history",
+        headers=headers,
+        json={"label": "biological", "confidence": 0.97, "quantity": 1.5, "unit": "kg"},
+    )
+    assert bio_res.status_code == 201
+    assert bio_res.json()["recyclable"] is False
+    assert bio_res.json()["estimated_value"] == 0
+
+    summary = client.get("/api/history/summary", headers=headers)
+    assert summary.status_code == 200
+    body = summary.json()
+    assert body["total_sessions"] == 4
+    assert body["recyclable_sessions"] == 2
+    assert body["recyclable_rate"] == pytest.approx(0.5)
+    assert body["total_estimated_value"] == 13000
+    assert [item["label"] for item in body["scrap_basket"]] == ["clothes", "shoes"]
+
+    for waste_type in ("clothes", "shoes", "battery", "biological"):
+        filtered = client.get(f"/api/history?waste_type={waste_type}", headers=headers)
+        assert filtered.status_code == 200
+        assert [row["label"] for row in filtered.json()["items"]] == [waste_type]

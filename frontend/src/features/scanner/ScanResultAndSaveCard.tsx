@@ -4,11 +4,10 @@ import {
   BookmarkCheck,
   Check,
   Loader2,
-  Recycle,
   RotateCcw,
   Sparkles,
-  Trash2,
 } from 'lucide-react'
+import { WasteStatusBadge } from '@/components/WasteStatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -259,22 +258,7 @@ export function ScanResultAndSaveCard({
                 >
                   {activeCategory.nameVi}
                 </Badge>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    'h-7 rounded-full px-2.5 text-xs font-semibold',
-                    activeCategory.recyclable
-                      ? 'border-primary/35 bg-primary-light text-primary-dark'
-                      : 'border-destructive/30 bg-destructive/10 text-destructive',
-                  )}
-                >
-                  {activeCategory.recyclable ? (
-                    <Recycle className="size-3.5" aria-hidden="true" />
-                  ) : (
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  )}
-                  <span>{activeCategory.recyclable ? 'Có thể tái chế' : 'Không tái chế'}</span>
-                </Badge>
+                <WasteStatusBadge category={activeCategory} />
               </div>
               <span className="font-mono text-xs text-muted-foreground">{activeCategory.key}</span>
             </div>
@@ -447,7 +431,7 @@ export function ScanResultAndSaveCard({
                 : activeCategory
                   ? activeCategory.recyclable
                     ? `Đơn giá tham chiếu: ${formatVnd(unitPrice)} / ${unit === 'kg' ? 'kg' : activeCategory.itemUnitShort}`
-                    : 'Rác không tái chế — không tính tiền ve chai'
+                    : (activeCategory.nonRecyclablePriceHint ?? 'Rác không tái chế — không tính tiền ve chai')
                   : 'Chọn nhãn hợp lệ để tính giá trị'}
             </p>
           </div>

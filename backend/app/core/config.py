@@ -13,9 +13,9 @@ MAX_IMAGE_PIXELS = 25_000_000
 # config.py is under <project>/backend/app/core, so this remains stable even
 # when the application is launched with a different working directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_MODEL_ARCH = "resnet50"
-DEFAULT_MODEL_CHECKPOINT_PATH = "checkpoints/resnet50_v2_best.pth"
-DEFAULT_MODEL_CLASSES_PATH = "artifacts/resnet50_v2_classes.json"
+DEFAULT_MODEL_ARCH = "resnet50_baseline"
+DEFAULT_MODEL_CHECKPOINT_PATH = "checkpoints/resnet50_baseline/best.pth"
+DEFAULT_MODEL_CLASSES_PATH = "results/resnet50_baseline/classes.json"
 DEFAULT_MODEL_DEVICE = "auto"
 DEFAULT_MODEL_TOP_K = 3
 
@@ -37,8 +37,8 @@ def _resolve_project_path(raw_path: str) -> Path:
 
 def _get_model_arch() -> str:
     arch = os.getenv("MODEL_ARCH", DEFAULT_MODEL_ARCH).strip().lower()
-    if arch not in {"resnet18", "resnet50"}:
-        raise RuntimeError("MODEL_ARCH must be one of: resnet18, resnet50")
+    if arch not in {"resnet50_baseline", "resnet50", "resnet18"}:
+        raise RuntimeError("MODEL_ARCH must be one of: resnet50_baseline, resnet50, resnet18")
     return arch
 
 

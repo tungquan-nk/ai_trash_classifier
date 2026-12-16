@@ -26,7 +26,7 @@ HTTP 200 có cấu trúc sau (`backend/app/schemas/prediction.py:6-17`):
 | --- | --- |
 | `filename` | Tên file do client gửi (`backend/app/api/routes/predictions.py:88`). |
 | `predictions` | Danh sách các đối tượng dự đoán. |
-| `predictions[].label` | Nhãn class. File class hiện tại liệt kê `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash` (`artifacts/resnet50_v2_classes.json:1-8`). |
+| `predictions[].label` | Nhãn class. File class hiện tại liệt kê `battery`, `biological`, `cardboard`, `clothes`, `glass`, `metal`, `paper`, `plastic`, `shoes`, `trash` (`results/resnet50_baseline/classes.json`). |
 | `predictions[].confidence` | Xác suất softmax dạng float trong khoảng `[0, 1]`, không phải phần trăm (`backend/app/services/classifier.py:144-153`). Chỉ nhân 100 khi hiển thị phần trăm. |
 
 Các dự đoán được sắp theo confidence giảm dần. Phần tử đầu tiên là dự đoán chính. `MODEL_TOP_K` mặc định là `3`, bị cắt theo số class đã cấu hình, và chỉ các xác suất top-K được trả về nằm trong response, nên tổng của chúng có thể nhỏ hơn `1` (`backend/app/core/config.py:19,37-45,55`; `backend/app/services/classifier.py:146-153`).
@@ -65,7 +65,7 @@ Mặc định, một file ảnh tối đa `10 MiB` (`MAX_UPLOAD_BYTES`); ảnh s
 
 ## 8. Xử lý ảnh
 
-Pipeline suy luận chuyển ảnh sang RGB, resize về `256`, cắt giữa về `224`, chuyển thành tensor, rồi chuẩn hóa với mean `[0.485, 0.456, 0.406]` và độ lệch chuẩn `[0.229, 0.224, 0.225]` (`backend/app/services/classifier.py:119-128,140-148`). Backend không áp dụng `exif_transpose`; metadata xoay EXIF không làm đổi hướng pixel mà model nhìn thấy (`backend/app/services/classifier.py:140-142`; `backend/README.md`). Việc client resize hoặc nén ảnh trước khi gửi có thể làm đổi kết quả dự đoán; mức độ ảnh hưởng chưa được đo.
+Pipeline suy luận mặc định (`MODEL_ARCH=resnet50_baseline`, checkpoint `checkpoints/resnet50_baseline/best.pth`) chuyển ảnh sang RGB, resize về `(400, 400)` bằng nội suy `BILINEAR`, chuyển thành tensor, rồi chuẩn hóa với mean `[0.485, 0.456, 0.406]` và độ lệch chuẩn `[0.229, 0.224, 0.225]` (`backend/app/services/classifier.py`). Các kiến trúc legacy (`resnet50`, `resnet18`) vẫn được hỗ trợ qua `MODEL_ARCH` với pipeline `Resize(256)` → `CenterCrop(224)`. Backend không áp dụng `exif_transpose`; metadata xoay EXIF không làm đổi hướng pixel mà model nhìn thấy. Việc client resize hoặc nén ảnh trước khi gửi có thể làm đổi kết quả dự đoán; mức độ ảnh hưởng chưa được đo.
 
 ## 9. Lưu ý về confidence của model
 
@@ -181,19 +181,23 @@ Lấy thông tin người dùng hiện tại từ header `Authorization: Bearer 
 
 ## 14. Quy ước Đơn giá & Validation cho Lịch sử phân loại
 
-- Tập nhãn `label` hợp lệ (6 lớp chuẩn của model): `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`.
+- Tập nhãn `label` hợp lệ (10 lớp chuẩn của `resnet50_baseline`): `battery`, `biological`, `cardboard`, `clothes`, `glass`, `metal`, `paper`, `plastic`, `shoes`, `trash`.
 - `quantity`: số thực hữu hạn, bắt buộc `0 < quantity <= 1,000,000` (tránh tràn số nguyên 64-bit của SQLite).
 - `unit`: bắt buộc thuộc `["item", "kg"]`.
 - `confidence`: số thực hữu hạn trong `[0.0, 1.0]`.
-- Bảng đơn giá tham chiếu chuẩn (VND — đồng bộ với `docs/UI_DESIGN_IFML.md`):
+- Bảng đơn giá tham chiếu chuẩn (VND — đồng bộ với `frontend/src/lib/wasteCatalog.ts`):
 
-| `label` | `recyclable` | `item` (VND / cái, chai, lon, thùng, xấp) | `kg` (VND / kg) |
+| `label` | `recyclable` | `item` (VND / cái, chai, lon, thùng, xấp, bộ, đôi, viên, phần) | `kg` (VND / kg) |
 | --- | --- | ---: | ---: |
 | `plastic` | `true` | `500` | `8000` |
 | `metal` | `true` | `1200` | `22000` |
 | `cardboard` | `true` | `1000` | `3500` |
 | `paper` | `true` | `500` | `3000` |
 | `glass` | `true` | `1000` | `2000` |
+| `clothes` | `true` | `2000` | `5000` |
+| `shoes` | `true` | `3000` | `4000` |
+| `battery` | `false` | `0` | `0` |
+| `biological` | `false` | `0` | `0` |
 | `trash` | `false` | `0` | `0` |
 
 - **Tính `estimated_value`:** Backend là nguồn sự thật (source of truth), tính `estimated_value` bằng làm tròn số học nửa-lên (`ROUND_HALF_UP`, nhất quán với `Math.round` của JavaScript) từ `quantity * unit_price` (số nguyên VND, `>= 0`). Trường `estimated_value` trong request `POST /api/history` là **tùy chọn** (nếu client gửi kèm thì phải `>= 0` và hữu hạn; server luôn lưu giá trị chuẩn theo bảng đơn giá để đảm bảo nhất quán FE/BE và chống sửa giá).
@@ -246,7 +250,7 @@ Lấy danh sách lịch sử phân loại của người dùng hiện tại (m�
 
 - **Query Parameters:**
   - `period`: `week | month | year | all` (mặc định `all`). Cửa sổ trượt theo UTC: `week` = 7 ngày gần nhất, `month` = 30 ngày gần nhất, `year` = 365 ngày gần nhất, `all` = toàn bộ.
-  - `waste_type`: tùy chọn, thuộc 6 nhãn chuẩn (`cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`).
+  - `waste_type`: tùy chọn, thuộc 10 nhãn chuẩn (`battery`, `biological`, `cardboard`, `clothes`, `glass`, `metal`, `paper`, `plastic`, `shoes`, `trash`).
   - `search`: tùy chọn, tìm kiếm không phân biệt hoa thường trên `label`, `filename`, `note`.
   - `page`: số nguyên `>= 1` (mặc định `1`).
   - `page_size`: số nguyên trong `[1, 100]` (mặc định `20`).
@@ -277,11 +281,11 @@ Lấy danh sách lịch sử phân loại của người dùng hiện tại (m�
 
 ### 15.3 `GET /api/history/summary`
 
-Tổng hợp tổng tiền tiết kiệm, thống kê tái chế, **Giỏ ve chai theo loại** (chỉ gom các loại có thể tái chế, loại trừ `trash`) và chuỗi theo ngày (`daily_series`) cho biểu đồ.
+Tổng hợp tổng tiền tiết kiệm, thống kê tái chế, **Giỏ ve chai theo loại** (chỉ gom các loại có thể tái chế/thu gom, loại trừ `battery`, `biological`, `trash`) và chuỗi theo ngày (`daily_series`) cho biểu đồ.
 
 - **Query Parameters:**
   - `period`: `week | month | year | all` (mặc định `all`).
-  - `waste_type`: tùy chọn, thuộc 6 nhãn chuẩn.
+  - `waste_type`: tùy chọn, thuộc 10 nhãn chuẩn.
   - `search`: tùy chọn, tìm kiếm không phân biệt hoa thường (hỗ trợ Unicode tiếng Việt) trên `label`, `filename`, `note` để giữ KPI/biểu đồ đồng bộ với bảng lịch sử.
   - `tz_offset_minutes`: tùy chọn, số nguyên trong `[-720, 840]` (mặc định `0` = UTC; ví dụ `420` cho `UTC+7` Việt Nam) dùng để gom nhóm cột ngày `daily_series` theo ngày lịch địa phương của client mà không ảnh hưởng cửa sổ trượt UTC của `period`.
 - **Response `200 OK`:**
@@ -320,7 +324,7 @@ Tổng hợp tổng tiền tiết kiệm, thống kê tái chế, **Giỏ ve cha
   }
   ```
   - `recyclable_rate`: số thực trong `[0.0, 1.0]` (trả `0.0` khi `total_sessions == 0`).
-  - `scrap_basket`: sắp xếp theo `total_estimated_value DESC, label ASC`; không chứa `trash`.
+  - `scrap_basket`: sắp xếp theo `total_estimated_value DESC, label ASC`; không chứa `battery`, `biological`, `trash`.
   - `daily_series`: sắp xếp tăng dần theo ngày `YYYY-MM-DD` (mặc định UTC hoặc đã dịch theo `tz_offset_minutes`).
 
 ### 15.4 `DELETE /api/history/{id}`

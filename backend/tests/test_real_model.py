@@ -23,7 +23,7 @@ def test_real_checkpoint_matches_independent_resnet50_reference(monkeypatch) -> 
 
     project_root = Path(__file__).resolve().parents[2]
     classes = json.loads(config.MODEL_CLASSES_PATH.read_text(encoding="utf-8"))
-    dataset_root = project_root / "datasets" / "split_v2" / "test"
+    dataset_root = project_root / "datasets" / "processed" / "gd_original" / "test"
     selected: list[tuple[str, Path]] = []
     counts: dict[str, int] = {}
     missing: list[str] = []
@@ -34,7 +34,7 @@ def test_real_checkpoint_matches_independent_resnet50_reference(monkeypatch) -> 
             missing.append(label)
             counts[label] = 0
             continue
-        limit = 10 if label == "trash" else 5
+        limit = 5
         files = sorted((path for path in class_dir.iterdir() if path.is_file()), key=lambda path: path.name)
         selected_for_class = files[:limit]
         counts[label] = len(selected_for_class)
@@ -45,30 +45,33 @@ def test_real_checkpoint_matches_independent_resnet50_reference(monkeypatch) -> 
     if not selected:
         pytest.skip("No real test images were found in any class directory.")
 
-    monkeypatch.setattr(config, "MODEL_TOP_K", 6)
+    monkeypatch.setattr(config, "MODEL_TOP_K", len(classes))
     service = ClassifierService()
     service.load()
 
     # Construct and load a separate model as the reference; do not use service.model.
     reference_classes = json.loads(config.MODEL_CLASSES_PATH.read_text(encoding="utf-8"))
     reference_model = models.resnet50(weights=None)
-    reference_model.fc = torch.nn.Linear(reference_model.fc.in_features, len(reference_classes))
-    reference_model.load_state_dict(
-        torch.load(
-            config.MODEL_CHECKPOINT_PATH,
-            map_location=service.device,
-            weights_only=True,
-        )
+    reference_model.fc = torch.nn.Sequential(
+        torch.nn.Linear(reference_model.fc.in_features, 128),
+        torch.nn.ReLU(),
+        torch.nn.Dropout(0.2),
+        torch.nn.Linear(128, len(reference_classes)),
     )
+    checkpoint = torch.load(
+        config.MODEL_CHECKPOINT_PATH,
+        map_location=service.device,
+        weights_only=True,
+    )
+    state_dict = checkpoint["model"] if isinstance(checkpoint, dict) and "model" in checkpoint else checkpoint
+    reference_model.load_state_dict(state_dict)
     reference_model.to(service.device)
     reference_model.eval()
-    weight_transform = models.ResNet50_Weights.DEFAULT.transforms()
     reference_transform = transforms.Compose(
         [
-            transforms.Resize(256),
-            transforms.CenterCrop(224),
+            transforms.Resize((400, 400), interpolation=transforms.InterpolationMode.BILINEAR),
             transforms.ToTensor(),
-            transforms.Normalize(mean=weight_transform.mean, std=weight_transform.std),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ]
     )
 
@@ -88,8 +91,8 @@ def test_real_checkpoint_matches_independent_resnet50_reference(monkeypatch) -> 
             for value, index in zip(values.tolist(), indices.tolist())
         ]
 
-        assert len(actual) == 6
-        assert len(reference) == 6
+        assert len(actual) == len(reference_classes)
+        assert len(reference) == len(reference_classes)
         actual_pairs = [(item["label"], item["confidence"]) for item in actual]
         reference_pairs = [(item["label"], item["confidence"]) for item in reference]
         assert [label for label, _ in actual_pairs] == [label for label, _ in reference_pairs]

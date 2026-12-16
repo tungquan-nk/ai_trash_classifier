@@ -213,11 +213,11 @@ export function HomePage() {
                 Khung quét AI
               </h1>
               <Badge className="bg-primary-light text-primary-dark">
-                ResNet-50 · 6 nhóm rác
+                ResNet-50 · 10 nhóm rác
               </Badge>
             </div>
             <CardDescription>
-              Chụp trực tiếp bằng camera hoặc tải ảnh từ thiết bị để nhận diện 6 nhóm rác ngay lập tức.
+              Chụp trực tiếp bằng camera hoặc tải ảnh từ thiết bị để nhận diện 10 nhóm rác ngay lập tức.
             </CardDescription>
           </CardHeader>
 
@@ -333,11 +333,11 @@ export function HomePage() {
               />
             )}
 
-            {/* 6 nhóm hỗ trợ gọn (ẩn khi đã có kết quả để giữ mật độ < 50%) */}
+            {/* 10 nhóm hỗ trợ gọn (ẩn khi đã có kết quả để giữ mật độ < 50%) */}
             {!hasVisibleResult && (
               <div className="space-y-2 border-t border-border pt-4">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  6 nhóm phân loại hỗ trợ
+                  10 nhóm phân loại hỗ trợ
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {WASTE_LIST.map((item) => (

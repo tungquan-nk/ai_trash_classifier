@@ -8,6 +8,7 @@ import torch
 import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
+from torchvision.transforms import InterpolationMode
 
 
 # ==========================================
@@ -16,8 +17,8 @@ from torchvision import models, transforms
 
 BASE_DIR = Path(__file__).resolve().parent
 
-MODEL_PATH = BASE_DIR / "checkpoints" / "resnet18_v2_best.pth"
-CLASSES_PATH = BASE_DIR / "artifacts" / "resnet18_v2_classes.json"
+MODEL_PATH = BASE_DIR / "checkpoints" / "resnet50_baseline" / "best.pth"
+CLASSES_PATH = BASE_DIR / "results" / "resnet50_baseline" / "classes.json"
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -91,20 +92,28 @@ def load_model():
     with open(CLASSES_PATH, "r", encoding="utf-8") as f:
         classes = json.load(f)
 
-    model = models.resnet18(weights=None)
-
-    model.fc = nn.Linear(
-        model.fc.in_features,
-        len(classes),
-    )
-
     checkpoint = torch.load(
         MODEL_PATH,
         map_location=DEVICE,
         weights_only=True,
     )
 
-    model.load_state_dict(checkpoint)
+    if isinstance(checkpoint, dict) and "model" in checkpoint:
+        classes = checkpoint.get("classes", classes)
+        state_dict = checkpoint["model"]
+    else:
+        state_dict = checkpoint
+
+    model = models.resnet50(weights=None)
+
+    model.fc = nn.Sequential(
+        nn.Linear(model.fc.in_features, 128),
+        nn.ReLU(),
+        nn.Dropout(0.2),
+        nn.Linear(128, len(classes)),
+    )
+
+    model.load_state_dict(state_dict)
 
     model.to(DEVICE)
     model.eval()
@@ -117,8 +126,7 @@ def load_model():
 # ==========================================
 
 preprocess = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
+    transforms.Resize((400, 400), interpolation=InterpolationMode.BILINEAR),
     transforms.ToTensor(),
     transforms.Normalize(
         mean=[0.485, 0.456, 0.406],
@@ -185,7 +193,7 @@ st.markdown(
 
 st.markdown(
     '<div class="sub-title">'
-    'Hệ thống phân loại rác sử dụng Deep Learning - ResNet18'
+    'Hệ thống phân loại rác sử dụng Deep Learning - ResNet50 Baseline (10 nhóm rác)'
     '</div>',
     unsafe_allow_html=True,
 )
@@ -201,7 +209,7 @@ try:
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("Model", "ResNet18")
+    col1.metric("Model", "ResNet50 Baseline")
     col2.metric("Số lớp", len(classes))
     col3.metric(
         "Thiết bị",
@@ -341,5 +349,5 @@ else:
 st.divider()
 
 st.caption(
-    "AI Waste Classification Project | ResNet18 | PyTorch"
+    "AI Waste Classification Project | ResNet50 Baseline | PyTorch"
 )

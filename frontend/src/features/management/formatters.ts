@@ -19,6 +19,10 @@ export const WASTE_TYPE_FILTER_ITEMS: Record<'all' | WasteLabel, string> = {
   cardboard: WASTE_CATALOG.cardboard.nameVi,
   paper: WASTE_CATALOG.paper.nameVi,
   glass: WASTE_CATALOG.glass.nameVi,
+  clothes: WASTE_CATALOG.clothes.nameVi,
+  shoes: WASTE_CATALOG.shoes.nameVi,
+  battery: WASTE_CATALOG.battery.nameVi,
+  biological: WASTE_CATALOG.biological.nameVi,
   trash: WASTE_CATALOG.trash.nameVi,
 }
 

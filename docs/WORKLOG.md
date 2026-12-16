@@ -99,3 +99,14 @@
   - `pages/HomePage.tsx`: bỏ `StatusBanner.tsx` và `RecentSessionCard.tsx` (đã xóa cả 2 file); đặt **Khung quét AI** lên trên cùng (đặc biệt trên Mobile); đặt **Chụp Live** làm tab mặc định và đứng trước **Tải ảnh lên**; thêm nút **"Xem phiên lưu gần đây"** (`/management`) cho User đã đăng nhập.
   - `lib/wasteCatalog.ts`, `lib/guestCache.ts`, `features/scanner/GuestScanResultCard.tsx`, `ScanResultAndSaveCard.tsx`: Khách không còn form nhập số lượng/kg mà hiển thị loại rác AI nhận diện + câu gợi ý tiết kiệm ví dụ cố định + nút đăng nhập; lưu tạm kết quả bằng `sessionStorage` (`ecosort_guest_latest_scan`, giữ khi chuyển tab trong app, tự xóa khi đóng tab trình duyệt).
 - **Kết quả kiểm thử:** `.venv\Scripts\python.exe -m pytest backend/tests -v` → **137 passed, 1 skipped**; `npm run lint` (`0 errors`), `npm run build` (`pass`); E2E Edge headless trên FastAPI single-origin (`ResNet-50` thật) pass toàn bộ Desktop `1280x800` & Mobile `390x844` (0 lỗi Console/Network, 0 tràn ngang, 0 tap target Mobile `< 44px`).
+
+
+---
+
+## Tích hợp Model `resnet50_baseline` (10 lớp) & Hợp nhất vào `main` (2026-12-16)
+- **Git/Branch:** Hợp nhất `main` (`5ef646b`) với `feat/fullstack-v1` (`2cb946a`) qua nhánh `integrate/resnet50-baseline`, dọn các checkpoint/artifact cũ (`resnet18_*`, `resnet50_v2_*`, `artifacts/`, `datasets/split_v2/`, script train cũ) và gộp `.gitignore`, `requirements.txt`, `README.md`.
+- **Backend (`backend/`):**
+  - Tạo `results/resnet50_baseline/classes.json` (10 lớp); cập nhật `app/core/config.py`, `app/services/classifier.py`, `app.py` để mặc định nạp `checkpoints/resnet50_baseline/best.pth` (head MLP `2048 -> 128 -> ReLU -> Dropout(0.2) -> 10`, dict `ckpt["model"]`, preprocessing `Resize((400, 400), BILINEAR)` + ImageNet RGB).
+  - Cập nhật `app/core/pricing.py` & `backend/API_CONTRACT.md` cho 10 lớp: giữ 5 nhóm tái chế cũ, thêm `clothes` (`2.000 đ/cái`, `5.000 đ/kg`, `recyclable=True`) & `shoes` (`3.000 đ/đôi`, `4.000 đ/kg`, `recyclable=True`), xếp `battery` & `biological` (`0 đ`, `recyclable=False`, loại trừ khỏi Giỏ ve chai).
+  - Cập nhật & chạy `test_model_config.py`, `test_model_lifecycle.py`, `test_inference.py`, `test_real_model.py`, `test_pricing.py`, `test_history.py` (**154 passed, 1 skipped**).
+- **Frontend (`frontend/`):** Đồng bộ `lib/wasteCatalog.ts` (10 lớp + `WasteStatusBadge.tsx` phân biệt Tái chế/Thu gom, Pin nguy hại, Rác hữu cơ, Rác thường), `formatters.ts`, `HomePage.tsx`, `GuestScanResultCard.tsx`, `ScanResultAndSaveCard.tsx`, `HistoryDetailDialog.tsx`, `ScrapBasketCard.tsx`; `npm run lint` (`0 errors`), `npx tsc -b --noEmit` & `npm run build` pass.

@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { Loader2, Recycle, Trash2 } from 'lucide-react'
+import { Loader2, Trash2 } from 'lucide-react'
+import { WasteStatusBadge } from '@/components/WasteStatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -63,22 +64,7 @@ export function HistoryDetailDialog({
             >
               {category.nameVi}
             </Badge>
-            <Badge
-              variant="outline"
-              className={cn(
-                'h-7 rounded-full px-2.5 text-xs font-semibold',
-                item.recyclable
-                  ? 'border-primary/35 bg-primary-light text-primary-dark'
-                  : 'border-destructive/30 bg-destructive/10 text-destructive',
-              )}
-            >
-              {item.recyclable ? (
-                <Recycle className="size-3.5" aria-hidden="true" />
-              ) : (
-                <Trash2 className="size-3.5" aria-hidden="true" />
-              )}
-              <span>{item.recyclable ? 'Tái chế được' : 'Không tái chế'}</span>
-            </Badge>
+            <WasteStatusBadge category={category} />
           </div>
           <DialogTitle className="pt-1 text-lg font-bold">
             Chi tiết phiên phân loại #{item.id}

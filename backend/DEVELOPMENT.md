@@ -55,9 +55,9 @@ backend/
 
 | Biến môi trường | Mặc định | Ghi chú |
 | :--- | :--- | :--- |
-| `MODEL_ARCH` | `resnet50` | Hỗ trợ `resnet50`, `resnet18` |
-| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_v2_best.pth` | Đường dẫn tương đối từ root hoặc tuyệt đối |
-| `MODEL_CLASSES_PATH` | `artifacts/resnet50_v2_classes.json` | Danh sách nhãn JSON khớp thứ tự output model |
+| `MODEL_ARCH` | `resnet50_baseline` | Hỗ trợ `resnet50_baseline`, `resnet50`, `resnet18` |
+| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_baseline/best.pth` | Đường dẫn tương đối từ root hoặc tuyệt đối |
+| `MODEL_CLASSES_PATH` | `results/resnet50_baseline/classes.json` | Danh sách nhãn JSON khớp thứ tự output model |
 | `MODEL_DEVICE` | `auto` | `auto`, `cpu`, `cuda` |
 | `MODEL_TOP_K` | `3` | Số lượng nhãn Top-K trả về |
 | `DATABASE_URL` | `sqlite:///.../backend/ecosort.db` | Có thể trỏ sang SQLite khác hoặc DB URL khác |
