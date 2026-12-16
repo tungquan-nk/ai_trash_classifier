@@ -1,0 +1,14 @@
+{
+  "run": "v2b",
+  "split": "test",
+  "epoch": 17,
+  "samples": 1236,
+  "correct": 1184,
+  "accuracy": 0.9579288025889967,
+  "macro_f1": 0.9545502387421845,
+  "weighted_f1": 0.9578746220658033,
+  "macro_recall": 0.956105125090212,
+  "trash_f1": 0.8936170212765957,
+  "metal_precision": 0.91,
+  "loss": 0.20111893117427826
+}

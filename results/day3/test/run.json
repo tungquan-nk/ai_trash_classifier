@@ -1,0 +1,8 @@
+{
+  "split": "test",
+  "lock": "7d8495f49a6af2ea4e53055659017cff7638f1bcf4af119e9b661e1a404f3c06",
+  "torch": "2.6.0+cu126",
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "precision": "cuda_amp",
+  "manifest_sha256": null
+}

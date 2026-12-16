@@ -1,0 +1,60 @@
+{
+  "winner": "v4",
+  "selected_on": "val",
+  "seed": 42,
+  "classes": [
+    "battery",
+    "biological",
+    "cardboard",
+    "clothes",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "shoes",
+    "trash"
+  ],
+  "input": "RGB, resize 400x400 bilinear, ImageNet normalization",
+  "tta": false,
+  "rejection_threshold": null,
+  "batch_size": 8,
+  "cuda_amp": true,
+  "split_sha256": "0ad3b6411a0e40d24cc2707fde647340fc9d2e29b25e3b0a1591e0f9dae6cc90",
+  "checkpoints": {
+    "v0": {
+      "checkpoint": "checkpoints/resnet50_baseline/best.pth",
+      "epoch": "15",
+      "sha256": "7d3a350e37bf945bde3d36a5d38e79dd59fb8a24defb2602e9944b3e8f4d147a"
+    },
+    "v1a": {
+      "checkpoint": "checkpoints/resnet50_full_unweighted/best.pth",
+      "epoch": "19",
+      "sha256": "4c0b369cf40b2254c34fb13f0513b372c8cde9488cc4182ad61edfdb197699ef"
+    },
+    "v1": {
+      "checkpoint": "checkpoints/resnet50_v1/best.pth",
+      "epoch": "12",
+      "sha256": "a22b48681578fa4c53b811df57d1b2c09e117a62b03f86208a14910cec1563fa"
+    },
+    "v2a": {
+      "checkpoint": "checkpoints/resnet50_v2a/best.pth",
+      "epoch": "14",
+      "sha256": "f77fc234040d12ec7c516ff83a2b0494d452a4a93f42dfd09df1ec01f814fa65"
+    },
+    "v2b": {
+      "checkpoint": "checkpoints/resnet50_v2b/best.pth",
+      "epoch": "17",
+      "sha256": "5358c7890749f4cc3992012c40e1c2260891ee0d14a5eb9f96ab579e2664cf2f"
+    },
+    "v3": {
+      "checkpoint": "checkpoints/resnet50_v3/best.pth",
+      "epoch": "16",
+      "sha256": "36c19253126170217c2436d094445066f8f38ab794ec30d8303dafe49e9c228a"
+    },
+    "v4": {
+      "checkpoint": "checkpoints/resnet50_v4/best.pth",
+      "epoch": "17",
+      "sha256": "7ac16af54d5d248148e5835738d952b2dd8b70e3597b4bc30af2defecec5f3d9"
+    }
+  }
+}

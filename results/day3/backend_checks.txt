@@ -1,0 +1,8 @@
+........................................................................ [ 45%]
+........................................................................ [ 91%]
+.............                                                            [100%]
+157 passed, 2 warnings in 28.24s
+RUN_REAL_MODEL_TESTS=1 .venv/bin/python -m pytest backend/tests -q --tb=short
+Warnings: OpenTelemetry logs API and Starlette TestClient/httpx deprecations.
+Real multipart uploads for V0 and V4, one validation image per class, all top 3 labels and probabilities checked against PyTorch FP32. Empty and invalid uploads returned HTTP 400.
+Streamlit AppTest (CPU): ResNet50 V4, 10 classes, startup without exceptions.

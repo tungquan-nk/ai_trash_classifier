@@ -65,7 +65,7 @@ Mặc định, một file ảnh tối đa `10 MiB` (`MAX_UPLOAD_BYTES`); ảnh s
 
 ## 8. Xử lý ảnh
 
-Pipeline suy luận mặc định (`MODEL_ARCH=resnet50_baseline`, checkpoint `checkpoints/resnet50_baseline/best.pth`) chuyển ảnh sang RGB, resize về `(400, 400)` bằng nội suy `BILINEAR`, chuyển thành tensor, rồi chuẩn hóa với mean `[0.485, 0.456, 0.406]` và độ lệch chuẩn `[0.229, 0.224, 0.225]` (`backend/app/services/classifier.py`). Các kiến trúc legacy (`resnet50`, `resnet18`) vẫn được hỗ trợ qua `MODEL_ARCH` với pipeline `Resize(256)` → `CenterCrop(224)`. Backend không áp dụng `exif_transpose`; metadata xoay EXIF không làm đổi hướng pixel mà model nhìn thấy. Việc client resize hoặc nén ảnh trước khi gửi có thể làm đổi kết quả dự đoán; mức độ ảnh hưởng chưa được đo.
+Pipeline suy luận mặc định (`MODEL_ARCH=resnet50_baseline`, checkpoint `checkpoints/resnet50_v4/best.pth`) chuyển ảnh sang RGB, resize về `(400, 400)` bằng nội suy `BILINEAR`, chuyển thành tensor, rồi chuẩn hóa với mean `[0.485, 0.456, 0.406]` và độ lệch chuẩn `[0.229, 0.224, 0.225]` (`backend/app/services/classifier.py`). Các kiến trúc legacy (`resnet50`, `resnet18`) vẫn được hỗ trợ qua `MODEL_ARCH` với pipeline `Resize(256)` → `CenterCrop(224)`. Backend không áp dụng `exif_transpose`; metadata xoay EXIF không làm đổi hướng pixel mà model nhìn thấy. Việc client resize hoặc nén ảnh trước khi gửi có thể làm đổi kết quả dự đoán; mức độ ảnh hưởng chưa được đo.
 
 ## 9. Lưu ý về confidence của model
 
