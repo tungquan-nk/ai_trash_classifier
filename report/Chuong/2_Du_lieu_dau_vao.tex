@@ -1,0 +1,88 @@
+\documentclass[../BaoCao_AI.tex]{subfiles}
+\begin{document}
+
+% Mục bắt buộc của giảng viên: (4) Dữ liệu đầu vào
+
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu mục tiêu Chương 2 (mô tả nguồn dữ liệu Garbage Dataset, làm sạch, thách thức, chia tách và tiền xử lý đầu vào).}
+
+\section{Nguồn dữ liệu và cấu trúc 10 lớp rác thải}
+\todo{Mô tả nguồn gốc bộ dữ liệu The Garbage Dataset (GD / Kaggle Garbage Classification V2) từ Kunwar (2026) \cite{kunwar2026garbage} và thống kê phân bố theo từng lớp (xem \texttt{README.md} và bài báo gốc):}
+
+\begin{table}[H]
+\centering
+\caption{Thống kê phân bố ảnh theo 10 lớp và tập chia khóa 80/10/10}
+\label{tab:dataset_distribution}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|P{2.0cm}|L|M{1.2cm}|M{1.2cm}|M{1.1cm}|M{1.1cm}|M{1.3cm}|}
+\hline
+\textbf{Lớp} & \textbf{Ý nghĩa tiếng Việt} & \textbf{Tổng} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \makecell{\textbf{Tỷ lệ}\\\textbf{(\%)}} \\
+\hline
+\texttt{battery} & Pin / ắc quy (rác nguy hại) & -- & -- & -- & -- & -- \\
+\hline
+\texttt{biological} & Rác hữu cơ phân hủy sinh học & -- & -- & -- & -- & -- \\
+\hline
+\texttt{cardboard} & Bìa các-tông & -- & -- & -- & -- & -- \\
+\hline
+\texttt{clothes} & Quần áo / vải vóc & -- & -- & -- & -- & -- \\
+\hline
+\texttt{glass} & Thủy tinh & -- & -- & -- & -- & -- \\
+\hline
+\texttt{metal} & Kim loại & -- & -- & -- & -- & -- \\
+\hline
+\texttt{paper} & Giấy & -- & -- & -- & -- & -- \\
+\hline
+\texttt{plastic} & Nhựa & -- & -- & -- & -- & -- \\
+\hline
+\texttt{shoes} & Giày dép & -- & -- & -- & -- & -- \\
+\hline
+\texttt{trash} & Rác hỗn hợp / không tái chế & -- & -- & -- & -- & -- \\
+\hline
+\textbf{Tổng cộng} & \textbf{10 lớp rác thải} & -- & -- & -- & -- & \textbf{100\%} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\section{Quy trình làm sạch và kiểm định chất lượng dữ liệu}
+\todo{Tóm tắt quy trình làm sạch trong bài báo gốc và bước kiểm định độc lập của nhóm (xem \texttt{configs/day1.md} và \texttt{docs/7774-Article Text-...pdf}):}
+\begin{itemize}
+    \item Loại bỏ ảnh trùng lặp tuyệt đối bằng băm \textbf{MD5} và ảnh gần trùng bằng \textbf{pHash} (ngưỡng khoảng cách Hamming).
+    \item Lọc ảnh chứa watermark (TrustMark), ảnh thiếu kênh RGB / chứa kênh alpha và lọc mẫu dị thường.
+    \item Kiểm tra độc lập trên bộ chia dữ liệu của nhóm: xác nhận \textbf{0 ảnh trùng lặp / 0 rò rỉ dữ liệu} giữa Train, Validation và Test.
+\end{itemize}
+
+\section{Đặc trưng và thách thức của dữ liệu}
+\todo{Phân tích 4 thách thức chính khiến bài toán khó (lấy số liệu đặc trưng từ bài báo Kunwar 2026):}
+\begin{itemize}
+    \item \textbf{Nền phức tạp và độ nổi bật thấp:} Chỉ số entropy nền cao, tỷ lệ vùng vật thể nổi bật (\textit{foreground saliency}) thấp.
+    \item \textbf{Mất cân bằng lớp nghiêm trọng:} Lớp lớn nhất (\texttt{clothes}) gấp nhiều lần lớp nhỏ nhất (\texttt{trash}).
+    \item \textbf{Chênh lệch ánh sáng và mẫu ngoại lệ:} Phân bố độ sáng lệch về vùng phơi sáng mạnh; tồn tại ảnh ngoại lệ (đặc biệt ở \texttt{plastic}, \texttt{cardboard}, \texttt{paper}).
+    \item \textbf{Tương đồng liên lớp:} Ví dụ giữa \texttt{paper} và \texttt{cardboard}, hoặc giữa các vật liệu phản chiếu \texttt{glass} và \texttt{plastic}.
+\end{itemize}
+
+\figplaceholder{Phân bố số lượng ảnh theo lớp và ảnh minh họa 10 lớp rác thải}{Gợi ý: Đặt biểu đồ cột phân bố Train/Val/Test và lưới ảnh mẫu 10 lớp vào \texttt{Hinhve/dataset\_overview.png} rồi bỏ chú thích lệnh \texttt{\textbackslash includegraphics} bên dưới.}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{Hinhve/dataset_overview.png}
+%     \caption{Phân bố dữ liệu và ảnh minh họa 10 lớp rác thải}
+%     \label{fig:dataset_overview}
+% \end{figure}
+
+\section{Chiến lược phân chia dữ liệu: Baseline V0 so với các bản cải tiến}
+\todo{Nêu rõ quy tắc khóa chia dữ liệu và sự khác biệt đầu vào giữa V0 và V1--V4 (xem \texttt{configs/day1.md} và \texttt{configs/day2.md}):}
+\begin{itemize}
+    \item \textbf{Bộ chia khóa chung (seed 42, tỷ lệ 80/10/10):} Toàn bộ các thí nghiệm dùng chung tuyệt đối một tập Validation và một tập Test để bảo đảm so sánh công bằng.
+    \item \textbf{Tập Train của Baseline SOTA (V0):} Áp dụng \textit{random undersampling} giới hạn tối đa theo bài báo gốc (cắt trần số ảnh mỗi lớp) nhằm tái lập trung thực điều kiện Baseline của Kunwar (2026).
+    \item \textbf{Tập Train của các bản cải tiến (V1a--V4):} Giữ toàn bộ ảnh hợp lệ trong tập Train để tận dụng dữ liệu ở các lớp nhiều mẫu, đồng thời kiểm chứng tác động có làm lệch lớp thiểu số (\texttt{trash}) hay không.
+\end{itemize}
+
+\section{Tiền xử lý đầu vào và tăng cường dữ liệu}
+\todo{Mô tả chi tiết chuỗi biến đổi ảnh (\textit{transform pipeline}) khi huấn luyện và khi suy luận (xem \texttt{configs/day1.md}, \texttt{configs/day2.md} và \texttt{backend/API\_CONTRACT.md}):}
+\begin{itemize}
+    \item \textbf{Chuẩn hóa chung (Train / Val / Test / Inference):} Chuyển RGB, thay đổi kích thước về $400 \times 400$ bằng nội suy \texttt{BILINEAR}, chuẩn hóa theo trung bình và độ lệch chuẩn của ImageNet.
+    \item \textbf{Tăng cường dữ liệu cơ bản (V0--V2b):} \todo{Liệt kê các phép biến đổi hình học cơ bản (lật ngang ngẫu nhiên, xoay/cắt nếu có).}
+    \item \textbf{Tăng cường màu sắc có kiểm soát (V3, V4):} \todo{Nêu phép biến đổi \texttt{ColorJitter} độ sáng/tương phản ($\pm 10\%$) để mô phỏng biến thiên ánh sáng thực tế.}
+\end{itemize}
+
+\todo{Kết chương: Tóm tắt lại đặc trưng bộ dữ liệu đầu vào và dẫn sang Chương 3 về phương pháp và kiến trúc mô hình.}
+
+\end{document}

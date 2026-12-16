@@ -110,3 +110,21 @@
   - Cập nhật `app/core/pricing.py` & `backend/API_CONTRACT.md` cho 10 lớp: giữ 5 nhóm tái chế cũ, thêm `clothes` (`2.000 đ/cái`, `5.000 đ/kg`, `recyclable=True`) & `shoes` (`3.000 đ/đôi`, `4.000 đ/kg`, `recyclable=True`), xếp `battery` & `biological` (`0 đ`, `recyclable=False`, loại trừ khỏi Giỏ ve chai).
   - Cập nhật & chạy `test_model_config.py`, `test_model_lifecycle.py`, `test_inference.py`, `test_real_model.py`, `test_pricing.py`, `test_history.py` (**154 passed, 1 skipped**).
 - **Frontend (`frontend/`):** Đồng bộ `lib/wasteCatalog.ts` (10 lớp + `WasteStatusBadge.tsx` phân biệt Tái chế/Thu gom, Pin nguy hại, Rác hữu cơ, Rác thường), `formatters.ts`, `HomePage.tsx`, `GuestScanResultCard.tsx`, `ScanResultAndSaveCard.tsx`, `HistoryDetailDialog.tsx`, `ScrapBasketCard.tsx`; `npm run lint` (`0 errors`), `npx tsc -b --noEmit` & `npm run build` pass.
+
+
+---
+
+## Tạo Mẫu Báo Cáo Chung LaTeX (`report/`) & Task Breakdown (`tasks/`) (2026-12-16)
+- **Branch/Trạng thái:** `main` (chỉ thêm tài liệu báo cáo & checklist; không sửa code `backend/`, `frontend/`, `configs/`, `results/`).
+- **Files đã tạo:**
+  - Bộ mẫu LaTeX (`subfiles`, tương thích Overleaf `pdflatex`) chuyển thể từ `SOICT_DATN_Application_VIE_Template` + mẫu môn học: `report/BaoCao_AI.tex`, `report/Bia.tex`, `report/Bia_lot.tex`, `report/Tu_viet_tat.tex`, `report/Danh_sach_tai_lieu_tham_khao.bib`, `report/README.md`, `report/Hinhve/.gitkeep` và 8 subfiles `report/Chuong/{0_1,0_2,1..6}_*.tex`.
+  - Kế hoạch & checklist thực thi: `tasks/plan.md`, `tasks/todo.md`.
+- **Cấu trúc & Định vị:** Khung xương nhẹ 6 chương phủ đủ 7 mục thầy yêu cầu + bảng phân công công việc; định vị **V0 là Baseline SOTA tái lập theo Kunwar (2026)**, **V1–V4 là các bản cải tiến đối chứng**, tách bạch bảng Validation và bảng Test/SOTA.
+- **Kiểm tra:** Script `.venv\Scripts\python.exe` rà soát 12 file `.tex`, 9 mục `.bib`, 17 thuật ngữ (`0 errors`: cân bằng ngoặc/môi trường, đủ khóa `\cite`, `\subfile`, không lỗi `&` hay chuỗi mẫu ĐATN cũ; chưa biên dịch PDF cục bộ do máy không cài `pdflatex`).
+
+---
+
+## Sửa lỗi BibLaTeX UTF-8, sửa tràn lề toàn bộ 15 bảng & đồng bộ chuẩn SOICT (2026-12-16)
+- **Nguyên nhân đã xử lý:** `BaoCao_AI.tex` dùng `backend=bibtex` gây lỗi cắt byte ký tự `Đ` (`Đỗ Tiến Dũng`) khi rút gọn tên tác giả; toàn bộ bảng cũ dùng cột `l`/`c` hoặc `tabularx` thiếu cột `X` nên tràn lề phải `15.0 cm`, và `tab:sota_comparison` trộn `\midrule` làm đứt kẻ dọc.
+- **Files đã cập nhật:** `report/BaoCao_AI.tex` (đổi sang `backend=biber`, thêm `makecell` + `ragged2e` + cột `L/C/P/M`, ẩn số trang đến hết Tóm tắt theo chuẩn SOICT), `report/Bia.tex`, `report/Bia_lot.tex`, `report/Chuong/{0_1,1..5}_*.tex` (chuyển cả 15 bảng sang `tabularx` khổ dọc `\small`/`\footnotesize` + `\makecell` + `\hline` và bổ sung gợi ý Mở đầu/Kết chương), `report/README.md`.
+- **Kiểm tra:** Script `.venv\Scripts\python.exe` rà soát 12 file `.tex` và 15 bảng `tabularx` → **0 lỗi** (mọi bảng còn `4.32–10.88 cm` cho cột `L` co giãn, chuẩn `backend=biber`).

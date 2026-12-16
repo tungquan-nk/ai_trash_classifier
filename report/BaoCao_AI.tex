@@ -1,0 +1,222 @@
+\documentclass[a4paper,13pt,twoside]{report}
+\usepackage{scrextend}
+\changefontsizes{13pt}
+\usepackage[utf8]{vietnam}
+\usepackage[top=2cm, bottom=2cm, left=3.5cm, right=2.5cm]{geometry}
+
+\usepackage{graphicx}      % Chèn hình ảnh
+\usepackage{fancybox}      % Tạo khung box
+\usepackage{indentfirst}   % Thụt đầu dòng ở dòng đầu tiên trong đoạn
+\usepackage{amsthm}        % Môi trường định nghĩa
+\usepackage{latexsym}      % Ký hiệu toán học
+\usepackage{amsmath}       % Biểu thức toán học
+\usepackage{amssymb}       % Ký hiệu toán học mở rộng
+\usepackage{amsbsy}        % Ký hiệu in đậm
+\usepackage{times}         % Font Times New Roman
+\usepackage{array}         % Hỗ trợ bảng
+\usepackage{tabularx}      % Bảng co giãn độ rộng tự động
+\usepackage{makecell}      % Tiêu đề nhiều dòng trong ô bảng
+\usepackage{ragged2e}      % Căn lề trái/giữa mượt khi xuống dòng trong bảng
+
+% Kiểu cột tự xuống dòng giúp mọi bảng vừa khít bề rộng trang A4 (15cm)
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}{>{\Centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\Centering\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.2}
+\usepackage{enumitem}      % Tùy biến danh sách
+\usepackage{subfiles}      % Chia từng chương thành tệp độc lập để làm việc song song
+\usepackage{titlesec}      % Định dạng tiêu đề chương/mục
+\usepackage{titletoc}      % Định dạng mục lục
+\usepackage{chngcntr}      % Đánh số hình/bảng theo chương
+\usepackage{pdflscape}     % Trang ngang cho bảng rộng
+\usepackage{afterpage}
+\usepackage{multirow}      % Gộp dòng trong bảng
+\usepackage{fancyhdr}      % Header và footer
+\usepackage{xcolor}        % Tô màu ghi chú [TODO]
+\usepackage{xurl}          % Ngắt dòng URL dài
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{float}
+\usepackage{subcaption}
+
+\usepackage[nonumberlist, nopostdot, nogroupskip, acronym]{glossaries}
+\usepackage{glossary-superragged}
+\setglossarystyle{superraggedheaderborder}
+\usepackage{setspace}
+\usepackage{parskip}
+
+% Macro hỗ trợ viết dàn ý nhanh (xóa hoặc ẩn trước khi nộp bản cuối)
+\newcommand{\todo}[1]{\textcolor{red!75!black}{\textbf{[TODO: #1]}}}
+\newcommand{\figplaceholder}[2]{%
+    \begin{center}
+    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.0cm}%
+    \textbf{Vị trí chèn hình: #1}\\[0.25cm]%
+    \small\textit{#2}\vspace{1.0cm}}}%
+    \end{center}%
+}
+
+% Tài liệu tham khảo (Biber hỗ trợ UTF-8 tiếng Việt gốc + style IEEE chuẩn Overleaf)
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{Danh_sach_tai_lieu_tham_khao.bib}
+
+% Danh mục từ viết tắt
+\input{Tu_viet_tat}
+
+% Header & Footer
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyfoot[RO,RE]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+\setlength{\headheight}{15pt}
+
+\def\TITLE{Báo cáo Dự án môn Nhập môn Trí tuệ nhân tạo -- EcoSort AI}
+\def\AUTHOR{Nhóm thực hiện -- SOICT, ĐHBK Hà Nội}
+
+% Định dạng tiêu đề Chương / Mục chuẩn SOICT
+\titleformat{\chapter}[hang]{\centering\bfseries}{CHƯƠNG \thechapter.\ }{0pt}{}[]
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}[hang]{\bfseries}{\thechapter.\arabic{section}\ \ \ \ }{0pt}{}[]
+\titlespacing{\section}{0pt}{\parskip}{0.5\parskip}
+
+\titleformat{\subsection}[hang]{\bfseries}{\thechapter.\arabic{section}.\arabic{subsection}\ \ \ \ }{0pt}{}[]
+\titlespacing{\subsection}{20pt}{\parskip}{0.5\parskip}
+
+\renewcommand\thesubsubsection{\alph{subsubsection}}
+\titleformat{\subsubsection}[hang]{\bfseries}{\alph{subsubsection},\ }{0pt}{}[]
+\titlespacing{\subsubsection}{35pt}{\parskip}{0.5\parskip}
+
+\usepackage{hyperref}
+\hypersetup{
+    pdfborder={0 0 0},
+    pdftitle={\TITLE},
+    pdfauthor={\AUTHOR}
+}
+\usepackage[all]{hypcap}
+
+\graphicspath{{Hinhve/}{../Hinhve/}}
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+
+\title{\bf \TITLE}
+\author{\AUTHOR}
+\setcounter{secnumdepth}{3}
+
+\onehalfspacing
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{15pt}
+
+% =========================== NỘI DUNG CHÍNH ===========================
+\begin{document}
+
+% Bìa chính và bìa lót
+\subfile{Bia}
+\subfile{Bia_lot}
+
+% Phần mở đầu (ẩn số trang từ Bìa đến hết Tóm tắt theo chuẩn SOICT)
+\newpage
+\pagenumbering{gobble}
+\subfile{Chuong/0_1_Phan_cong_cong_viec}
+
+\newpage
+\pagenumbering{gobble}
+\subfile{Chuong/0_2_Tom_tat_noi_dung}
+
+% Mục lục (bắt đầu đánh số La Mã)
+\newpage
+\pagenumbering{roman}
+\renewcommand*\contentsname{MỤC LỤC}
+
+\titlecontents{chapter}
+    [0.0cm]
+    {\bfseries\vspace{0.25cm}}
+    {{\bfseries{\scshape} CHƯƠNG \thecontentslabel.\ }}
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
+
+\titlecontents{section}
+    [0.0cm]
+    {\vspace{0.15cm}}
+    {\thecontentslabel\ }
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
+
+\titlecontents{subsection}
+    [0.8cm]
+    {\vspace{0.1cm}}
+    {\thecontentslabel\ }
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
+
+\tableofcontents
+\cleardoublepage
+
+% Danh mục hình vẽ
+\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
+{\let\oldnumberline\numberline
+\renewcommand{\numberline}{Hình~\oldnumberline}
+\listoffigures}
+\newpage
+
+% Danh mục bảng biểu
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+{\let\oldnumberline\numberline
+\renewcommand{\numberline}{Bảng~\oldnumberline}
+\listoftables}
+\newpage
+
+% Danh mục thuật ngữ và từ viết tắt
+\glsaddall
+\renewcommand*{\glossaryname}{Danh sách thuật ngữ}
+\renewcommand*{\acronymname}{DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT}
+\renewcommand*{\entryname}{Từ viết tắt}
+\renewcommand*{\descriptionname}{Ý nghĩa}
+\printnoidxglossaries
+
+% Nội dung các chương
+\newpage
+\pagenumbering{arabic}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RE, LO]{\leftmark}
+\fancyfoot[RE, LO]{\thepage}
+
+\chapter{BÀI TOÁN VÀ CƠ SỞ LÝ THUYẾT}
+\label{chapter:problem_theory}
+\subfile{Chuong/1_Bai_toan_va_ly_thuyet}
+
+\newpage
+\chapter{DỮ LIỆU ĐẦU VÀO VÀ TIỀN XỬ LÝ}
+\label{chapter:input_data}
+\subfile{Chuong/2_Du_lieu_dau_vao}
+
+\newpage
+\chapter{PHƯƠNG PHÁP VÀ MÔ HÌNH}
+\label{chapter:method_model}
+\subfile{Chuong/3_Phuong_phap_va_mo_hinh}
+
+\newpage
+\chapter{KIẾN TRÚC VÀ TRIỂN KHAI HỆ THỐNG ECOSORT AI}
+\label{chapter:system_architecture}
+\subfile{Chuong/4_Kien_truc_he_thong}
+
+\newpage
+\chapter{KẾT QUẢ ĐÁNH GIÁ VÀ SO SÁNH VỚI STATE-OF-THE-ART}
+\label{chapter:evaluation_sota}
+\subfile{Chuong/5_Ket_qua_va_so_sanh_SOTA}
+
+\newpage
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\label{chapter:conclusion}
+\subfile{Chuong/6_Ket_luan}
+
+% Tài liệu tham khảo
+\newpage
+\renewcommand\bibname{TÀI LIỆU THAM KHẢO}
+\printbibliography
+\phantomsection\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+
+\end{document}

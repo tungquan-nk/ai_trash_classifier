@@ -1,0 +1,25 @@
+\documentclass[../BaoCao_AI.tex]{subfiles}
+\begin{document}
+
+\section{Tổng kết các kết quả đạt được}
+\todo{Tóm tắt cô đọng các đóng góp chính của dự án trên 3 khía cạnh:}
+\begin{itemize}
+    \item \textbf{Về tái lập Baseline SOTA và cải tiến mô hình:} \todo{Nêu kết quả tái lập chuẩn V0 và mức cải thiện đạt được của chuỗi V1--V4 (đặc biệt là V4) khi đối chứng với Baseline và bảng chuẩn SOTA của Kunwar (2026).}
+    \item \textbf{Về phương pháp luận thực nghiệm:} \todo{Nhấn mạnh quy trình chia khóa 80/10/10 không rò rỉ dữ liệu, đánh giá có kiểm soát từng biến số, đo điện năng và kiểm chứng trên tập Test độc lập.}
+    \item \textbf{Về sản phẩm ứng dụng:} \todo{Hoàn thiện hệ thống web fullstack EcoSort AI hỗ trợ nhận diện ảnh/camera trực tiếp, gợi ý Top-3 và quản lý lịch sử/thống kê tái chế.}
+\end{itemize}
+
+\section{Hạn chế còn tồn tại}
+\begin{itemize}
+    \item \todo{Hạn chế dữ liệu: mất cân bằng ở lớp \texttt{trash}, nhiễu ngoại lệ và điều kiện ánh sáng thực tế khác biệt với ảnh tĩnh.}
+    \item \todo{Hạn chế mô hình \& hệ thống: bài toán hiện giới hạn ở phân loại đơn vật thể trên mỗi khung hình (\textit{single-object classification}) thay vì phát hiện nhiều rác thải cùng lúc.}
+\end{itemize}
+
+\section{Hướng phát triển trong tương lai}
+\begin{itemize}
+    \item \todo{Nâng cấp từ phân loại ảnh sang phát hiện nhiều vật thể (Object Detection) để xử lý ảnh chứa nhiều loại rác lẫn nhau.}
+    \item \todo{Tối ưu mô hình gọn nhẹ hơn (lượng tử hóa / chưng cất tri thức sang kiến trúc nhẹ) để triển khai trên thiết bị biên (\textit{Edge AI} / di động).}
+    \item \todo{Thu thập thêm dữ liệu thực tế cho lớp \texttt{trash} và tích hợp phản hồi người dùng (\textit{active learning}) từ hệ thống EcoSort AI.}
+\end{itemize}
+
+\end{document}

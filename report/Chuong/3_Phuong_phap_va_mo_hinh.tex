@@ -1,0 +1,83 @@
+\documentclass[../BaoCao_AI.tex]{subfiles}
+\begin{document}
+
+% Mục bắt buộc của giảng viên: (2) Phương pháp và (3) Mô hình
+
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu nội dung Chương 3 (Học chuyển giao, kiến trúc ResNet50 + MLP, tái lập Baseline SOTA V0 và lộ trình cải tiến có kiểm soát V1--V4).}
+
+\section{Học chuyển giao và chiến lược tinh chỉnh}
+\todo{Trình bày nguyên lý Học chuyển giao (\textit{Transfer Learning}) từ bộ trọng số tiền huấn luyện ImageNet \cite{deng2009imagenet} và lý do phù hợp với bài toán phân loại rác:}
+\begin{itemize}
+    \item Tận dụng bộ trích xuất đặc trưng cấp thấp/trung bình (biên, kết cấu, hình dạng) từ mạng đã học trên hơn 1 triệu ảnh tự nhiên.
+    \item So sánh hai chế độ: (1) Đóng băng backbone, chỉ huấn luyện đầu phân loại (\textit{Feature Extraction}); (2) Tinh chỉnh có kiểm soát (\textit{Fine-tuning}) mở khóa các khối sâu nhằm thích nghi miền dữ liệu rác thải.
+\end{itemize}
+
+\section{Kiến trúc mô hình ResNet50 và đầu phân loại}
+\todo{Mô tả cấu trúc mạng ResNet50 \cite{he2016deep} kết hợp đầu phân loại MLP tùy biến của nhóm (xem \texttt{configs/day1.md} và \texttt{backend/app/services/classifier.py}):}
+\begin{itemize}
+    \item \textbf{Backbone ResNet50:} Mạng phần dư 50 tầng gồm \texttt{conv1} và 4 giai đoạn \texttt{layer1}--\texttt{layer4} với kết nối tắt (\textit{skip connection}) giúp khắc phục suy biến gradient, đầu ra vector đặc trưng 2048 chiều sau \textit{Global Average Pooling}.
+    \item \textbf{Đầu phân loại MLP:} \texttt{Linear(2048 $\to$ 128) $\to$ ReLU $\to$ Dropout(0.2) $\to$ Linear(128 $\to$ 10)}.
+    \item \textbf{Giữ nguyên thống kê Batch Normalization (\textit{frozen BN stats}):} \todo{Giải thích lý do giữ cố định \texttt{running\_mean}/\texttt{running\_var} của các lớp BatchNorm trong backbone khi tinh chỉnh với kích thước batch nhỏ trên GPU 4\,GB.}
+\end{itemize}
+
+\figplaceholder{Kiến trúc ResNet50 + đầu phân loại MLP và sơ đồ mở khóa các tầng (V0--V4)}{Gợi ý: Đặt sơ đồ kiến trúc vào \texttt{Hinhve/resnet50\_architecture.png} và bỏ chú thích đoạn lệnh \texttt{\textbackslash includegraphics} bên dưới.}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.92\textwidth]{Hinhve/resnet50_architecture.png}
+%     \caption{Kiến trúc mô hình ResNet50 và các khối tinh chỉnh}
+%     \label{fig:resnet50_arch}
+% \end{figure}
+
+\section{Phiên bản Baseline V0 -- Tái lập chuẩn SOTA từ bài báo gốc}
+\todo{Giải thích rõ vai trò của phiên bản V0 làm mốc chuẩn đối chứng SOTA công bằng:}
+\begin{itemize}
+    \item Phiên bản \textbf{V0} được thiết kế bám sát quy trình thực nghiệm ResNet50 trong bài báo SOTA nền tảng của Kunwar (2026) \cite{kunwar2026garbage} (đóng băng backbone tiền huấn luyện ImageNet, dùng tập train giới hạn trần mỗi lớp, huấn luyện đầu phân loại MLP).
+    \item Mục tiêu của bước tái lập là kiểm chứng độ tương đồng với kết quả công bố trên bài báo gốc ngay trên bộ chia khóa của nhóm, từ đó thiết lập \textbf{mốc Baseline SOTA tái lập} đáng tin cậy để đo lường hiệu quả của mọi cải tiến tiếp theo.
+\end{itemize}
+
+\section{Chuỗi phiên bản cải tiến có kiểm soát (V1a, V1, V2a, V2b, V3, V4)}
+\todo{Trình bày phương pháp thực nghiệm thay đổi từng biến số có kiểm soát (\textit{controlled ablation}) dựa trên \texttt{configs/day1.md} và \texttt{configs/day2.md}:}
+
+\begin{table}[H]
+\centering
+\caption{Ma trận thiết kế đối chứng: Baseline SOTA tái lập (V0) và chuỗi cải tiến (V1--V4)}
+\label{tab:ablation_matrix}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|M{1.0cm}|P{2.2cm}|M{1.3cm}|M{1.3cm}|M{1.7cm}|M{1.3cm}|L|}
+\hline
+\makecell{\textbf{Phiên}\\\textbf{bản}} & \textbf{Vai trò} & \makecell{\textbf{Tập}\\\textbf{Train}} & \textbf{Loss} & \makecell{\textbf{Mở khóa}\\\textbf{Backbone}} & \makecell{\textbf{Tăng}\\\textbf{cường}} & \textbf{Giả thuyết chính} \\
+\hline
+\textbf{V0} & Baseline SOTA tái lập & -- & -- & -- & -- & Tái lập mốc chuẩn bài báo Kunwar (2026) \\
+\hline
+V1a & Cải tiến dữ liệu & -- & -- & -- & -- & \todo{Tận dụng toàn bộ ảnh Train (Unweighted CE)} \\
+\hline
+V1 & Cải tiến hàm mất mát & -- & -- & -- & -- & \todo{Trọng số lớp xử lý mất cân bằng} \\
+\hline
+V2a & Tinh chỉnh 2 giai đoạn & -- & -- & -- & -- & \todo{Mở khóa \texttt{layer4} thích nghi đặc trưng rác} \\
+\hline
+V2b & Mở rộng tinh chỉnh & -- & -- & -- & -- & \todo{Mở khóa \texttt{layer3+layer4} + frozen BN} \\
+\hline
+V3 & Tăng cường ánh sáng & -- & -- & -- & -- & \todo{ColorJitter $\pm 10\%$ trên backbone đóng băng} \\
+\hline
+\textbf{V4} & Kết hợp cải tiến & -- & -- & -- & -- & \todo{Kết hợp V2b + ColorJitter $\pm 10\%$} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\section{Hàm mất mát, tối ưu hóa và bộ độ đo đánh giá}
+\begin{itemize}
+    \item \textbf{Hàm mất mát:} Trình bày Cross-Entropy chuẩn và dạng có trọng số lớp (\textit{Class-weighted Cross-Entropy}) dùng trong V1:
+    \begin{equation}
+        \mathcal{L}_{\text{CE}} = -\sum_{c=1}^{K} w_c \, y_c \log(\hat{p}_c)
+    \end{equation}
+    \item \textbf{Thuật toán tối ưu \& lịch tốc độ học:} \todo{Điền bộ tối ưu (Adam/AdamW), learning rate head vs backbone, gradient accumulation tạo effective batch size và cơ chế chọn checkpoint tốt nhất.}
+    \item \textbf{Bộ độ đo đánh giá:} Accuracy, Precision, Recall, $F_1$-score theo từng lớp và \textbf{Macro $F_1$} (tiêu chí chính chọn mô hình trên Validation để không bỏ qua lớp thiểu số như \texttt{trash}):
+    \begin{equation}
+        \text{Macro-}F_1 = \frac{1}{K}\sum_{c=1}^{K} \frac{2 \cdot \text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
+    \end{equation}
+    \item \textbf{Độ đo hiệu quả tính toán \& năng lượng:} Thời gian huấn luyện/suy luận và điện năng tiêu thụ (Wh/kWh, $\text{g CO}_2\text{e}$) đo bằng CodeCarbon để đối chiếu trực tiếp với báo cáo của bài báo gốc.
+\end{itemize}
+
+\todo{Kết chương: Tóm tắt phương pháp và chuỗi mô hình đã thiết lập, dẫn sang Chương 4 về kiến trúc hệ thống EcoSort AI.}
+
+\end{document}

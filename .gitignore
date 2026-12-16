@@ -58,3 +58,5 @@ frontend/dist/
 # External repository and locally extracted notebooks
 /references/garbage-dataset-experiments/
 /references/resnet50_source/
+
+/tasks

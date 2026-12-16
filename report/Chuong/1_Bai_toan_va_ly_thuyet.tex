@@ -1,0 +1,100 @@
+\documentclass[../BaoCao_AI.tex]{subfiles}
+\begin{document}
+
+% Mục bắt buộc của giảng viên: (1) Bài toán
+
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu tổng quan Chương 1 gồm bối cảnh phân loại rác, phát biểu bài toán 10 lớp, cơ sở lý thuyết môn học và mục tiêu đối chứng SOTA.}
+
+\section{Đặt vấn đề và bối cảnh thực tiễn}
+\todo{Viết 1--2 đoạn ngắn trình bày vấn đề thực tiễn:}
+\begin{itemize}
+    \item Thực trạng rác thải sinh hoạt chưa được phân loại tại nguồn, tỷ lệ tái chế còn thấp và rủi ro lẫn rác nguy hại (pin, ắc quy) hoặc rác hữu cơ.
+    \item Hạn chế của phân loại thủ công và sự cần thiết của hệ thống thị giác máy tính tự động nhận diện rác từ ảnh chụp camera/điện thoại.
+    \item Mục tiêu của đồ án: nghiên cứu cải tiến mô hình học sâu trên bài toán phân loại 10 loại rác thải và đóng gói thành ứng dụng web \textbf{EcoSort AI}.
+\end{itemize}
+
+\section{Phát biểu bài toán phân loại rác thải đa lớp}
+\todo{Mô tả bài toán theo góc độ kỹ thuật (tham khảo \texttt{docs/SPEC.md} và \texttt{docs/7774-Article Text-...pdf}):}
+\begin{itemize}
+    \item \textbf{Đầu vào ($X$):} Ảnh RGB đầu vào chụp vật thể rác thải trong môi trường thực tế (chuẩn hóa về kích thước $400 \times 400$ pixel).
+    \item \textbf{Tập nhãn ($Y$):} Bài toán phân loại đa lớp với $K = 10$ lớp: \texttt{battery}, \texttt{biological}, \texttt{cardboard}, \texttt{clothes}, \texttt{glass}, \texttt{metal}, \texttt{paper}, \texttt{plastic}, \texttt{shoes}, \texttt{trash}.
+    \item \textbf{Ánh xạ cần học:} Hàm phân loại $f: X \to \Delta^{K-1}$ trả về phân phối xác suất trên 10 lớp, nhãn dự đoán $\hat{y} = \arg\max_c P(y = c \mid x)$ và danh sách gợi ý Top-3 kèm độ tin cậy.
+\end{itemize}
+
+\section{Liên hệ với cơ sở lý thuyết môn Nhập môn Trí tuệ nhân tạo}
+\todo{Gắn bài toán với kiến thức môn học trong Giáo trình Nhập môn TTNT \cite{soict2023ai,russell2020aima,mitchell1997ml} (xem Chương 1, 2 và 5 của \texttt{docs/Lecture Notes.pdf}):}
+
+\subsection{Mô hình hóa tác tử theo khung PEAS và tính chất môi trường}
+\begin{table}[H]
+\centering
+\caption{Mô tả tác tử phân loại rác thải theo mô hình PEAS}
+\label{tab:peas_agent}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|P{4.0cm}|L|}
+\hline
+\textbf{Thành phần PEAS} & \textbf{Mô tả trong hệ thống EcoSort AI} \\
+\hline
+Performance Measure (Đo hiệu năng) & \todo{Điền độ đo: Macro F1, Accuracy, Precision/Recall theo lớp, độ trễ phản hồi API, chi phí năng lượng.} \\
+\hline
+Environment (Môi trường) & \todo{Ảnh rác thải chụp từ camera/người dùng với nền phức tạp, ánh sáng thay đổi, vật thể đa dạng.} \\
+\hline
+Actuators (Bộ phận tác động) & \todo{Trả về nhãn phân loại, điểm tin cậy, gợi ý Top-3, nhãn tái chế/nguy hại và lưu lịch sử quét.} \\
+\hline
+Sensors (Cảm biến) & \todo{Camera thiết bị (WebRTC) hoặc luồng tệp ảnh tải lên qua giao diện web.} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Phân loại 6 tính chất môi trường của bài toán}
+\label{tab:env_properties}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|P{3.4cm}|P{3.3cm}|L|}
+\hline
+\textbf{Tính chất môi trường} & \textbf{Phân loại} & \textbf{Giải thích ngắn gọn} \\
+\hline
+Khả năng quan sát & \todo{Bán phần (Partially)} & \todo{Ảnh 2D chịu che khuất, góc chụp, ánh sáng.} \\
+\hline
+Tính xác định & \todo{Ngẫu nhiên (Stochastic)} & \todo{Nhiễu ảnh và nhãn ngoại lệ gây bất định.} \\
+\hline
+Tính từng hồi / tuần tự & \todo{Từng hồi (Episodic)} & \todo{Mỗi lượt dự đoán ảnh độc lập với lượt trước.} \\
+\hline
+Tính tĩnh / động & \todo{Tĩnh (Static)} & \todo{Ảnh đầu vào không tự biến đổi trong lúc suy luận.} \\
+\hline
+Rời rạc / liên tục & \todo{Liên tục (Continuous)} & \todo{Không gian điểm ảnh RGB liên tục (nhãn rời rạc).} \\
+\hline
+Số lượng tác tử & \todo{Đơn tác tử (Single-agent)} & \todo{Chỉ có 1 bộ phân loại xử lý ảnh đầu vào.} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\subsection{Tác tử có khả năng học và định nghĩa Mitchell $(T, P, E)$}
+\begin{itemize}
+    \item \todo{Giải thích cấu trúc Tác tử có khả năng học (\textit{Learning Agent}): thành phần thực hiện (ResNet50 suy luận), thành phần phê bình (hàm mất mát Cross-Entropy / đánh giá Validation), thành phần học (cập nhật trọng số bằng tối ưu hóa).}
+    \item \todo{Phát biểu bài toán theo định nghĩa học máy của Tom Mitchell $(T, P, E)$ \cite{mitchell1997ml,soict2023ai}:}
+    \begin{itemize}
+        \item \textbf{Nhiệm vụ ($T$):} Phân loại ảnh rác vào đúng 1 trong 10 lớp.
+        \item \textbf{Độ đo hiệu năng ($P$):} Macro $F_1$ và Accuracy trên tập đánh giá độc lập.
+        \item \textbf{Kinh nghiệm ($E$):} Tập ảnh huấn luyện có gán nhãn từ bộ Garbage Dataset.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Học có giám sát, phân chia dữ liệu và hiện tượng quá khớp}
+\begin{itemize}
+    \item \todo{Trình bày ngắn lý do tách 3 tập Train / Validation / Test để chọn siêu tham số và mô hình không bị rò rỉ dữ liệu (\textit{data leakage}).}
+    \item \todo{Giải thích nguy cơ Quá khớp (\textit{Overfitting}) khi tinh chỉnh mạng sâu trên tập ảnh có quy mô vừa và cách kiểm soát (Dropout, Weight Decay, giữ nguyên thống kê Batch Normalization, Data Augmentation).}
+\end{itemize}
+
+\section{Tổng quan bài báo nền tảng và mục tiêu cải tiến}
+\begin{itemize}
+    \item \todo{Tóm tắt đóng góp của bài báo gốc Kunwar (2026) \cite{kunwar2026garbage}: đề xuất bộ Garbage Dataset (12.259 ảnh, 10 lớp), quy trình làm sạch chống trùng lặp, và thực nghiệm chuẩn với ResNet50, ResNet101, MobileNet, EfficientNetV2S/M.}
+    \item \todo{Nhấn mạnh định vị thực nghiệm của nhóm: phiên bản \textbf{V0} tái lập đúng phương pháp Baseline ResNet50 của bài báo gốc làm mốc chuẩn \textbf{SOTA đối chứng}; các phiên bản \textbf{V1a, V1, V2a, V2b, V3, V4} là chuỗi cải tiến có kiểm soát nhằm vượt mốc Baseline SOTA này và đối chiếu lại với toàn bộ bảng chuẩn SOTA trong bài báo.}
+\end{itemize}
+
+\section{Phạm vi đề tài và bố cục báo cáo}
+\todo{Nêu ngắn gọn phạm vi (tập trung nhánh mô hình ResNet50 và hệ thống web EcoSort AI) cùng tóm tắt nội dung 6 chương của báo cáo.}
+
+\todo{Kết chương: Tóm tắt lại mục tiêu bài toán và viết 1--2 câu dẫn sang Chương 2 về dữ liệu đầu vào.}
+
+\end{document}
