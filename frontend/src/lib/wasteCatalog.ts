@@ -4,12 +4,23 @@ export const VALID_WASTE_LABELS = [
   'cardboard',
   'paper',
   'glass',
+  'clothes',
+  'shoes',
+  'battery',
+  'biological',
   'trash',
 ] as const
 
 export type WasteLabel = (typeof VALID_WASTE_LABELS)[number]
 
 export type QuantityUnit = 'item' | 'kg'
+
+export type WasteDisposalKind =
+  | 'recyclable'
+  | 'collectible'
+  | 'hazardous'
+  | 'organic'
+  | 'trash'
 
 export const LOW_CONFIDENCE_THRESHOLD = 0.7
 export const MAX_QUANTITY = 1_000_000
@@ -18,16 +29,20 @@ export interface WasteCategoryInfo {
   key: WasteLabel
   nameVi: string
   recyclable: boolean
+  disposalKind: WasteDisposalKind
+  statusLabel: string
+  statusBadgeClassName: string
   defaultUnit: QuantityUnit
   /** Display label for the 'item' unit in Select / summary */
   itemUnitLabel: string
   /** Singular noun for pricing hints (e.g. 'chai', 'lon') */
   itemUnitShort: string
-  /** Reference VND pricing aligned with backend/app/core/pricing.py & docs/UI_DESIGN_IFML.md */
+  /** Reference VND pricing aligned with backend/app/core/pricing.py & backend/API_CONTRACT.md */
   unitPrices: Record<QuantityUnit, number>
   badgeClassName: string
   accentDotClassName: string
   disposalTip: string
+  nonRecyclablePriceHint?: string
   /** Fixed V1 example savings message shown to Guest users without quantity input */
   guestSavingsExample: string
 }
@@ -37,6 +52,9 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     key: 'plastic',
     nameVi: 'Nhựa',
     recyclable: true,
+    disposalKind: 'recyclable',
+    statusLabel: 'Có thể tái chế',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
     defaultUnit: 'item',
     itemUnitLabel: 'Chai / Cái',
     itemUnitShort: 'chai',
@@ -51,6 +69,9 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     key: 'metal',
     nameVi: 'Kim loại',
     recyclable: true,
+    disposalKind: 'recyclable',
+    statusLabel: 'Có thể tái chế',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
     defaultUnit: 'item',
     itemUnitLabel: 'Lon / Cái',
     itemUnitShort: 'lon',
@@ -65,6 +86,9 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     key: 'cardboard',
     nameVi: 'Bìa carton',
     recyclable: true,
+    disposalKind: 'recyclable',
+    statusLabel: 'Có thể tái chế',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
     defaultUnit: 'kg',
     itemUnitLabel: 'Thùng / Cái',
     itemUnitShort: 'thùng',
@@ -79,6 +103,9 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     key: 'paper',
     nameVi: 'Giấy',
     recyclable: true,
+    disposalKind: 'recyclable',
+    statusLabel: 'Có thể tái chế',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
     defaultUnit: 'kg',
     itemUnitLabel: 'Xấp / Cái',
     itemUnitShort: 'xấp',
@@ -93,6 +120,9 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     key: 'glass',
     nameVi: 'Thủy tinh',
     recyclable: true,
+    disposalKind: 'recyclable',
+    statusLabel: 'Có thể tái chế',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
     defaultUnit: 'item',
     itemUnitLabel: 'Chai / Cái',
     itemUnitShort: 'chai',
@@ -103,10 +133,87 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     guestSavingsExample:
       'Nếu tiết kiệm 1 kg thủy tinh, bạn có thể tiết kiệm đến 2.000 đ. Đăng nhập để kiểm soát tiền tiết kiệm ngay.',
   },
+  clothes: {
+    key: 'clothes',
+    nameVi: 'Quần áo',
+    recyclable: true,
+    disposalKind: 'collectible',
+    statusLabel: 'Tái chế / Thu gom',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
+    defaultUnit: 'kg',
+    itemUnitLabel: 'Bộ / Cái',
+    itemUnitShort: 'cái',
+    unitPrices: { item: 2000, kg: 5000 },
+    badgeClassName: 'bg-violet-50 text-violet-800 border-violet-200',
+    accentDotClassName: 'bg-violet-500',
+    disposalTip:
+      'Giặt sạch, gấp gọn quần áo còn dùng được để quyên góp hoặc đưa tới điểm thu gom tái chế dệt may.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 kg quần áo cũ, bạn có thể tiết kiệm hoặc quy đổi giá trị đến 5.000 đ. Đăng nhập để theo dõi ngay.',
+  },
+  shoes: {
+    key: 'shoes',
+    nameVi: 'Giày dép',
+    recyclable: true,
+    disposalKind: 'collectible',
+    statusLabel: 'Tái chế / Thu gom',
+    statusBadgeClassName: 'border-primary/35 bg-primary-light text-primary-dark',
+    defaultUnit: 'item',
+    itemUnitLabel: 'Đôi / Cái',
+    itemUnitShort: 'đôi',
+    unitPrices: { item: 3000, kg: 4000 },
+    badgeClassName: 'bg-rose-50 text-rose-800 border-rose-200',
+    accentDotClassName: 'bg-rose-500',
+    disposalTip:
+      'Làm sạch sơ, buộc thành đôi và gửi tới điểm thu gom tái chế giày dép hoặc chương trình thiện nguyện.',
+    guestSavingsExample:
+      'Nếu tiết kiệm 1 đôi giày dép cũ, bạn có thể tiết kiệm giá trị tham khảo đến 3.000 đ. Đăng nhập để theo dõi ngay.',
+  },
+  battery: {
+    key: 'battery',
+    nameVi: 'Pin (Nguy hại)',
+    recyclable: false,
+    disposalKind: 'hazardous',
+    statusLabel: 'Rác nguy hại',
+    statusBadgeClassName: 'border-orange-300 bg-orange-50 text-orange-800',
+    defaultUnit: 'item',
+    itemUnitLabel: 'Viên / Cái',
+    itemUnitShort: 'viên',
+    unitPrices: { item: 0, kg: 0 },
+    badgeClassName: 'bg-orange-50 text-orange-800 border-orange-300',
+    accentDotClassName: 'bg-orange-600',
+    disposalTip:
+      'KHÔNG bỏ chung thùng rác sinh hoạt hoặc đốt. Dán kín 2 đầu cực pin và mang tới điểm thu gom pin/rác thải nguy hại gần nhất.',
+    nonRecyclablePriceHint: 'Rác nguy hại — cần thu gom riêng (0 đ, không bán ve chai)',
+    guestSavingsExample:
+      'Pin chứa hóa chất nguy hại (0 đ bán ve chai) — tuyệt đối không bỏ chung rác sinh hoạt, hãy mang tới điểm thu gom pin. Đăng nhập để lưu lịch sử xử lý.',
+  },
+  biological: {
+    key: 'biological',
+    nameVi: 'Rác hữu cơ',
+    recyclable: false,
+    disposalKind: 'organic',
+    statusLabel: 'Rác hữu cơ',
+    statusBadgeClassName: 'border-lime-300 bg-lime-50 text-lime-800',
+    defaultUnit: 'kg',
+    itemUnitLabel: 'Phần / Cái',
+    itemUnitShort: 'phần',
+    unitPrices: { item: 0, kg: 0 },
+    badgeClassName: 'bg-lime-50 text-lime-800 border-lime-300',
+    accentDotClassName: 'bg-lime-600',
+    disposalTip:
+      'Để ráo nước, tách khỏi bao bì nhựa rồi bỏ vào thùng rác hữu cơ hoặc ủ làm phân compost tại nhà.',
+    nonRecyclablePriceHint: 'Rác hữu cơ — nên ủ phân hoặc bỏ thùng hữu cơ (0 đ)',
+    guestSavingsExample:
+      'Rác hữu cơ không bán ve chai (0 đ), hãy tách bao bì và ủ phân hoặc bỏ thùng rác hữu cơ. Đăng nhập để theo dõi phân loại hàng ngày.',
+  },
   trash: {
     key: 'trash',
     nameVi: 'Rác thải không tái chế',
     recyclable: false,
+    disposalKind: 'trash',
+    statusLabel: 'Không tái chế',
+    statusBadgeClassName: 'border-destructive/30 bg-destructive/10 text-destructive',
     defaultUnit: 'item',
     itemUnitLabel: 'Món / Cái',
     itemUnitShort: 'món',
@@ -114,6 +221,7 @@ export const WASTE_CATALOG: Record<WasteLabel, WasteCategoryInfo> = {
     badgeClassName: 'bg-red-50 text-red-700 border-red-200',
     accentDotClassName: 'bg-red-500',
     disposalTip: 'Rác không tái chế (0đ) — vui lòng bỏ vào thùng rác sinh hoạt thông thường.',
+    nonRecyclablePriceHint: 'Rác không tái chế — không tính tiền ve chai',
     guestSavingsExample:
       'Rác thải này không thể bán ve chai (0 đ), hãy bỏ vào thùng rác sinh hoạt. Đăng nhập để theo dõi lịch sử phân loại rác của bạn ngay.',
   },

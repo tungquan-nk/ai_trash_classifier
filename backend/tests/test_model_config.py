@@ -25,18 +25,18 @@ def reload_config(monkeypatch, **values):
     return importlib.reload(config)
 
 
-def test_model_defaults_point_to_existing_v2_files(monkeypatch) -> None:
+def test_model_defaults_point_to_existing_baseline_files(monkeypatch) -> None:
     cfg = reload_config(monkeypatch)
-    assert cfg.MODEL_ARCH == "resnet50"
-    assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_v2_best.pth"
-    assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "artifacts/resnet50_v2_classes.json"
+    assert cfg.MODEL_ARCH == "resnet50_baseline"
+    assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_baseline/best.pth"
+    assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "results/resnet50_baseline/classes.json"
     assert cfg.MODEL_CHECKPOINT_PATH.is_file()
     assert cfg.MODEL_CLASSES_PATH.is_file()
     assert cfg.MODEL_DEVICE == "auto"
     assert cfg.MODEL_TOP_K == 3
 
 
-@pytest.mark.parametrize("arch", ["resnet18", "resnet50"])
+@pytest.mark.parametrize("arch", ["resnet50_baseline", "resnet50", "resnet18"])
 def test_supported_model_architectures(monkeypatch, arch: str) -> None:
     cfg = reload_config(monkeypatch, MODEL_ARCH=arch)
     assert cfg.MODEL_ARCH == arch
@@ -108,7 +108,7 @@ def test_relative_paths_do_not_depend_on_current_working_directory(monkeypatch, 
     original_cwd = Path.cwd()
     try:
         os.chdir(tmp_path)
-        assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_v2_best.pth"
-        assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "artifacts/resnet50_v2_classes.json"
+        assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_baseline/best.pth"
+        assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "results/resnet50_baseline/classes.json"
     finally:
         os.chdir(original_cwd)

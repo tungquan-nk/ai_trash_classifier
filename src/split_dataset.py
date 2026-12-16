@@ -1,74 +1,281 @@
-
 from pathlib import Path
-import shutil
+from collections import Counter
+import hashlib
+import json
+
 import pandas as pd
-from sklearn.model_selection import train_test_split
+import splitfolders
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 
-MANIFEST_PATH = BASE_DIR / "datasets/merged/manifest.csv"
-OUTPUT_DIR = BASE_DIR / "datasets/split_v2"
+# ==========================================
+# CONFIGURATION
+# ==========================================
 
-RANDOM_STATE = 42
+SEED = 42
 
-def main():
-    df = pd.read_csv(MANIFEST_PATH)
+RATIO = (0.8, 0.1, 0.1)
 
-    # Phân tầng theo cả lớp và nguồn dataset
-    df["stratify_key"] = df["label"] + "_" + df["source"]
+CLASSES = [
+    "battery",
+    "biological",
+    "cardboard",
+    "clothes",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "shoes",
+    "trash"
+]
 
-    # Chia 70% train, 30% phần còn lại
-    train_df, temp_df = train_test_split(
-        df,
-        test_size=0.30,
-        random_state=RANDOM_STATE,
-        stratify=df["stratify_key"],
-    )
+EXTENSIONS = {
+    ".jpg",
+    ".jpeg",
+    ".png"
+}
 
-    # Chia phần còn lại thành 15% validation và 15% test
-    val_df, test_df = train_test_split(
-        temp_df,
-        test_size=0.50,
-        random_state=RANDOM_STATE,
-        stratify=temp_df["stratify_key"],
-    )
+SOURCE_DIR = Path(
+    Path("datasets/original_path.txt")
+    .read_text()
+    .strip()
+).resolve()
 
-    splits = {
-        "train": train_df,
-        "val": val_df,
-        "test": test_df,
-    }
+OUTPUT_DIR = Path(
+    "datasets/processed/gd_original"
+)
 
-    # Tạo thư mục và copy ảnh
-    for split_name, split_df in splits.items():
-        for _, row in split_df.iterrows():
-            src = BASE_DIR / row["merged_path"].replace(
-                str(BASE_DIR) + "/", ""
-            )
+MANIFEST_DIR = Path(
+    "datasets/splits"
+)
 
-            dst_dir = OUTPUT_DIR / split_name / row["label"]
-            dst_dir.mkdir(parents=True, exist_ok=True)
+MANIFEST_DIR.mkdir(
+    parents=True,
+    exist_ok=True
+)
 
-            shutil.copy2(src, dst_dir / row["filename"])
 
-    # Lưu manifest cho từng tập
-    for split_name, split_df in splits.items():
-        split_df.drop(columns=["stratify_key"]).to_csv(
-            OUTPUT_DIR / f"{split_name}_manifest.csv",
-            index=False,
+# ==========================================
+# CHECK DATASET
+# ==========================================
+
+if not SOURCE_DIR.is_dir():
+    raise FileNotFoundError(SOURCE_DIR)
+
+for class_name in CLASSES:
+    if not (SOURCE_DIR / class_name).is_dir():
+        raise RuntimeError(
+            f"Missing class: {class_name}"
         )
 
-    print("\n===== KẾT QUẢ CHIA DATASET =====")
+if OUTPUT_DIR.exists():
+    raise RuntimeError(
+        f"Output already exists: {OUTPUT_DIR}\n"
+        "Do not overwrite the fixed dataset split."
+    )
 
-    for split_name, split_df in splits.items():
-        print(f"\n{split_name.upper()}: {len(split_df)} ảnh")
-        print(pd.crosstab(
-            split_df["label"],
-            split_df["source"]
-        ))
+print("=" * 65)
+print("GARBAGE DATASET SPLITTING")
+print("=" * 65)
 
-    print("\nĐã lưu tại:", OUTPUT_DIR)
+print("Source:", SOURCE_DIR)
+print("Output:", OUTPUT_DIR)
+print("Seed:", SEED)
+print("Ratio:", RATIO)
 
 
-if __name__ == "__main__":
-    main()
+# ==========================================
+# SPLIT DATASET
+# ==========================================
+
+splitfolders.ratio(
+    str(SOURCE_DIR),
+    output=str(OUTPUT_DIR),
+    seed=SEED,
+    ratio=RATIO,
+    group_prefix=None
+)
+
+
+# ==========================================
+# CREATE MANIFEST
+# ==========================================
+
+records = []
+
+for split in ["train", "val", "test"]:
+
+    split_dir = OUTPUT_DIR / split
+
+    for class_name in CLASSES:
+
+        class_dir = split_dir / class_name
+
+        for image_path in sorted(
+            class_dir.rglob("*")
+        ):
+
+            if not image_path.is_file():
+                continue
+
+            if image_path.suffix.lower() not in EXTENSIONS:
+                continue
+
+            records.append({
+                "path": str(image_path.resolve()),
+                "class": class_name,
+                "class_id": CLASSES.index(class_name),
+                "split": split
+            })
+
+df = pd.DataFrame(records)
+
+df.to_csv(
+    MANIFEST_DIR / "split_manifest.csv",
+    index=False
+)
+
+
+# ==========================================
+# SAVE INDIVIDUAL SPLITS
+# ==========================================
+
+for split in ["train", "val", "test"]:
+
+    split_df = df[df["split"] == split]
+
+    split_df.to_csv(
+        MANIFEST_DIR / f"{split}.csv",
+        index=False
+    )
+
+
+# ==========================================
+# SAVE CLASS MAPPING
+# ==========================================
+
+class_to_idx = {
+    name: i
+    for i, name in enumerate(CLASSES)
+}
+
+with open(
+    MANIFEST_DIR / "classes.json",
+    "w"
+) as file:
+
+    json.dump(
+        class_to_idx,
+        file,
+        indent=4
+    )
+
+
+# ==========================================
+# DATASET STATISTICS
+# ==========================================
+
+statistics = pd.crosstab(
+    df["class"],
+    df["split"]
+)
+
+statistics = statistics.reindex(
+    index=CLASSES,
+    columns=["train", "val", "test"],
+    fill_value=0
+)
+
+statistics["total"] = statistics.sum(axis=1)
+
+statistics.loc["TOTAL"] = statistics.sum()
+
+print("\nDATASET STATISTICS")
+print("=" * 65)
+
+print(statistics.to_string())
+
+statistics.to_csv(
+    MANIFEST_DIR / "split_statistics.csv"
+)
+
+
+# ==========================================
+# CHECK EXACT DATA LEAKAGE
+# ==========================================
+
+print("\nChecking exact duplicate images...")
+
+hash_map = {}
+
+for row in df.itertuples(index=False):
+
+    image_hash = hashlib.sha256(
+        Path(row.path).read_bytes()
+    ).hexdigest()
+
+    hash_map.setdefault(
+        image_hash,
+        []
+    ).append({
+        "path": row.path,
+        "split": row.split,
+        "class": row._asdict()["class"]
+        if "class" in row._asdict()
+        else CLASSES[row.class_id]
+    })
+
+leakage_groups = []
+
+for image_hash, images in hash_map.items():
+
+    splits = {
+        image["split"]
+        for image in images
+    }
+
+    if len(splits) > 1:
+
+        leakage_groups.append({
+            "hash": image_hash,
+            "images": images
+        })
+
+with open(
+    MANIFEST_DIR / "leakage_report.json",
+    "w"
+) as file:
+
+    json.dump(
+        leakage_groups,
+        file,
+        indent=4
+    )
+
+print(
+    "Cross-split duplicate groups:",
+    len(leakage_groups)
+)
+
+print("\n" + "=" * 65)
+
+if leakage_groups:
+
+    print(
+        "WARNING: Data leakage detected!"
+    )
+
+    print(
+        "Review leakage_report.json before training."
+    )
+
+else:
+
+    print(
+        "No exact duplicates detected across splits."
+    )
+
+print("Total images:", len(df))
+
+print("Dataset splitting completed.")
+
+print("=" * 65)

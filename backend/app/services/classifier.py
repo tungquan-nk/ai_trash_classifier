@@ -32,6 +32,7 @@ class ClassifierService:
         self.classes: list[str] | None = None
         self.device: str | None = None
         self._transform: Any | None = None
+        self._transform_arch: str | None = None
 
     def load(self) -> None:
         """Read class metadata and load the configured ResNet checkpoint."""
@@ -56,21 +57,55 @@ class ClassifierService:
             raise ModelConfigurationError(f"Could not resolve model device: {exc}") from exc
 
         arch = config.MODEL_ARCH
-        arch_label = "ResNet50" if arch == "resnet50" else "ResNet18"
+        arch_labels = {
+            "resnet50_baseline": "ResNet50 Baseline",
+            "resnet50": "ResNet50",
+            "resnet18": "ResNet18",
+        }
+        arch_label = arch_labels.get(arch, arch)
 
         try:
-            model_builder = getattr(models, arch)
-            model = model_builder(weights=None)
-            model.fc = torch.nn.Linear(model.fc.in_features, len(classes))
+            if arch == "resnet50_baseline":
+                model = models.resnet50(weights=None)
+                model.fc = torch.nn.Sequential(
+                    torch.nn.Linear(model.fc.in_features, 128),
+                    torch.nn.ReLU(),
+                    torch.nn.Dropout(0.2),
+                    torch.nn.Linear(128, len(classes)),
+                )
+            else:
+                model_builder = getattr(models, arch)
+                model = model_builder(weights=None)
+                model.fc = torch.nn.Linear(model.fc.in_features, len(classes))
         except Exception as exc:
             raise ModelLoadError(f"Could not initialize the {arch_label} model") from exc
 
         try:
-            state_dict = torch.load(
+            loaded = torch.load(
                 checkpoint_path,
                 map_location=device,
                 weights_only=True,
             )
+        except Exception as exc:
+            raise ModelLoadError(
+                f"Could not load checkpoint into {arch_label} from {checkpoint_path}; "
+                "the checkpoint may be incompatible with this architecture; "
+                f"cause: {type(exc).__name__}: {exc}"
+            ) from exc
+
+        if isinstance(loaded, dict) and isinstance(loaded.get("model"), dict):
+            checkpoint_classes = loaded.get("classes")
+            if checkpoint_classes is not None and (
+                not isinstance(checkpoint_classes, list) or list(checkpoint_classes) != classes
+            ):
+                raise ModelConfigurationError(
+                    "Checkpoint classes metadata does not match MODEL_CLASSES_PATH"
+                )
+            state_dict = loaded["model"]
+        else:
+            state_dict = loaded
+
+        try:
             model.load_state_dict(state_dict)
             model.to(device)
             model.eval()
@@ -114,23 +149,40 @@ class ClassifierService:
         self.classes = None
         self.device = None
         self._transform = None
+        self._transform_arch = None
 
     def _get_transform(self) -> Any:
         """Build and cache the model's deterministic evaluation transform."""
-        if self._transform is None:
+        arch = config.MODEL_ARCH
+        if self._transform is None or self._transform_arch != arch:
             from torchvision import transforms
 
-            self._transform = transforms.Compose(
-                [
-                    transforms.Resize(256),
-                    transforms.CenterCrop(224),
-                    transforms.ToTensor(),
-                    transforms.Normalize(
-                        mean=[0.485, 0.456, 0.406],
-                        std=[0.229, 0.224, 0.225],
-                    ),
-                ]
-            )
+            if arch == "resnet50_baseline":
+                from torchvision.transforms import InterpolationMode
+
+                self._transform = transforms.Compose(
+                    [
+                        transforms.Resize((400, 400), interpolation=InterpolationMode.BILINEAR),
+                        transforms.ToTensor(),
+                        transforms.Normalize(
+                            mean=[0.485, 0.456, 0.406],
+                            std=[0.229, 0.224, 0.225],
+                        ),
+                    ]
+                )
+            else:
+                self._transform = transforms.Compose(
+                    [
+                        transforms.Resize(256),
+                        transforms.CenterCrop(224),
+                        transforms.ToTensor(),
+                        transforms.Normalize(
+                            mean=[0.485, 0.456, 0.406],
+                            std=[0.229, 0.224, 0.225],
+                        ),
+                    ]
+                )
+            self._transform_arch = arch
         return self._transform
 
     def predict(self, image_bytes: bytes) -> list[dict[str, str | float]]:

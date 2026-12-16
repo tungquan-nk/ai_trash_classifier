@@ -41,7 +41,7 @@ export function ScrapBasketCard({
           </Badge>
         </div>
         <CardDescription>
-          Tổng hợp số lượng/kg và giá trị dự kiến theo từng loại tái chế (loại trừ rác thường).
+          Tổng hợp số lượng/kg và giá trị dự kiến theo từng loại tái chế/thu gom (loại trừ pin, rác hữu cơ và rác thường).
         </CardDescription>
       </CardHeader>
 
@@ -81,7 +81,7 @@ export function ScrapBasketCard({
             <p className="mt-1 max-w-xs text-xs text-muted-foreground">
               {hasActiveFilters
                 ? 'Không có vật phẩm tái chế nào khớp với bộ lọc hiện tại.'
-                : 'Hãy quét và lưu rác tái chế (nhựa, kim loại, giấy, bìa carton, thủy tinh) để tích lũy giỏ ve chai.'}
+                : 'Hãy quét và lưu rác tái chế hoặc thu gom (nhựa, kim loại, giấy, bìa carton, thủy tinh, quần áo, giày dép) để tích lũy giỏ ve chai.'}
             </p>
           </div>
         ) : (

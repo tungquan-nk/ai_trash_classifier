@@ -84,12 +84,12 @@ def test_input_batch_shape_device_and_inference_mode(monkeypatch) -> None:
     service, model = ready_service(monkeypatch)
     service.predict(encode_image(Image.new("RGB", (8, 8), "white")))
 
-    assert model.seen_shape == (1, 3, 224, 224)
+    assert model.seen_shape == (1, 3, 400, 400)
     assert model.seen_device == torch.device("cpu")
     assert model.inference_mode is True
 
 
-def test_preprocessing_matches_rgb_resize_crop_tensor_and_normalize(monkeypatch) -> None:
+def test_preprocessing_matches_rgb_resize_400_tensor_and_normalize(monkeypatch) -> None:
     service, model = ready_service(monkeypatch)
     pixel = (255, 128, 0)
     service.predict(encode_image(Image.new("RGB", (2, 2), pixel)))
@@ -100,12 +100,13 @@ def test_preprocessing_matches_rgb_resize_crop_tensor_and_normalize(monkeypatch)
         (channel / 255.0 - mean) / std
         for channel, mean, std in zip(pixel, means, stds)
     ]
-    expected = torch.tensor(normalized, dtype=torch.float32).view(1, 3, 1, 1).expand(1, 3, 224, 224)
+    expected = torch.tensor(normalized, dtype=torch.float32).view(1, 3, 1, 1).expand(1, 3, 400, 400)
     torch.testing.assert_close(model.seen_input, expected, rtol=1e-5, atol=1e-5)
 
 
 def test_preprocessing_matches_reference_for_non_square_color_pattern(monkeypatch) -> None:
-    from torchvision import models, transforms
+    from torchvision import transforms
+    from torchvision.transforms import InterpolationMode
 
     service, model = ready_service(monkeypatch)
     image = Image.new("RGB", (341, 257))
@@ -116,20 +117,26 @@ def test_preprocessing_matches_reference_for_non_square_color_pattern(monkeypatc
 
     service.predict(encode_image(image))
 
-    weight_transform = models.ResNet50_Weights.DEFAULT.transforms()
-    # Build the reference independently from the documented evaluation pipeline.
+    # Build the reference independently from src/train_resnet50_baseline.py evaluation pipeline.
     reference_transform = transforms.Compose(
         [
-            transforms.Resize(256),
-            transforms.CenterCrop(224),
+            transforms.Resize((400, 400), interpolation=InterpolationMode.BILINEAR),
             transforms.ToTensor(),
-            transforms.Normalize(mean=weight_transform.mean, std=weight_transform.std),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ]
     )
     expected = reference_transform(image).unsqueeze(0)
     assert model.seen_input is not None
-    assert model.seen_input.shape == (1, 3, 224, 224)
+    assert model.seen_input.shape == (1, 3, 400, 400)
     torch.testing.assert_close(model.seen_input, expected, rtol=0, atol=0)
+
+
+def test_legacy_resnet50_uses_224_center_crop_preprocessing(monkeypatch) -> None:
+    monkeypatch.setattr(config, "MODEL_ARCH", "resnet50")
+    service, model = ready_service(monkeypatch)
+    service.predict(encode_image(Image.new("RGB", (300, 300), "white")))
+
+    assert model.seen_shape == (1, 3, 224, 224)
 
 
 @pytest.mark.parametrize(
@@ -143,7 +150,7 @@ def test_rgba_and_grayscale_images_are_supported(monkeypatch, image: Image.Image
     predictions = service.predict(encode_image(image))
 
     assert len(predictions) == 3
-    assert model.seen_shape == (1, 3, 224, 224)
+    assert model.seen_shape == (1, 3, 400, 400)
 
 
 @pytest.mark.parametrize("missing_attribute", ["model", "classes", "device"])

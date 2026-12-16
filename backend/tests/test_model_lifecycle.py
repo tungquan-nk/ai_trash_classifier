@@ -47,7 +47,13 @@ def setup_files(monkeypatch, tmp_path: Path, classes: object = None, checkpoint:
     return classes_path, checkpoint_path
 
 
-def install_torch_stubs(monkeypatch, *, cuda_available: bool = False, load_error=None):
+def install_torch_stubs(
+    monkeypatch,
+    *,
+    cuda_available: bool = False,
+    load_error=None,
+    checkpoint_payload=None,
+):
     fake_model = FakeModel()
     created = []
     linear_calls = []
@@ -61,15 +67,25 @@ def install_torch_stubs(monkeypatch, *, cuda_available: bool = False, load_error
         linear_calls.append((in_features, out_features))
         return SimpleNamespace(in_features=in_features, out_features=out_features)
 
+    def make_sequential(*layers):
+        return SimpleNamespace(layers=list(layers))
+
     def load(checkpoint_path, *, map_location, weights_only):
         load_calls.append((checkpoint_path, map_location, weights_only))
         if load_error is not None:
             raise load_error
+        if checkpoint_payload is not None:
+            return checkpoint_payload
         return {"weight": "state"}
 
     torch_stub = ModuleType("torch")
     torch_stub.cuda = SimpleNamespace(is_available=lambda: cuda_available)
-    torch_stub.nn = SimpleNamespace(Linear=make_linear)
+    torch_stub.nn = SimpleNamespace(
+        Linear=make_linear,
+        Sequential=make_sequential,
+        ReLU=lambda: SimpleNamespace(layer="relu"),
+        Dropout=lambda p=0.5: SimpleNamespace(layer="dropout", p=p),
+    )
     torch_stub.load = load
     torchvision_stub = ModuleType("torchvision")
     torchvision_stub.models = SimpleNamespace(resnet18=make_model, resnet50=make_model)
@@ -79,26 +95,57 @@ def install_torch_stubs(monkeypatch, *, cuda_available: bool = False, load_error
 
 
 def test_service_loads_classes_model_and_checkpoint(monkeypatch, tmp_path: Path) -> None:
-    setup_files(monkeypatch, tmp_path, ["cardboard", "glass", "metal"])
-    model, created, linear_calls, load_calls = install_torch_stubs(monkeypatch)
+    classes = ["battery", "biological", "cardboard"]
+    setup_files(monkeypatch, tmp_path, classes)
+    payload = {"epoch": 15, "model": {"fc.0.weight": "w0"}, "classes": classes}
+    model, created, linear_calls, load_calls = install_torch_stubs(
+        monkeypatch,
+        checkpoint_payload=payload,
+    )
     resolve_device = Mock(return_value="cpu")
     monkeypatch.setattr(config, "resolve_model_device", resolve_device)
     service = classifier_module.ClassifierService()
 
     service.load()
 
-    assert service.classes == ["cardboard", "glass", "metal"]
+    assert service.classes == classes
     assert service.model is model
     assert service.device == "cpu"
+    assert created == [None]
+    assert linear_calls == [(2048, 128), (128, 3)]
+    assert len(model.fc.layers) == 4
+    resolve_device.assert_called_once_with(False)
+    assert load_calls == [(config.MODEL_CHECKPOINT_PATH, "cpu", True)]
+    assert model.loaded_state == {"fc.0.weight": "w0"}
+    assert model.to_device == "cpu"
+    assert model.eval_called
+
+
+def test_legacy_resnet_arch_builds_single_linear_head(monkeypatch, tmp_path: Path) -> None:
+    setup_files(monkeypatch, tmp_path, ["cardboard", "glass", "metal"])
+    monkeypatch.setattr(config, "MODEL_ARCH", "resnet50")
+    model, created, linear_calls, _ = install_torch_stubs(monkeypatch)
+    service = classifier_module.ClassifierService()
+
+    service.load()
+
     assert created == [None]
     assert linear_calls == [(2048, 3)]
     assert model.fc.in_features == 2048
     assert model.fc.out_features == 3
-    resolve_device.assert_called_once_with(False)
-    assert load_calls == [(config.MODEL_CHECKPOINT_PATH, "cpu", True)]
     assert model.loaded_state == {"weight": "state"}
-    assert model.to_device == "cpu"
-    assert model.eval_called
+
+
+def test_checkpoint_class_metadata_mismatch_is_rejected(monkeypatch, tmp_path: Path) -> None:
+    setup_files(monkeypatch, tmp_path, ["battery", "trash"])
+    install_torch_stubs(
+        monkeypatch,
+        checkpoint_payload={"model": {"w": 1}, "classes": ["paper", "plastic"]},
+    )
+    service = classifier_module.ClassifierService()
+
+    with pytest.raises(classifier_module.ModelConfigurationError, match="does not match"):
+        service.load()
 
 
 def test_service_load_is_idempotent_once_model_exists(monkeypatch, tmp_path: Path) -> None:

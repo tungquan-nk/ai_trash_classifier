@@ -1,35 +1,59 @@
-# Python cache
+# Python
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-
-# Virtual environment
-.venv/
-venv/
-env/
-
-# Dataset images
-datasets/**/*.jpg
-datasets/**/*.jpeg
-datasets/**/*.png
-datasets/**/*.webp
-datasets/**/*.bmp
-
-# IDE
-.vscode/
-.idea/
+.ipynb_checkpoints/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Local database & environment secrets
+# Local configuration, databases, and credentials
+.env
+.env.*
+!.env.example
 *.db
 *.db-wal
 *.db-shm
 *.db-journal
 *.sqlite
 *.sqlite3
-.env
-.env.*
 data/
+.kaggle/
+kaggle.json
+.vscode/
+.idea/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# Images, machine-specific paths, and local experiments
+/datasets/
+/logs/
+*.pth
+*.pt
+*.log
+*.tmp
+
+# Share the trained baseline and its reports
+/checkpoints/**
+!/checkpoints/resnet50_baseline/
+!/checkpoints/resnet50_baseline/best.pth
+!/checkpoints/resnet50_baseline/last.pth
+/results/**
+!/results/dataset_analysis/
+!/results/dataset_analysis/*.csv
+!/results/dataset_analysis/*.png
+!/results/resnet50_baseline/
+!/results/resnet50_baseline/*.csv
+!/results/resnet50_baseline/*.json
+!/results/resnet50_baseline/*.png
+!/results/resnet50_baseline/tensorboard/
+!/results/resnet50_baseline/tensorboard/events.out.tfevents.baseline
+
+# External repository and locally extracted notebooks
+/references/garbage-dataset-experiments/
+/references/resnet50_source/
