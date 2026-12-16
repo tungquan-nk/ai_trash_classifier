@@ -1,0 +1,42 @@
+{
+  "split": "val",
+  "primary_metric": "macro_f1",
+  "secondary_metric": "accuracy",
+  "samples": 1221,
+  "ranking": [
+    "v1a",
+    "v0",
+    "v1"
+  ],
+  "v2_base": "v1a",
+  "correct": {
+    "v1a": 1154,
+    "v0": 1150,
+    "v1": 1144
+  },
+  "bootstrap": {
+    "method": "paired_stratified_by_true_class",
+    "repeats": 10000,
+    "seed": 42
+  },
+  "selected_vs": {
+    "v0": {
+      "fixed": 15,
+      "new_errors": 11,
+      "delta_macro_f1_pp": 0.4048652780324624,
+      "percentile_95_pp": [
+        -0.4599214563960541,
+        1.2730593255593499
+      ]
+    },
+    "v1": {
+      "fixed": 20,
+      "new_errors": 10,
+      "delta_macro_f1_pp": 1.007410413113552,
+      "percentile_95_pp": [
+        -0.035677201708045884,
+        2.040621387777141
+      ]
+    }
+  }
+}

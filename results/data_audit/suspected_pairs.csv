@@ -1,0 +1,4 @@
+path_a,path_b,hamming_distance
+train/battery/battery_405.jpg,val/battery/battery_345.jpg,4
+train/cardboard/cardboard_1333.jpg,val/glass/glass_499.jpg,4
+val/metal/metal_158.jpg,test/metal/metal_435.jpg,4

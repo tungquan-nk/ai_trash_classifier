@@ -1,3 +1,6 @@
 *.pth binary
 results/**/events.out.tfevents.* binary
 results/**/*.csv text eol=lf
+checkpoints/resnet50_full_unweighted/*.pth filter=lfs diff=lfs merge=lfs -text
+checkpoints/resnet50_v[123]*/*.pth filter=lfs diff=lfs merge=lfs -text
+checkpoints/resnet50_v4/last.pth filter=lfs diff=lfs merge=lfs -text

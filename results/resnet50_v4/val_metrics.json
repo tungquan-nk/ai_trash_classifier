@@ -1,0 +1,9 @@
+{
+  "split": "val",
+  "samples": 1221,
+  "checkpoint_epoch": 17,
+  "accuracy": 0.9737919737919738,
+  "macro_f1": 0.9681249489394708,
+  "trash_f1": 0.8842105263157894,
+  "metal_precision": 0.9777777777777777
+}

@@ -1,0 +1,51 @@
+{
+  "batch_size": 4,
+  "accum_steps": 8,
+  "epochs": 20,
+  "workers": 2,
+  "base": "v1a",
+  "unfreeze": "layer4",
+  "optimizer": "adam",
+  "warmup_epochs": 5,
+  "head_lr": 0.0001,
+  "backbone_lr": 1e-05,
+  "sanity": true,
+  "name": "resnet50_v2a_sanity",
+  "strategy": "v1a",
+  "stages": [
+    {
+      "name": "head",
+      "layers": [],
+      "epochs": 1,
+      "head_lr": 0.001,
+      "backbone_lr": null
+    },
+    {
+      "name": "fine_tune",
+      "layers": [
+        "layer4"
+      ],
+      "epochs": 1,
+      "head_lr": 0.0001,
+      "backbone_lr": 1e-05
+    }
+  ],
+  "seed": 42,
+  "size": 400,
+  "classes": [
+    "battery",
+    "biological",
+    "cardboard",
+    "clothes",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "shoes",
+    "trash"
+  ],
+  "train_images": 32,
+  "class_weights": null,
+  "pretrained": "IMAGENET1K_V1",
+  "torch_version": "2.6.0+cu126"
+}

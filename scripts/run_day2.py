@@ -9,14 +9,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from day1 import BASE, LOCK, RUNS, verify
 import train_resnet50_v2 as v2
 import train_resnet50_v3 as v3
+import train_resnet50_v4 as v4
 
 
-TRAINERS = {'v2a': v2, 'v2b': v2, 'v3': v3}
+TRAINERS = {'v2a': v2, 'v2b': v2, 'v3': v3, 'v4': v4}
 
 
 def experiment(config, run, sanity=False):
     options = dict(config['common'])
-    if run in ('v2a', 'v2b'):
+    if run in ('v2a', 'v2b', 'v4'):
         options.update(config['v2'])
     options.update(config[run])
     argv = []

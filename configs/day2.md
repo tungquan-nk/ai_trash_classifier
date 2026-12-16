@@ -25,6 +25,7 @@ python scripts/run_day2.py --train v2a
 | V2a | Mở layer4 sau giai đoạn học đầu phân loại | 4 × 8 | `python scripts/run_day2.py --train v2a` |
 | V2b, nếu đủ thời gian | Mở layer3 và layer4 sau giai đoạn đầu | 4 × 8 | `python scripts/run_day2.py --train v2b` |
 | V3 | Cố định bộ trích xuất đặc trưng, thử tăng cường ánh sáng | 8 × 4 | `python scripts/run_day2.py --train v3` |
+| V4 | Tinh chỉnh layer3 và layer4 như V2b, thêm ColorJitter của V3 | 4 × 8 | `python scripts/run_day2.py --train v4` |
 
 ## Điều kiện so sánh
 
@@ -43,6 +44,11 @@ Nếu đã có checkpoint và chỉ cần đánh giá lại, dùng lệnh tươn
 python scripts/evaluate_validation.py --run v2a --batch-size 4 --workers 2 --examples 1221
 python scripts/evaluate_validation.py --run v2b --batch-size 4 --workers 2 --examples 1221
 python scripts/evaluate_validation.py --run v3 --batch-size 8 --workers 2 --examples 1221
+python scripts/evaluate_validation.py --run v4 --batch-size 4 --workers 2 --examples 1221
 ```
 
-Chế độ `--sanity` dùng 32 ảnh train và 16 ảnh validation, lưu trong thư mục riêng có đuôi `_sanity`. Cả ba lần thử đã hoàn tất. Script từ chối ghi đè nếu có lịch sử hoặc checkpoint trùng tên. Khi muốn chạy lại từ đầu, lưu riêng cả thư mục kết quả, checkpoint và log cũ trước.
+Chế độ `--sanity` dùng 32 ảnh train và 16 ảnh validation, lưu riêng với đuôi `_sanity`. Script từ chối ghi đè nếu có lịch sử hoặc checkpoint trùng tên. Khi chạy lại từ đầu, lưu riêng cả thư mục kết quả, checkpoint và log cũ trước.
+
+## Tổng hợp cuối ngày
+
+Chạy `python scripts/compare_day2.py` trên máy có đủ checkpoint và kết quả validation của V0, V1a, V1, V2a, V2b, V3 và V4. Script kiểm tra các tệp dự đoán sai, ma trận nhầm lẫn và chỉ số checkpoint. Xem `results/day2_selection.json` để lấy đường dẫn checkpoint đã chọn cùng SHA-256. Lần chạy ngày 16/12/2026 chọn V4 tại epoch 17.

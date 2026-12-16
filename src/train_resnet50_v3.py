@@ -14,11 +14,15 @@ def train_transform(brightness, contrast):
     return pipeline
 
 
+def add_jitter_args(parser):
+    parser.add_argument('--brightness', type=float, default=0.1)
+    parser.add_argument('--contrast', type=float, default=0.1)
+
+
 def plan(argv=None):
     parser = training_parser(__doc__, BASE['batch_size'], BASE['accum_steps'])
     parser.add_argument('--base', choices=('v1a',), default='v1a')
-    parser.add_argument('--brightness', type=float, default=0.1)
-    parser.add_argument('--contrast', type=float, default=0.1)
+    add_jitter_args(parser)
     parser.add_argument('--sanity', action='store_true', help='One short epoch in a separate run')
     args = parser.parse_args(argv)
     if not (0 <= args.brightness <= 1 and 0 <= args.contrast <= 1):

@@ -18,6 +18,11 @@
   "v2b": {
     "unfreeze": "layer3+layer4"
   },
+  "v4": {
+    "unfreeze": "layer3+layer4",
+    "brightness": 0.1,
+    "contrast": 0.1
+  },
   "v3": {
     "batch_size": 8,
     "accum_steps": 4,
