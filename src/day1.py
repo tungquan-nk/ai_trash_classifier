@@ -11,7 +11,8 @@ LOCK = json.loads((PROJECT / 'configs/day1.lock.json').read_text())
 BASE = LOCK['baseline']
 ROOT = Path(LOCK['dataset']['root'])
 RUNS = {'v0': 'resnet50_baseline', 'v1a': 'resnet50_full_unweighted',
-        'v1': 'resnet50_v1', 'v2a': 'resnet50_v2a', 'v2b': 'resnet50_v2b'}
+        'v1': 'resnet50_v1', 'v2a': 'resnet50_v2a', 'v2b': 'resnet50_v2b',
+        'v3': 'resnet50_v3'}
 
 
 def split_paths():

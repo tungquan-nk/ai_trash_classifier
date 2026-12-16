@@ -1,5 +1,7 @@
 # Phân loại rác với ResNet50
 
+**Tiếp tục dự án sau khi pull.** Đọc [quy tắc cho agent](AGENTS.md) và [nhật ký bàn giao](log.md) để biết bước đã hoàn thành, cấu hình đã chọn và việc tiếp theo. Phần hướng dẫn web bên dưới dùng mô hình V0.
+
 Nhánh `feat/resnet50-baseline` dùng PyTorch để phân loại một ảnh vào một trong 10 nhóm rác. Mô hình dùng ResNet50 đã học trên ImageNet, giữ cố định phần trích xuất đặc trưng và chỉ huấn luyện phần phân loại.
 
 | Nhãn | Loại rác | Nhãn | Loại rác |

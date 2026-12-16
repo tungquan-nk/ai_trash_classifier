@@ -26,8 +26,10 @@ def training_parser(description, batch_size, accum_steps):
     return parser
 
 
-def training_data(strategy):
+def training_data(strategy, train_transform=None):
     train = v0.dataset('train')
+    if train_transform is not None:
+        train.transform = train_transform
     if strategy == 'v0':
         indices = {Path(name).relative_to(v0.ROOT).as_posix(): i
                    for i, (name, _) in enumerate(train.samples)}
@@ -88,7 +90,7 @@ def make_optimizer(model, layers, head_lr, backbone_lr):
     return torch.optim.Adam(groups, eps=1e-7)
 
 
-def fit(args, name, strategy, stages, sanity=False):
+def fit(args, name, strategy, stages, sanity=False, *, train_transform=None):
     if min(args.epochs, args.batch_size, args.accum_steps) < 1 or args.workers < 0:
         raise ValueError('Invalid training parameters')
     if not torch.cuda.is_available():
@@ -98,7 +100,7 @@ def fit(args, name, strategy, stages, sanity=False):
     if (out / 'history.csv').exists() or any(ckpt.glob('*.pth')):
         raise FileExistsError(f'Archive {out} and {ckpt} before starting a new run.')
     v0.seed_everything(v0.SEED)
-    train, weights = training_data(strategy)
+    train, weights = training_data(strategy, train_transform)
     val = v0.dataset('val')
     if sanity:
         # ImageFolder is sorted by class. Sample across the split for a short run.
