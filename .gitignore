@@ -51,6 +51,7 @@ frontend/dist/
 !/results/dataset_analysis/**
 !/results/resnet50_*/
 !/results/resnet50_*/**
+/results/resnet50_*/val_mistakes_examples/
 !/results/run_logs/
 !/results/run_logs/*.log
 
