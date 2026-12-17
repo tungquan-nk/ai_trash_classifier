@@ -174,3 +174,24 @@
 - **Đối chiếu tiến độ:** Khớp Google Sheet (`17/21` Đã làm) và các kết quả đã gộp trên `main` (`5e00bce`: Test 7 mô hình `1.236` ảnh với `V4` `95,71% Acc / 95,12% Macro F1`, Grad-CAM `5/12`, benchmark `11,39 ms` GPU / `133,97 ms` CPU, tích hợp `V4` với `157` tests, prototype SE CPU, còn chờ ảnh OOD `T10/T18`).
 - **Files đã cập nhật:** Giữ nguyên `report/Chuong/4_Ket_qua_va_so_sanh_SOTA.tex` & 3 ảnh `day3_*.png` của Phú; đồng bộ khung `0_1_*`, `0_2_*`, `1_*`, `2_*`, `3_*`, `5_*`, `6_*` và `report/README.md` sang tiến độ Ngày 3; nâng cấp `report/SLIDE_SCRIPT.md` (26 slide chính + 5 Q&A) với đầy đủ số liệu & hình ảnh Ngày 3.
 - **Kiểm tra:** Script `.venv\Scripts\python.exe` xác nhận `4_Ket_qua_va_so_sanh_SOTA.tex` nguyên vẹn, 12 file `.tex` / 16 bảng `tabularx` hợp lệ (`backend=biber`), 26+5 slide & 26 đường dẫn tham chiếu tồn tại → **0 errors**.
+
+---
+
+## Tái cấu trúc Kịch bản Slide thành 9 Chương + 1 Phụ lục Q&A (2026-12-17)
+- **Phạm vi:** Giữ nguyên toàn bộ 12 tệp LaTeX (`report/*.tex`) theo bố cục 6 chương chuẩn SOICT; tái cấu trúc `report/SLIDE_SCRIPT.md` thành **9 Chương** (1. Bài toán & Lý thuyết AI → 2. Phân tích SOTA Kunwar 2026 → 3. Dữ liệu đầu vào → 4. Phương pháp tái lập V0, chẩn đoán lỗi & Ablation → 5. Mô hình ResNet50 + 2-stage FT & Frozen BN → 6. Kết quả đánh giá toàn diện → 7. So sánh với SOTA → 8. Kiến trúc hệ thống & Live Demo V4 → 9. Kết luận & Hướng phát triển) + **1 Phụ lục Q&A** (`26` slide nội dung chính không chèn slide trắng ngăn chương + `5` Q&A) và cập nhật `report/README.md`.
+- **Kiểm tra:** Script `.venv\Scripts\python.exe` xác nhận đủ 9 chương, 1 phụ lục, `26+5` slide và `26/26` đường dẫn cục bộ tham chiếu tồn tại → **0 errors**.
+
+---
+
+## Tái cấu trúc Báo cáo & Slide theo định vị Giả lập Baseline V0 (400×400) + Cơ sở lý thuyết (2026-12-17)
+- **Phát hiện mâu thuẫn Paper vs Code:** Văn bản bài báo *Kunwar (2026)* nêu `Original` / `256×256` / `384×384` và ghi *"without augmentation"*, nhưng mã nguồn thực nghiệm công khai của tác giả (`eddeaaaa`) đọc `Original`, resize thẳng về `400×400` và áp dụng tăng cường hình học; đồng thời khác framework (Keras T4×2 vs PyTorch RTX 3050), tập chia và không rõ Macro/Weighted F1 ở Bảng 2.
+- **Định hướng tái cấu trúc:** Định vị **V0** là *Baseline giả lập theo mã nguồn và dữ liệu gốc của tác giả (`400×400`, `CAP=1000`)* trên bộ chia khóa 0 rò rỉ; đối chứng trực tiếp toàn bộ chuỗi cải tiến **V1a–V4** với **V0** thay cho so sánh số liệu Bảng 2 trong bài báo; bổ sung đầy đủ cơ sở lý thuyết AI/DL (PEAS, Learning Agent, $(T,P,E)$, CNN/ResNet50 Bottleneck, Transfer Learning, 2-stage FT + Frozen BN, AMP/Grad-Accum/Adam/CE/WCE/Augmentation, Macro F1/Bootstrap/Grad-CAM).
+- **Files đã cập nhật:** `report/BaoCao_AI.tex`, `Bia.tex`, `Bia_lot.tex`, `Tu_viet_tat.tex` (+8 thuật ngữ), `Danh_sach_tai_lieu_tham_khao.bib` (+4 trích dẫn), `Chuong/0_1_*`, `0_2_*`, `1_*` (viết đầy đủ lý thuyết + công thức), `2_*` (điền đủ Bảng 10 lớp & giải thích `400×400`), `3_*` (bảng đối chiếu 3 cột Paper vs Code vs V0), `4_*` (giữ nguyên Mục 4.1–4.4 & 4.6 của Phú, thay Mục 4.5 bằng bảng đối chứng `V1a–V4` vs `V0`), `5_*`, `6_*`, `README.md` và `SLIDE_SCRIPT.md` (9 chương + 6 Q&A, dành riêng Ch. 2 cho Cơ sở lý thuyết).
+- **Kiểm tra:** `.venv\Scripts\python.exe` kiểm tra 12 file `.tex`, 16 bảng `tabularx` (`<= 12 cm` fixed+pad, `backend=biber`), `26+6` slide và 24 đường dẫn tham chiếu → **0 errors**.
+
+---
+
+## Viết lại Kịch bản Slide Dạng Cẩm Nang Văn Xuôi Đầy Đủ & Chuẩn Trích Dẫn IEEE (2026-12-17)
+- **Mục tiêu:** Nâng cấp `report/SLIDE_SCRIPT.md` thành tài liệu tự học và làm slide chi tiết bằng văn xuôi cho người mới học Deep Learning (giải thích trực giác → công thức → dịch từng ký hiệu), đồng bộ trích dẫn chuẩn IEEE `[1]`–`[19]` với `report/Danh_sach_tai_lieu_tham_khao.bib`.
+- **Files đã cập nhật:** `report/Danh_sach_tai_lieu_tham_khao.bib` (bổ sung 6 mục chuẩn: `kunwar2026repo`, `lin2014nin`, `paszke2019pytorch`, `efron1979bootstrap`, `hu2018senet`, `codecarbon2024`), `report/README.md` và `report/SLIDE_SCRIPT.md` (thêm Từ điển thuật ngữ DL dễ hiểu, cấu trúc 5 phần rõ cho toàn bộ `26` slide chính + `6` Q&A, tách rõ nguồn học thuật IEEE và nguồn nội bộ repo).
+- **Kiểm tra:** `.venv\Scripts\python.exe` xác nhận `19` khóa `.bib` hợp lệ, đủ `32` slide (`26 + 6`), `19/19` trích dẫn `[1]`–`[19]` khớp hai chiều, `49` đường dẫn tệp cục bộ tồn tại → **0 errors**.

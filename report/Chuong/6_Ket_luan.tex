@@ -2,23 +2,23 @@
 \begin{document}
 
 \section{Tổng kết các kết quả đạt được}
-\todo{Tóm tắt cô đọng các đóng góp hoàn chỉnh qua 3 ngày đúng trọng tâm nghiên cứu AI và đối chứng SOTA:}
+\todo{Tóm tắt cô đọng các đóng góp hoàn chỉnh qua 3 ngày đúng trọng tâm đồ án môn Nhập môn Trí tuệ nhân tạo:}
 \begin{itemize}
-    \item \textbf{Về phân tích và tái lập SOTA:} \todo{Phân tích khoảng trống trong Kunwar (2026), kiểm toán sạch bộ Garbage Dataset (0 rò rỉ dữ liệu) và tái lập chính xác Baseline SOTA ResNet50 (V0) đạt 92,72\% Accuracy trên 1.236 ảnh Test (khớp sát 92,61\% của bài báo).}
-    \item \textbf{Về cải tiến mô hình và kiểm thử toàn diện Ngày 3:} \todo{Chẩn đoán 71 lỗi \& độ nhạy sáng dẫn dắt chuỗi ablation V1--V4; chốt Final Winner V4 trên Validation (96,81\% Macro F1, 32 lỗi) không đổi lại theo Test; trên tập Test đạt 95,71\% Accuracy / 95,12\% Macro F1 (giảm 90 xuống 53 lỗi so với V0), trực quan hóa Grad-CAM sửa 5/12 ca khó và đo độ trễ FP32 trung vị 11,39\,ms trên GPU / 133,97\,ms trên CPU.}
-    \item \textbf{Về triển khai minh họa mô hình:} \todo{Tích hợp thành công Final Winner V4 lên FastAPI và Streamlit với 157/157 kiểm thử backend đạt chuẩn, đồng bộ tiền xử lý $400 \times 400$ và cơ chế gợi ý Top-3.}
+    \item \textbf{Về cơ sở lý thuyết và minh bạch phương pháp:} Hệ thống hóa đầy đủ nền tảng lý thuyết AI và học sâu gắn với đồ án (PEAS, Learning Agent, $(T, P, E)$, ResNet50 Bottleneck, Transfer Learning, Frozen BN, AMP + tích lũy gradient, Grad-CAM). Phát hiện và làm rõ các sai khác giữa văn bản bài báo Kunwar (2026) và mã nguồn thực nghiệm (kích thước $400 \times 400$, tăng cường hình học), từ đó giả lập nghiêm ngặt Baseline \textbf{V0} trên bộ dữ liệu gốc $12.259$ ảnh đã kiểm toán 0 rò rỉ dữ liệu.
+    \item \textbf{Về cải tiến mô hình và đối chứng với Baseline V0:} Chẩn đoán 71 lỗi và thí nghiệm độ nhạy sáng của V0 dẫn dắt chuỗi cải tiến có kiểm soát V1a--V4; chốt Final Winner \textbf{V4} trên Validation ($96{,}81\%$ Macro $F_1$, 32 lỗi) không đổi lại theo Test. Trên $1.236$ ảnh Test độc lập, V4 đạt \textbf{95,71\% Accuracy} và \textbf{95,12\% Macro $F_1$} (tăng $+3{,}06$ điểm phần trăm Macro $F_1$ và giảm từ 90 xuống 53 lỗi so với V0), trực quan hóa Grad-CAM sửa đúng 5/12 ca khó và đo độ trễ FP32 trung vị $11{,}39$\,ms trên GPU / $133{,}97$\,ms trên CPU.
+    \item \textbf{Về triển khai minh họa mô hình:} Tích hợp thành công Final Winner V4 lên FastAPI và Streamlit với 157/157 kiểm thử backend đạt chuẩn, đồng bộ tiền xử lý $400 \times 400$ và cơ chế gợi ý Top-3.
 \end{itemize}
 
 \section{Hạn chế còn tồn tại}
 \begin{itemize}
-    \item \todo{Hạn chế thực nghiệm: toàn bộ 7 mô hình mới chạy một seed (\texttt{42}), bỏ qua TTA và multi-seed (\texttt{T15}, \texttt{T16}); chưa xác minh từng ảnh Test có trùng hoàn toàn với Kunwar (2026) và có khác biệt phần cứng khi đo điện năng.}
-    \item \todo{Hạn chế dữ liệu thực tế \& bài toán: chưa có bộ ảnh OOD tự chụp tại Việt Nam (\texttt{T10/T18}) để đo độ sụt giảm khi đổi phân phối; lớp \texttt{trash} còn nhầm nhẹ và bài toán vẫn giới hạn ở phân loại đơn vật thể trên mỗi ảnh.}
+    \item \textbf{Hạn chế thực nghiệm:} Toàn bộ 7 mô hình mới huấn luyện với một seed duy nhất (\texttt{42}), bỏ qua TTA và đa seed (\texttt{T15}, \texttt{T16}); khoảng Bootstrap 95\% giữa V4 và V2b trên Validation chứa $0$ ($[-0{,}62;\, +1{,}02]$ điểm phần trăm) nên chưa đủ cơ sở khẳng định V4 vượt trội V2b một cách ổn định qua nhiều seed. Ngoài ra, do khác biệt phần cứng, framework và quy trình chia tập so với bài báo gốc, đồ án chưa đối chiếu trực tiếp từng ảnh kiểm thử với Bảng 2 của Kunwar (2026).
+    \item \textbf{Hạn chế dữ liệu thực tế \& phạm vi bài toán:} Chưa có bộ ảnh OOD tự chụp tại Việt Nam (\texttt{T10/T18}) để định lượng độ suy giảm khi dịch chuyển phân phối; lớp \texttt{trash} vẫn có độ chính xác thấp nhất ($85{,}71\%$ $F_1$ trên Test) và mô hình vẫn giới hạn ở phân loại đơn vật thể trên mỗi ảnh.
 \end{itemize}
 
 \section{Hướng phát triển trong tương lai}
 \begin{itemize}
-    \item \todo{Thu thập 30--50 ảnh rác thực tế tại Việt Nam và chạy bộ công cụ OOD sẵn có (\texttt{scripts/prepare\_ood.py}, \texttt{scripts/evaluate\_day3.py --ood}) để kiểm chứng năng lực tổng quát hóa ngoài phân phối.}
-    \item \todo{Mở rộng nhánh prototype \texttt{SE-ResNet50} (\texttt{src/train\_resnet50\_v0\_se.py}) thành huấn luyện đầy đủ, thử nghiệm đa seed để khẳng định ý nghĩa thống kê, và nâng cấp sang Object Detection cho ảnh chứa nhiều vật thể rác.}
+    \item Thu thập 30--50 ảnh rác thực tế tại Việt Nam và vận hành bộ công cụ OOD sẵn có (\texttt{scripts/prepare\_ood.py}, \texttt{scripts/evaluate\_day3.py --ood}) để đo năng lực tổng quát hóa ngoài phân phối.
+    \item Mở rộng nhánh nguyên mẫu \texttt{SE-ResNet50} (\texttt{src/train\_resnet50\_v0\_se.py}) thành huấn luyện đầy đủ trên GPU, thử nghiệm đa seed để kiểm định ý nghĩa thống kê, và phát triển sang bài toán Phát hiện vật thể (\textit{Object Detection}) cho ảnh chứa nhiều loại rác trong cùng khung hình.
 \end{itemize}
 
 \end{document}

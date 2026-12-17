@@ -1,46 +1,45 @@
 \documentclass[../BaoCao_AI.tex]{subfiles}
 \begin{document}
 
-% Mục bắt buộc của giảng viên: (1) Bài toán và (phân tích đầu vào cho) So sánh với SOTA
+% Mục bắt buộc của giảng viên: (1) Bài toán + Cơ sở lý thuyết đầy đủ phục vụ đồ án
 
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu tổng quan Chương 1: đặt vấn đề bài toán phân loại rác 10 lớp, liên hệ cơ sở lý thuyết môn Nhập môn Trí tuệ nhân tạo, và phân tích chuyên sâu các mô hình State-of-the-Art làm nền tảng cho quá trình tái lập và cải tiến.}
+Chương này trình bày bối cảnh thực tiễn và phát biểu hình thức bài toán phân loại rác thải đa lớp, liên hệ bài toán với khung lý thuyết chuẩn của môn Nhập môn Trí tuệ nhân tạo, đồng thời hệ thống hóa toàn bộ nền tảng lý thuyết học sâu được sử dụng xuyên suốt quá trình giả lập mô hình nền tảng và cải tiến kỹ thuật trong đồ án (kiến trúc ResNet50, học chuyển giao và tinh chỉnh hai giai đoạn với thống kê Batch Normalization cố định, luồng huấn luyện chính xác hỗn hợp tích lũy gradient, các kỹ thuật tăng cường dữ liệu, đánh giá mô hình và giải thích trực quan hóa Grad-CAM).
 
-\section{Đặt vấn đề và bối cảnh thực tiễn}
-\todo{Viết 1--2 đoạn ngắn trình bày vấn đề thực tiễn:}
-\begin{itemize}
-    \item Thực trạng rác thải sinh hoạt chưa được phân loại tại nguồn, tỷ lệ tái chế còn thấp và rủi ro lẫn rác nguy hại (pin, ắc quy) hoặc rác hữu cơ.
-    \item Hạn chế của phân loại thủ công và sự cần thiết của hệ thống thị giác máy tính tự động nhận diện rác từ ảnh chụp camera/điện thoại.
-    \item Mục tiêu của đồ án: nghiên cứu phân tích, tái lập chuẩn \textit{State-of-the-Art} (SOTA) và cải tiến có kiểm soát mô hình học sâu ResNet50 trên bài toán phân loại 10 loại rác thải, kèm ứng dụng web minh họa mô hình (\textbf{EcoSort AI}).
-\end{itemize}
+\section{Đặt vấn đề và bối cảnh nghiên cứu}
+Quản lý rác thải sinh hoạt đô thị đặt ra yêu cầu cấp thiết về phân loại tại nguồn nhằm nâng cao tỷ lệ tái chế (nhựa, kim loại, thủy tinh, giấy, bìa các-tông, vải vóc), tách biệt rác hữu cơ dễ phân hủy và ngăn ngừa rác thải nguy hại (pin, ắc quy) lẫn vào dòng rác thông thường. Phân loại thủ công phụ thuộc nhiều vào nhân lực, dễ sai sót do tốc độ xử lý lớn và tiếp xúc trực tiếp với vật sắc nhọn hoặc hóa chất độc hại. Với sự phát triển của thị giác máy tính và học sâu (\textit{Deep Learning}), bài toán tự động nhận diện vật thể rác thải từ hình ảnh camera trở thành hướng tiếp cận khả thi và tiết kiệm chi phí.
+
+Trong đồ án này, nhóm tham khảo công trình về bộ dữ liệu \textit{The Garbage Dataset} (GD) của Kunwar (2026) \cite{kunwar2026garbage} làm nguồn dữ liệu gốc và mã nguồn thực nghiệm tham chiếu. Tuy nhiên, khi rà soát song song văn bản bài báo và kho mã nguồn thực nghiệm công khai của tác giả (commit \texttt{eddeaaaa}), nhóm phát hiện các sai khác quan trọng trong quy trình tiền xử lý (như ảnh gốc được thay đổi kích thước trực tiếp về $400 \times 400$ và có áp dụng tăng cường hình học trong mã nguồn, khác với mô tả $256 \times 256$, $384 \times 384$ và khẳng định không tăng cường dữ liệu ở một số mục của bài báo). Vì khác biệt về framework, phần cứng, tập chia và siêu tham số thực thi khiến việc đối chứng trực tiếp với các con số công bố trong bài báo không bảo đảm tính tương đương thực nghiệm, nhóm lựa chọn hướng tiếp cận chặt chẽ về mặt khoa học: \textbf{giả lập nghiêm ngặt mô hình Baseline V0 theo đúng mã nguồn và tập dữ liệu gốc (\texttt{gd\_original}) của tác giả trên bộ chia khóa 0 rò rỉ}, sau đó dùng chính \textbf{V0} làm mốc đối chứng trung tâm để đánh giá chuỗi cải tiến có kiểm soát (\textbf{V1a--V4}) trên cùng một hạ tầng và tập đánh giá.
 
 \section{Phát biểu bài toán phân loại rác thải đa lớp}
-\todo{Mô tả bài toán theo góc độ kỹ thuật (tham khảo \texttt{docs/SPEC.md} và \texttt{docs/7774-Article Text-...pdf}):}
+Bài toán được định nghĩa dưới dạng phân loại ảnh đơn nhãn đa lớp (\textit{multi-class single-label image classification}):
 \begin{itemize}
-    \item \textbf{Đầu vào ($X$):} Ảnh RGB đầu vào chụp vật thể rác thải trong môi trường thực tế (chuẩn hóa về kích thước $400 \times 400$ pixel).
-    \item \textbf{Tập nhãn ($Y$):} Bài toán phân loại đa lớp với $K = 10$ lớp: \texttt{battery}, \texttt{biological}, \texttt{cardboard}, \texttt{clothes}, \texttt{glass}, \texttt{metal}, \texttt{paper}, \texttt{plastic}, \texttt{shoes}, \texttt{trash}.
-    \item \textbf{Ánh xạ cần học:} Hàm phân loại $f: X \to \Delta^{K-1}$ trả về phân phối xác suất trên 10 lớp, nhãn dự đoán $\hat{y} = \arg\max_c P(y = c \mid x)$ và danh sách gợi ý Top-3 kèm độ tin cậy.
+    \item \textbf{Không gian đầu vào ($\mathcal{X}$):} Mỗi mẫu là một ảnh màu RGB chụp vật thể rác thải trong điều kiện nền và ánh sáng tự nhiên, được chuẩn hóa về kích thước $x \in \mathbb{R}^{400 \times 400 \times 3}$ theo đúng quy ước trong mã nguồn thực nghiệm tham chiếu.
+    \item \textbf{Tập nhãn đầu ra ($\mathcal{Y}$):} Gồm $K = 10$ lớp rời rạc phản ánh các nhóm rác thải phổ biến: \texttt{battery} (pin/ắc quy), \texttt{biological} (rác hữu cơ), \texttt{cardboard} (bìa các-tông), \texttt{clothes} (quần áo/vải), \texttt{glass} (thủy tinh), \texttt{metal} (kim loại), \texttt{paper} (giấy), \texttt{plastic} (nhựa), \texttt{shoes} (giày dép) và \texttt{trash} (rác hỗn hợp không tái chế).
+    \item \textbf{Ánh xạ cần học:} Cần xây dựng mô hình tham số $f_{\theta}: \mathcal{X} \to \Delta^{K-1}$ gán mỗi ảnh đầu vào $x$ tới phân phối xác suất hậu nghiệm $\hat{\mathbf{p}} = \text{Softmax}(z) \in [0, 1]^{10}$ với $\sum_{c=1}^{10} \hat{p}_c = 1$. Nhãn dự đoán là $\hat{y} = \arg\max_{c \in \{1,\dots,10\}} \hat{p}_c$, kèm theo danh sách gợi ý Top-3 lớp có xác suất cao nhất phục vụ hỗ trợ quyết định khi độ tin cậy thấp.
 \end{itemize}
 
-\section{Liên hệ với cơ sở lý thuyết môn Nhập môn Trí tuệ nhân tạo}
-\todo{Gắn bài toán với kiến thức môn học trong Giáo trình Nhập môn TTNT \cite{soict2023ai,russell2020aima,mitchell1997ml} (xem Chương 1, 2 và 5 của \texttt{docs/Lecture Notes.pdf}):}
+\section{Cơ sở lý thuyết môn Nhập môn Trí tuệ nhân tạo}
+Theo giáo trình Nhập môn Trí tuệ nhân tạo \cite{soict2023ai,russell2020aima}, một hệ thống thị giác máy tính phân loại rác thải có thể được mô hình hóa hoàn chỉnh dưới dạng tác tử thông minh có khả năng học.
 
 \subsection{Mô hình hóa tác tử theo khung PEAS và tính chất môi trường}
+Tác tử phân loại rác thải tiếp nhận nhận thức thị giác từ ảnh chụp và đưa ra quyết định phân nhóm nhằm tối ưu hóa chất lượng phân loại tại nguồn. Bảng~\ref{tab:peas_agent} và Bảng~\ref{tab:env_properties} tóm tắt bốn thành phần PEAS cùng sáu thuộc tính môi trường đặc trưng của bài toán.
+
 \begin{table}[H]
 \centering
 \caption{Mô tả tác tử phân loại rác thải theo mô hình PEAS}
 \label{tab:peas_agent}
-{\small\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{|P{4.0cm}|L|}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|P{3.8cm}|L|}
 \hline
-\textbf{Thành phần PEAS} & \textbf{Mô tả trong bài toán phân loại rác} \\
+\textbf{Thành phần PEAS} & \textbf{Mô tả trong bài toán phân loại rác thải} \\
 \hline
-Performance Measure (Đo hiệu năng) & \todo{Điền độ đo: Macro F1, Accuracy, Precision/Recall theo lớp, độ trễ suy luận, chi phí năng lượng (Wh).} \\
+Performance Measure (Thước đo hiệu năng) & Độ chính xác cân bằng giữa các lớp thông qua \textbf{Macro $F_1$} (tiêu chí chọn mô hình chính), \textit{Accuracy}, Precision/Recall từng lớp (đặc biệt lớp hiếm \texttt{trash} và lớp dễ nhầm \texttt{metal}), độ trễ suy luận (ms) và điện năng huấn luyện (Wh). \\
 \hline
-Environment (Môi trường) & \todo{Ảnh rác thải chụp từ camera/người dùng với nền phức tạp, ánh sáng thay đổi, vật thể đa dạng.} \\
+Environment (Môi trường) & Ảnh chụp rác thải trong nhiều điều kiện ánh sáng (phơi sáng gắt, thiếu sáng), nền phức tạp, vật thể che khuất một phần hoặc phản chiếu bề mặt. \\
 \hline
-Actuators (Bộ phận tác động) & \todo{Trả về nhãn phân loại, điểm tin cậy, gợi ý Top-3, nhãn tái chế/nguy hại trên giao diện minh họa.} \\
+Actuators (Bộ phận tác động) & Xuất nhãn dự đoán Top-1, điểm tin cậy xác suất, danh sách gợi ý Top-3, phân nhóm hành động (tái chế / hữu cơ / nguy hại / không tái chế) và bản đồ nhiệt Grad-CAM minh họa vùng chú ý. \\
 \hline
-Sensors (Cảm biến) & \todo{Camera thiết bị (WebRTC) hoặc luồng tệp ảnh tải lên đầu vào.} \\
+Sensors (Cảm biến) & Luồng ảnh RGB đầu vào từ tệp tải lên hoặc luồng khung hình camera thiết bị (WebRTC) trên ứng dụng minh họa. \\
 \hline
 \end{tabularx}}
 \end{table}
@@ -50,75 +49,169 @@ Sensors (Cảm biến) & \todo{Camera thiết bị (WebRTC) hoặc luồng tệp
 \caption{Phân loại 6 tính chất môi trường của bài toán}
 \label{tab:env_properties}
 {\small\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{|P{3.4cm}|P{3.3cm}|L|}
+\begin{tabularx}{\textwidth}{|P{3.3cm}|P{3.3cm}|L|}
 \hline
-\textbf{Tính chất môi trường} & \textbf{Phân loại} & \textbf{Giải thích ngắn gọn} \\
+\textbf{Tính chất môi trường} & \textbf{Phân loại} & \textbf{Cơ sở lập luận} \\
 \hline
-Khả năng quan sát & \todo{Bán phần (Partially)} & \todo{Ảnh 2D chịu che khuất, góc chụp, ánh sáng.} \\
+Khả năng quan sát & Bán phần (\textit{Partially Observable}) & Ảnh 2D chỉ ghi nhận một góc nhìn tại một thời điểm, không phản ánh trọn vẹn vật liệu bên trong hoặc mặt bị khuất. \\
 \hline
-Tính xác định & \todo{Ngẫu nhiên (Stochastic)} & \todo{Nhiễu ảnh và nhãn ngoại lệ gây bất định.} \\
+Tính xác định & Ngẫu nhiên (\textit{Stochastic}) & Tồn tại nhiễu cảm biến, biến thiên ánh sáng và độ bất định nhãn ở các vật thể ranh giới vật liệu (ví dụ nhựa trong và thủy tinh). \\
 \hline
-Tính từng hồi / tuần tự & \todo{Từng hồi (Episodic)} & \todo{Mỗi lượt dự đoán ảnh độc lập với lượt trước.} \\
+Tính từng hồi / tuần tự & Từng hồi (\textit{Episodic}) & Mỗi lượt phân loại ảnh độc lập với các lượt trước đó; quyết định hiện tại không làm thay đổi trạng thái vật lý của ảnh kế tiếp. \\
 \hline
-Tính tĩnh / động & \todo{Tĩnh (Static)} & \todo{Ảnh đầu vào không tự biến đổi trong lúc suy luận.} \\
+Tính tĩnh / động & Tĩnh (\textit{Static}) & Tệp ảnh đầu vào cố định hoàn toàn trong suốt quá trình trích xuất đặc trưng và suy luận. \\
 \hline
-Rời rạc / liên tục & \todo{Liên tục (Continuous)} & \todo{Không gian điểm ảnh RGB liên tục (nhãn rời rạc).} \\
+Rời rạc / liên tục & Liên tục (\textit{Continuous}) & Không gian cường độ điểm ảnh RGB (sau chuẩn hóa thực) biến thiên liên tục, dù tập nhãn quyết định gồm 10 lớp rời rạc. \\
 \hline
-Số lượng tác tử & \todo{Đơn tác tử (Single-agent)} & \todo{Chỉ có 1 bộ phân loại xử lý ảnh đầu vào.} \\
+Số lượng tác tử & Đơn tác tử (\textit{Single-agent}) & Một mô hình phân loại duy nhất tương tác trực tiếp với ảnh đầu vào, không có đối thủ cạnh tranh. \\
 \hline
 \end{tabularx}}
 \end{table}
 
-\subsection{Tác tử có khả năng học và định nghĩa Mitchell $(T, P, E)$}
+\subsection{Tác tử có khả năng học và phát biểu học máy của Tom Mitchell}
+Trong kiến trúc tác tử học (\textit{Learning Agent}) \cite{russell2020aima,soict2023ai}, hệ thống gồm bốn thành phần phối hợp: (i) \textbf{thành phần thực hiện} (\textit{Performance Element}) là mạng ResNet50 kèm đầu phân loại MLP ánh xạ ảnh sang nhãn; (ii) \textbf{thành phần phê bình} (\textit{Critic}) sử dụng hàm mất mát Entropy chéo và bộ đo Validation (Macro $F_1$, Accuracy) để phản hồi sai số so với nhãn thật; (iii) \textbf{thành phần học} (\textit{Learning Element}) tính gradient qua lan truyền ngược và cập nhật tham số bằng thuật toán Adam; (iv) \textbf{bộ sinh bài toán} (\textit{Problem Generator}) tương ứng với các phép tăng cường dữ liệu ngẫu nhiên (\textit{Data Augmentation}) tạo ra biến thể góc xoay, thu phóng và độ sáng mới giúp tác tử tổng quát hóa tốt hơn.
+
+Theo định nghĩa kinh điển về học máy của Tom Mitchell $(T, P, E)$ \cite{mitchell1997ml}, bài toán của đồ án được phát biểu như sau: một mô hình học máy được xem là học từ kinh nghiệm $E$ đối với nhiệm vụ $T$ và thước đo hiệu năng $P$ nếu hiệu năng thực hiện nhiệm vụ $T$ đo bởi $P$ được cải thiện theo kinh nghiệm $E$:
 \begin{itemize}
-    \item \todo{Giải thích cấu trúc Tác tử có khả năng học (\textit{Learning Agent}): thành phần thực hiện (ResNet50 suy luận), thành phần phê bình (hàm mất mát Cross-Entropy / đánh giá Validation), thành phần học (cập nhật trọng số bằng tối ưu hóa).}
-    \item \todo{Phát biểu bài toán theo định nghĩa học máy của Tom Mitchell $(T, P, E)$ \cite{mitchell1997ml,soict2023ai}: nhiệm vụ ($T$) phân loại 10 lớp rác thải, độ đo ($P$) là Macro $F_1$ và Accuracy trên tập đánh giá độc lập, kinh nghiệm ($E$) là tập ảnh gán nhãn từ bộ Garbage Dataset.}
+    \item \textbf{Nhiệm vụ ($T$):} Phân loại ảnh RGB kích thước $400 \times 400$ của một vật thể rác thải vào đúng 1 trong 10 lớp $\mathcal{Y}$.
+    \item \textbf{Thước đo hiệu năng ($P$):} Macro $F_1$ (tiêu chí xếp hạng chính bảo đảm công bằng cho lớp thiểu số) và tỷ lệ dự đoán đúng (\textit{Accuracy}) trên tập đánh giá độc lập.
+    \item \textbf{Kinh nghiệm ($E$):} Tập ảnh huấn luyện đã gán nhãn thuộc bộ dữ liệu \textit{The Garbage Dataset} (8.269 ảnh cho cấu hình Baseline V0 và 9.802 ảnh cho các bản cải tiến V1a--V4).
 \end{itemize}
 
-\subsection{Học có giám sát, phân chia dữ liệu và hiện tượng quá khớp}
-\begin{itemize}
-    \item \todo{Trình bày ngắn lý do tách 3 tập Train / Validation / Test để chọn siêu tham số và mô hình không bị rò rỉ dữ liệu (\textit{data leakage}).}
-    \item \todo{Giải thích nguy cơ Quá khớp (\textit{Overfitting}) khi tinh chỉnh mạng sâu trên tập ảnh có quy mô vừa và cách kiểm soát (Dropout, Weight Decay, giữ nguyên thống kê Batch Normalization, Data Augmentation).}
-\end{itemize}
+\subsection{Học có giám sát, phân chia dữ liệu và kiểm soát quá khớp}
+Do mỗi ảnh huấn luyện đi kèm một nhãn đúng $y_i \in \{1,\dots,10\}$, bài toán thuộc phạm trù \textbf{học có giám sát} (\textit{Supervised Learning}). Để đánh giá khách quan năng lực tổng quát hóa và ngăn ngừa hiện tượng \textbf{quá khớp} (\textit{Overfitting} -- mô hình ghi nhớ đặc trưng nền hoặc nhiễu riêng của tập huấn luyện dẫn tới giảm mạnh độ chính xác trên ảnh mới), dữ liệu được chia thành ba tập tách biệt tuyệt đối (không rò rỉ dữ liệu qua kiểm tra băm MD5 và pHash):
+\begin{enumerate}
+    \item \textbf{Tập huấn luyện (\textit{Train}, 80\%):} Dùng trực tiếp để tối ưu hóa trọng số và áp dụng tăng cường dữ liệu.
+    \item \textbf{Tập xác thực (\textit{Validation}, 10\%):} Dùng để theo dõi quá trình hội tụ, kích hoạt dừng sớm (\textit{Early Stopping}), giảm tốc độ học, chẩn đoán lỗi và \textbf{lựa chọn duy nhất một mô hình thắng cuộc}.
+    \item \textbf{Tập kiểm thử (\textit{Test}, 10\%):} Được niêm phong hoàn toàn trong quá trình phát triển mô hình và chỉ đánh giá một lần sau khi đã khóa cấu hình, bảo đảm kết quả phản ánh trung thực hiệu năng trên dữ liệu chưa từng thấy.
+\end{enumerate}
 
-\section{Phân tích chuyên sâu State-of-the-Art (Kunwar, 2026)}
-\todo{Đặt nền tảng cho toàn bộ báo cáo bằng việc phân tích sâu bài báo SOTA gốc của Kunwar (2026) \cite{kunwar2026garbage,he2016deep,tan2021efficientnetv2,howard2017mobilenets}:}
+\section{Mạng nơ-ron tích chập (CNN) và Kiến trúc ResNet50}
+\subsection{Nguyên lý mạng nơ-ron tích chập và gộp đặc trưng toàn cục}
+Khác với mạng kết nối đầy đủ truyền thống dễ bùng nổ tham số khi xử lý ảnh lớn ($400 \times 400 \times 3 = 480.000$ chiều), mạng nơ-ron tích chập (\textit{Convolutional Neural Network -- CNN}) khai thác tính bất biến cục bộ và chia sẻ trọng số thông qua các bộ lọc trượt (\textit{convolution kernels}) học đặc trưng phân cấp từ biên cạnh, kết cấu bề mặt ở tầng nông tới bộ phận vật thể ở tầng sâu. Xen kẽ sau các tầng tích chập là hàm kích hoạt phi tuyến $\text{ReLU}(u) = \max(0, u)$ và phép gộp (\textit{Max Pooling}) giúp giảm dần độ phân giải không gian và mở rộng trường tiếp nhận (\textit{receptive field}).
 
-\subsection{Tổng quan công trình nền tảng và các kiến trúc SOTA đối chứng}
-\todo{Tóm tắt đóng góp của Kunwar (2026) trên bộ Garbage Dataset (12.259 ảnh, 10 lớp) và điền thông số chuẩn từ Table 2 của bài báo vào Bảng \ref{tab:sota_overview}:}
+Ở cuối khối trích xuất đặc trưng, thay vì trải phẳng toàn bộ tensor không gian gây quá khớp, kiến trúc hiện đại dùng lớp \textbf{Gộp trung bình toàn cục} (\textit{Global Average Pooling -- GAP}): với bản đồ đặc trưng cuối $A \in \mathbb{R}^{C \times H \times W}$ ($C = 2048$, $H = W = 13$ với đầu vào $400 \times 400$), phép GAP tính trung bình từng kênh $v_k = \frac{1}{HW}\sum_{i=1}^{H}\sum_{j=1}^{W} A_{k,i,j}$, thu gọn thành vector đặc trưng bất biến tịnh tiến $\mathbf{v} \in \mathbb{R}^{2048}$. Trong đồ án, vector $\mathbf{v}$ được đưa qua đầu phân loại MLP tùy biến gồm:
+\begin{equation}
+\mathbf{h} = \text{Dropout}_{p=0{,}2}\!\left(\text{ReLU}\!\left(W_1 \mathbf{v} + \mathbf{b}_1\right)\right) \in \mathbb{R}^{128}, \qquad \mathbf{z} = W_2 \mathbf{h} + \mathbf{b}_2 \in \mathbb{R}^{10}
+\label{eq:mlp_head}
+\end{equation}
+trong đó kỹ thuật \textit{Dropout} \cite{srivastava2014dropout} tắt ngẫu nhiên $20\%$ nơ-ron tầng ẩn khi huấn luyện nhằm hạn chế đồng thích nghi trọng số và giảm quá khớp.
+
+\subsection{Học phần dư (Residual Learning) và khối Bottleneck của ResNet50}
+Khi tăng độ sâu mạng CNN truyền thống, hiện tượng suy biến độ sâu (\textit{degradation}) và triệt tiêu/bùng nổ gradient khiến sai số huấn luyện của mạng sâu hơn lại cao hơn mạng nông. Để giải quyết vấn đề này, He và cộng sự \cite{he2016deep} đề xuất \textbf{khối phần dư} (\textit{Residual Block}): thay vì ép các tầng xếp chồng xấp xỉ trực tiếp ánh xạ mong muốn $\mathcal{H}(x)$, mạng chỉ cần học phần dư $\mathcal{F}(x, \{W_i\}) = \mathcal{H}(x) - x$, tức là:
+\begin{equation}
+\mathbf{y} = \mathcal{F}(\mathbf{x}, \{W_i\}) + W_s \mathbf{x}
+\label{eq:residual_block}
+\end{equation}
+với phép cộng đường tắt đồng nhất (\textit{identity shortcut}, $W_s = I$ khi cùng số chiều hoặc tích chập chiếu $1 \times 1$ khi đổi số kênh/stride). Nhờ đạo hàm của tổng chứa trực tiếp thành phần hằng đơn vị $\frac{\partial \mathbf{y}}{\partial \mathbf{x}} = I + \frac{\partial \mathcal{F}}{\partial \mathbf{x}}$, dòng gradient từ hàm mất mát truyền thẳng về các tầng đầu mà không bị suy giảm qua nhiều phép nhân liên tiếp.
+
+Kiến trúc \textbf{ResNet50} (50 tầng có trọng số) sử dụng thiết kế \textbf{Bottleneck} ba tầng cho mỗi khối phần dư: (1) tích chập $1 \times 1$ nén số chiều kênh để giảm phép tính, (2) tích chập $3 \times 3$ trích xuất đặc trưng không gian trên không gian đã nén, và (3) tích chập $1 \times 1$ khôi phục lại số kênh gấp 4 lần trước khi cộng với kết nối tắt. Bảng~\ref{tab:resnet50_stages} tóm tắt cấu trúc các giai đoạn của ResNet50 + đầu phân loại MLP ứng với ảnh đầu vào $400 \times 400$ của đồ án.
 
 \begin{table}[H]
 \centering
-\caption{Tổng hợp các mô hình State-of-the-Art trên Garbage Dataset trong Kunwar (2026)}
-\label{tab:sota_overview}
+\caption{Cấu trúc kiến trúc ResNet50 kết hợp đầu phân loại MLP với ảnh đầu vào $400 \times 400$}
+\label{tab:resnet50_stages}
 {\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{|L|P{2.2cm}|M{1.6cm}|M{1.5cm}|M{1.6cm}|P{3.0cm}|}
+\begin{tabularx}{\textwidth}{|P{2.5cm}|L|M{2.6cm}|P{2.8cm}|}
 \hline
-\textbf{Kiến trúc SOTA} & \makecell{\textbf{Kích thước}\\\textbf{ảnh}} & \makecell{\textbf{Accuracy}\\\textbf{(\%)}} & \makecell{\textbf{F1}\\\textbf{(bài báo)}} & \makecell{\textbf{Điện năng}\\\textbf{(kWh)}} & \textbf{Đặc điểm nổi bật} \\
+\textbf{Khối / Tầng} & \textbf{Cấu trúc chi tiết} & \makecell{\textbf{Kích thước}\\\textbf{đầu ra}} & \textbf{Trạng thái trong tinh chỉnh} \\
 \hline
-MobileNet & 384 & -- & -- & -- & \todo{Nhẹ, nhanh nhất nhưng độ chính xác thấp.} \\
+\texttt{conv1} + \texttt{maxpool} & Tích chập $7\times7$ (64 kênh, bước 2) và gộp cực đại $3\times3$ (bước 2) & $64 \times 100 \times 100$ & Đóng băng ở mọi phiên bản \\
 \hline
-ResNet50 & 256 / 384 / Orig & -- & -- & -- & \todo{Mốc chuẩn họ Residual được chọn tái lập (V0).} \\
+\texttt{layer1} ($\times 3$) & 3 khối Bottleneck ($1\times1: 64$, $3\times3: 64$, $1\times1: 256$) & $256 \times 100 \times 100$ & Đóng băng ở mọi phiên bản \\
 \hline
-ResNet101 & Original & -- & -- & -- & \todo{Sâu hơn ResNet50, chi phí tính toán cao hơn.} \\
+\texttt{layer2} ($\times 4$) & 4 khối Bottleneck ($1\times1: 128$, $3\times3: 128$, $1\times1: 512$), stride 2 & $512 \times 50 \times 50$ & Đóng băng ở mọi phiên bản \\
 \hline
-EfficientNetV2S / M & 384 / Original & -- & -- & -- & \todo{SOTA cao nhất trong bài báo gốc.} \\
+\texttt{layer3} ($\times 6$) & 6 khối Bottleneck ($1\times1: 256$, $3\times3: 256$, $1\times1: 1024$), stride 2 & $1024 \times 25 \times 25$ & Mở khóa ở Giai đoạn 2 (V2b, V4) \\
+\hline
+\texttt{layer4} ($\times 3$) & 3 khối Bottleneck ($1\times1: 512$, $3\times3: 512$, $1\times1: 2048$), stride 2 & $2048 \times 13 \times 13$ & Mở khóa ở Giai đoạn 2 (V2a, V2b, V4) \\
+\hline
+\texttt{avgpool} (GAP) & Gộp trung bình toàn cục trên lưới $13 \times 13$ & $2048$ & Không tham số học \\
+\hline
+\texttt{fc} (MLP Head) & \texttt{Linear(2048$\to$128)} $\to$ ReLU $\to$ \texttt{Dropout(0,2)} $\to$ \texttt{Linear(128$\to$10)} & $10$ & Huấn luyện ở cả hai giai đoạn \\
+\hline
+\multicolumn{4}{|L|}{\textbf{Tổng số tham số toàn mô hình:} $23.771.594$ tham số (backbone: $23.508.032$; đầu MLP: $263.562$; dung lượng checkpoint: $90{,}97$\,MiB).} \\
 \hline
 \end{tabularx}}
 \end{table}
 
-\subsection{Phân tích các khoảng trống và hạn chế của SOTA bài báo}
-\todo{Chỉ ra 4 khoảng trống thực nghiệm trong Kunwar (2026) mà nhóm khai thác để cải tiến ResNet50:}
-\begin{itemize}
-    \item \textbf{Cắt giảm dữ liệu huấn luyện (Undersampling):} \todo{Bài báo giới hạn trần 1.000 ảnh/lớp ở tập Train, bỏ bớt nhiều mẫu hợp lệ của các lớp phổ biến.}
-    \item \textbf{Đóng băng backbone chưa tách tốt vật liệu gần nhau:} \todo{Khi giữ nguyên bộ trích xuất đặc trưng ImageNet, các vật liệu phản chiếu hoặc mờ như thủy tinh, nhựa, kim loại và giấy--bìa vẫn dễ nhầm lẫn.}
-    \item \textbf{Chưa xử lý biến thiên ánh sáng mạnh:} \todo{Dữ liệu có độ lệch sáng (\textit{brightness skew}) lớn, nhưng bài báo chưa áp dụng tăng cường ánh sáng có kiểm soát kết hợp tinh chỉnh tầng sâu.}
-    \item \textbf{Thiếu phân tích lỗi định lượng theo cặp lớp:} \todo{Bài báo mới dừng ở chỉ số tổng thể và tổng quan từng lớp, chưa thực hiện thử nghiệm độ nhạy hay phân tích chi tiết các cặp nhầm lẫn làm kim chỉ nam cải tiến.}
-\end{itemize}
+\section{Học chuyển giao, Tinh chỉnh hai giai đoạn và Chuẩn hóa theo lô}
+\subsection{Học chuyển giao và chiến lược tinh chỉnh hai giai đoạn}
+Huấn luyện một mạng sâu 23,77 triệu tham số từ khởi tạo ngẫu nhiên trên bộ ảnh quy mô vừa (~9.800 ảnh Train) dễ dẫn đến hội tụ kém và quá khớp. \textbf{Học chuyển giao} (\textit{Transfer Learning}) tái sử dụng trọng số tiền huấn luyện trên kho dữ liệu lớn \textbf{ImageNet} (hơn 1,2 triệu ảnh, 1.000 lớp \cite{deng2009imagenet}, gói \texttt{IMAGENET1K\_V1}), kế thừa sẵn bộ lọc nhận diện biên, kết cấu và hình khối phổ quát. Hai chế độ chuyển giao được đối chứng trong đồ án gồm:
+\begin{enumerate}
+    \item \textbf{Trích xuất đặc trưng đóng băng backbone (V0, V1a, V1, V3):} Giữ cố định toàn bộ tham số của \texttt{conv1}--\texttt{layer4}, chỉ huấn luyện đầu phân loại MLP mới khởi tạo. Cách này nhẹ và nhanh, nhưng biểu diễn đặc trưng bậc cao ở \texttt{layer3}--\texttt{layer4} bị ràng buộc bởi miền ImageNet nên khó phân biệt tinh tế các cặp vật liệu gần nhau trong rác thải (nhựa trong và thủy tinh, bìa mỏng và giấy).
+    \item \textbf{Tinh chỉnh hai giai đoạn (\textit{Two-Stage Progressive Fine-Tuning} -- V2a, V2b, V4):} Nếu mở khóa toàn bộ tầng sâu ngay từ epoch đầu khi đầu MLP còn ngẫu nhiên, gradient lớn từ đầu MLP sẽ phá vỡ cấu trúc đặc trưng tiền huấn luyện của backbone. Do đó, đồ án áp dụng quy trình hai pha:
+    \begin{itemize}
+        \item \textit{Giai đoạn 1 (Warm-up đầu phân loại, 5 epoch):} Đóng băng hoàn toàn backbone, chỉ huấn luyện đầu MLP với tốc độ học lớn ($\eta_{\text{head}} = 10^{-3}$) để đầu MLP ổn định ranh giới phân tách cơ bản.
+        \item \textit{Giai đoạn 2 (Tinh chỉnh có phân biệt tốc độ học, tối đa 15 epoch):} Mở khóa riêng các khối ngữ nghĩa bậc cao (\texttt{layer4} hoặc \texttt{layer3+layer4}) với tốc độ học nhỏ hơn 10 lần ($\eta_{\text{backbone}} = 10^{-5}$) so với đầu MLP ($\eta_{\text{head}} = 10^{-4}$), cho phép điều chỉnh mịn bộ lọc phân biệt vật liệu mà vẫn bảo toàn tri thức tổng quát ở các tầng nông (\texttt{conv1}--\texttt{layer2}).
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Chuẩn hóa theo lô và cơ chế giữ nguyên thống kê (Frozen BN Stats)}
+Trong ResNet50, sau mỗi lớp tích chập đều có lớp \textbf{Chuẩn hóa theo lô} (\textit{Batch Normalization -- BN}) \cite{ioffe2015batch} nhằm ổn định phân phối kích hoạt trung gian và tăng tốc hội tụ. Với một mini-batch $B = \{x_1,\dots,x_m\}$, BN chuẩn hóa theo công thức:
+\begin{equation}
+\mu_B = \frac{1}{m}\sum_{i=1}^{m} x_i, \qquad \sigma_B^2 = \frac{1}{m}\sum_{i=1}^{m}(x_i - \mu_B)^2, \qquad \hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \varepsilon}}, \qquad y_i = \gamma \hat{x}_i + \beta
+\label{eq:batchnorm}
+\end{equation}
+Ở chế độ \texttt{train()}, PyTorch ước lượng $\mu_B, \sigma_B^2$ trực tiếp trên từng batch vật lý và cập nhật trung bình trượt toàn cục (\textit{running mean/variance}). Tuy nhiên, khi tinh chỉnh ảnh độ phân giải lớn $400 \times 400$ trên GPU dung lượng giới hạn (4\,GB VRAM), kích thước batch vật lý buộc phải giảm xuống $m = 4$ ảnh/bước. Khi $m$ quá nhỏ, ước lượng $\mu_B, \sigma_B^2$ bị nhiễu phương sai cực lớn, làm sai lệch nặng thống kê running mean/variance đã hội tụ tốt trên ImageNet.
+
+Giải pháp kỹ thuật được áp dụng nhất quán trong mã nguồn đồ án (\texttt{model.eval(); model.fc.train()}) là \textbf{giữ cố định thống kê Batch Normalization} (\textit{Frozen BN statistics}): các lớp BN trong \texttt{layer3} và \texttt{layer4} vẫn dùng thống kê $(\mu_{\text{ImageNet}}, \sigma^2_{\text{ImageNet}})$ đã ổn định để chuẩn hóa, trong khi các trọng số tích chập và tham số dịch chuyển $(\gamma, \beta)$ của các khối được mở khóa vẫn cập nhật bình thường qua gradient. Kỹ thuật này giúp tận dụng tinh chỉnh tầng sâu mà không bị suy giảm do batch nhỏ.
+
+\section{Lý thuyết luồng huấn luyện, tối ưu hóa và tăng cường dữ liệu}
+Một epoch huấn luyện trong đồ án vận hành theo vòng lặp khép kín gồm năm thành phần lý thuyết phối hợp chặt chẽ:
+\begin{enumerate}
+    \item \textbf{Nạp dữ liệu \& tăng cường trực tuyến (\textit{Online Data Augmentation}):} Chuẩn hóa kích thước $400 \times 400$, chuẩn hóa kênh màu theo ImageNet ($\mu = [0{,}485;\, 0{,}456;\, 0{,}406]$, $\sigma = [0{,}229;\, 0{,}224;\, 0{,}225]$) và áp dụng biến đổi ngẫu nhiên riêng trên tập Train:
+    \begin{itemize}
+        \item \textit{Tăng cường hình học (V0--V4):} Lật ngang ngẫu nhiên (\texttt{RandomHorizontalFlip}) và biến đổi Affine (\texttt{RandomAffine} xoay tới $\pm 72^\circ$, thu phóng $0{,}8\text{--}1{,}2$), tạo bất biến góc nhìn và kích thước.
+        \item \textit{Tăng cường quang học (\texttt{ColorJitter} -- V3, V4):} Biến thiên ngẫu nhiên độ sáng và độ tương phản trong dải $\pm 10\%$ trên tập Train nhằm giảm phụ thuộc của mô hình vào cường độ phơi sáng bề mặt nhựa hoặc thủy tinh.
+    \end{itemize}
+    \item \textbf{Hàm mất mát Entropy chéo và dạng có trọng số lớp:} Để đo độ sai lệch giữa phân phối dự đoán $\hat{\mathbf{p}}$ và nhãn thật one-hot $\mathbf{y}$, đồ án sử dụng hàm mất mát Entropy chéo (\textit{Cross-Entropy}):
+    \begin{equation}
+    \mathcal{L}_{\text{CE}}(\hat{\mathbf{p}}, y) = -\sum_{c=1}^{K} w_c \, y_c \log(\hat{p}_c)
+    \label{eq:ce_loss}
+    \end{equation}
+    Ở phiên bản tiêu chuẩn (V0, V1a, V2a, V2b, V3, V4), trọng số các lớp đồng nhất ($w_c = 1$). Riêng ở cấu hình đối chứng \textbf{V1}, nhóm kiểm nghiệm \textbf{Weighted Cross-Entropy (WCE)} gán trọng số nghịch đảo với tần suất lớp nhằm phạt nặng hơn lỗi trên các lớp hiếm (như \texttt{trash}):
+    \begin{equation}
+    w_c = \frac{N_{\text{train}}}{K \cdot n_c}
+    \label{eq:class_weight}
+    \end{equation}
+    với $N_{\text{train}} = 9.802$, $K = 10$ và $n_c$ là số ảnh lớp $c$ trong tập Train.
+    \item \textbf{Lan truyền xuôi độ chính xác hỗn hợp (\textit{AMP}) và tích lũy gradient:} Để huấn luyện nhanh và tiết kiệm VRAM, đồ án kết hợp \textbf{Automatic Mixed Precision (AMP \texttt{fp16})} \cite{micikevicius2018mixed} cùng bộ co giãn mất mát \texttt{GradScaler} (tránh tràn dưới \textit{underflow} của gradient nhỏ ở 16-bit) và \textbf{Tích lũy gradient} (\textit{Gradient Accumulation}). Cụ thể, thay vì cập nhật ngay sau mỗi batch nhỏ ($b = 8$ ở V0/V1/V3 hoặc $b = 4$ ở V2/V4), gradient được cộng dồn qua $S$ bước ($S = 4$ hoặc $S = 8$) để đạt kích thước batch hiệu dụng đồng nhất $B_{\text{eff}} = b \times S = 32$ ảnh cho mỗi bước tối ưu. Khi sử dụng trọng số lớp WCE, gradient tích lũy được chuẩn hóa lại đúng theo tổng khối lượng thực tế của nhóm tích lũy (\texttt{nominal / group\_mass}) trước khi cập nhật.
+    \item \textbf{Bộ tối ưu Adam và điều chỉnh tốc độ học thích nghi:} Nhóm sử dụng \textbf{Adam} \cite{kingma2015adam} ($\epsilon = 10^{-7}$), kết hợp ước lượng mô-men bậc một và bậc hai của gradient cho từng tham số. Sau mỗi epoch, giá trị mất mát trên Validation ($\mathcal{L}_{\text{val}}$) được đưa vào bộ lập lịch \texttt{ReduceLROnPlateau}: nếu $\mathcal{L}_{\text{val}}$ không cải thiện quá ngưỡng $10^{-4}$ sau $1$ epoch (\texttt{patience=1}), tốc độ học tự động nhân hệ số $0{,}2$ (xuống tối thiểu $\min(10^{-5},\, 0{,}1\cdot\eta_{\text{init}})$) giúp mô hình tinh chỉnh mịn quanh cực tiểu.
+    \item \textbf{Dừng sớm (\textit{Early Stopping}) và lưu trữ checkpoint:} Nếu $\mathcal{L}_{\text{val}}$ không giảm trong $3$ epoch liên tiếp (\texttt{patience=3}), vòng lặp huấn luyện tự động dừng để chống quá khớp và tiết kiệm điện năng. Song song đó, hệ thống lưu lại trạng thái \texttt{best.pth} tại epoch đạt Validation Accuracy cao nhất và \texttt{last.pth} phục vụ khôi phục.
+\end{enumerate}
+
+\section{Lý thuyết đánh giá mô hình và trực quan hóa giải thích (Grad-CAM)}
+\subsection{Bộ độ đo đánh giá và kiểm định Bootstrap ghép cặp}
+Do dữ liệu có sự mất cân bằng rõ rệt giữa các lớp (\texttt{clothes} gấp hơn 4 lần \texttt{trash}), chỉ số \textit{Accuracy} tổng thể có thể bị chi phối bởi các lớp đa số. Vì vậy, đồ án sử dụng đồng thời các độ đo sau:
+\begin{equation}
+\text{Precision}_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FP}_c}, \qquad
+\text{Recall}_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FN}_c}, \qquad
+F_{1,c} = \frac{2 \cdot \text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
+\end{equation}
+\begin{equation}
+\text{Macro-}F_1 = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}, \qquad
+\text{Weighted-}F_1 = \sum_{c=1}^{K} \frac{n_c}{N} F_{1,c}
+\label{eq:macro_f1}
+\end{equation}
+Trong đó, \textbf{Macro $F_1$} cho trọng số bằng nhau ($1/10$) với mọi lớp nên phản ánh trung thực năng lực nhận diện các lớp khó và hiếm, được chọn làm tiêu chí chính xếp hạng mô hình trên Validation. Ngoài ma trận nhầm lẫn (\textit{Confusion Matrix}) giúp truy vết từng cặp nhầm lẫn, khi so sánh hai mô hình xuất sắc gần nhau (như V4 và V2b), đồ án áp dụng \textbf{Paired Stratified Bootstrap 95\% CI}: lấy mẫu có hoàn lại theo từng lớp trên cùng $1.221$ ảnh Validation qua nhiều lần lặp để ước lượng phân phối hiệu số $\Delta \text{Macro-}F_1$; nếu khoảng tin cậy 95\% chứa giá trị $0$, sự chênh lệch giữa hai cấu hình trên một seed đơn lẻ chưa đủ bằng chứng khẳng định vượt trội có ý nghĩa thống kê.
+
+\subsection{Giải thích trực quan hóa mô hình bằng Grad-CAM}
+Để kiểm chứng rằng mô hình thực sự nhìn vào vùng vật thể rác thải thay vì học vẹt bối cảnh nền, đồ án triển khai thuật toán \textbf{Grad-CAM} (\textit{Gradient-weighted Class Activation Mapping}) \cite{selvaraju2017gradcam} gắn trực tiếp tại bản đồ đặc trưng không gian cuối $A \in \mathbb{R}^{2048 \times 13 \times 13}$ của khối \texttt{layer4}. Với lớp dự đoán mục tiêu $c$ có điểm logit trước Softmax là $y^c$, trọng số tầm quan trọng $\alpha_k^c$ của kênh đặc trưng thứ $k$ được tính bằng trung bình toàn cục của gradient ngược:
+\begin{equation}
+\alpha_k^c = \frac{1}{Z} \sum_{i=1}^{H} \sum_{j=1}^{W} \frac{\partial y^c}{\partial A_{i,j}^k}, \qquad L_{\text{Grad-CAM}}^c = \text{ReLU}\!\left(\sum_{k=1}^{2048} \alpha_k^c A^k\right)
+\label{eq:gradcam}
+\end{equation}
+Phép $\text{ReLU}$ chỉ giữ lại các vùng ảnh hưởng dương làm tăng điểm số của lớp $c$. Cuối cùng, bản đồ nhiệt kích thước $13 \times 13$ được nội suy song tuyến (\textit{bilinear interpolation}) lên kích thước ảnh $400 \times 400$ và chuẩn hóa về $[0, 1]$ để phủ lên ảnh gốc phục vụ đối chiếu định tính giữa Baseline V0 và mô hình cải tiến V4.
 
 \section{Mục tiêu, phạm vi và bố cục báo cáo}
-\todo{Nhấn mạnh định vị trọng tâm môn Nhập môn TTNT: Chương 1--4 đi sâu phân tích SOTA, tái lập chuẩn V0, chẩn đoán lỗi, chứng minh chuỗi cải tiến V1--V4 trên cả tập xác thực và tập kiểm thử 1.236 ảnh, trực quan hóa Grad-CAM và đo độ trễ FP32; Chương 5 trình bày gọn kiến trúc đường ống suy luận và ứng dụng web EcoSort AI đã tích hợp V4; Chương 6 tổng kết và định hướng đánh giá OOD Việt Nam.}
-
-\todo{Kết chương: Tóm tắt bài toán và các khoảng trống SOTA vừa phân tích, viết 1--2 câu dẫn sang Chương 2 về dữ liệu đầu vào và quy trình kiểm toán 0 rò rỉ.}
+Trên nền tảng lý thuyết đã hệ thống hóa ở Chương 1, phần còn lại của báo cáo tập trung vào trục thực nghiệm đối chứng mô hình AI (chiếm trọng tâm môn Nhập môn Trí tuệ nhân tạo), trong đó phần hệ thống web đóng vai trò lớp minh họa suy luận thực tế:
+\begin{itemize}
+    \item \textbf{Chương 2:} Trình bày bộ dữ liệu gốc \textit{The Garbage Dataset}, quy trình kiểm toán 0 rò rỉ dữ liệu bằng MD5 và pHash 64-bit, lý giải quy chuẩn tiền xử lý $400 \times 400$ và thiết kế tập chia khóa 80/10/10.
+    \item \textbf{Chương 3:} Trình bày quá trình đối chiếu bài báo với mã nguồn tác giả để giả lập trung thực Baseline \textbf{V0}, phân tích 71 lỗi cùng độ nhạy ánh sáng của V0 và xây dựng ma trận cải tiến có kiểm soát \textbf{V1a--V4}.
+    \item \textbf{Chương 4:} Báo cáo kết quả huấn luyện và đánh giá toàn diện 7 mô hình trên Validation ($1.221$ ảnh) và Test chính thức ($1.236$ ảnh), phân tích cặp nhầm lẫn, trực quan hóa Grad-CAM, đo độ trễ suy luận FP32 và tổng kết mức cải thiện của V1a--V4 so với Baseline V0.
+    \item \textbf{Chương 5:} Trình bày gọn kiến trúc đường ống suy luận API (\texttt{/api/predict}) và ứng dụng web Demo EcoSort AI đã tích hợp Final Winner V4 cùng kết quả 157 kiểm thử tự động.
+    \item \textbf{Chương 6:} Tổng kết đóng góp đạt được, nêu rõ các giới hạn thực nghiệm (một seed, chưa có ảnh OOD Việt Nam) và định hướng phát triển.
+\end{itemize}
 
 \end{document}

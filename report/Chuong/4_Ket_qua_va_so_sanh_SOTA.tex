@@ -118,51 +118,35 @@ V4 nhận đúng 39 trong 46 ảnh rác khác. Có 5 ảnh thủy tinh bị gán
 \end{figure}
 Nhóm áp dụng Grad-CAM \cite{selvaraju2017gradcam} tại khối cuối cho 12 ảnh xác thực chọn từ các lỗi của V0. V4 sửa đúng 5 ảnh. Vùng sáng cho thấy tín hiệu liên quan đến lớp dự đoán. Mẫu chọn lọc này không đại diện cho toàn bộ tập ảnh.
 
-\section{Đối chiếu với nghiên cứu của Kunwar}
-Bảng 2 của Kunwar \cite{kunwar2026garbage} công bố accuracy 92,61\% cho RN50 và 95,13\% cho EN-V2S ở kích thước gốc. V0 của nhóm đạt 92,72\%, gần với mốc RN50. V4 đạt 95,71\%. Chưa xác minh hai nghiên cứu dùng cùng từng ảnh kiểm thử. Bài báo ghi F1 mà không tách macro và weighted trong bảng này. Khác biệt về chia dữ liệu, môi trường và cách đo năng lượng giới hạn việc so sánh trực tiếp. Các mốc trên chỉ dùng tham khảo.
+\section{Đối chứng tổng hợp giữa chuỗi cải tiến và Baseline giả lập V0}
+Như đã phân tích ở Chương 1 và Chương 3, văn bản bài báo Kunwar \cite{kunwar2026garbage} mô tả kích thước chuẩn hóa $256 \times 256$ / $384 \times 384$ và nêu không dùng tăng cường dữ liệu ở bước baseline, trong khi mã nguồn thực nghiệm thực tế của tác giả lại biến đổi ảnh gốc về $400 \times 400$ kèm tăng cường hình học. Ngoài ra, Bảng 2 trong bài báo không tách rõ F1 là macro hay weighted, sử dụng Keras trên hạ tầng Kaggle T4$\times$2 và chưa xác minh được tính trùng khớp từng ảnh trong tập chia kiểm thử. Vì những sai khác mang tính phương pháp luận này, nhóm không sử dụng trực tiếp các con số hiệu năng hay điện năng trong Bảng 2 của bài báo để kết luận hơn kém, mà dùng chính mô hình \textbf{V0} (giả lập bám sát mã nguồn và dữ liệu gốc của tác giả trên cùng bộ chia khóa 0 rò rỉ và phần cứng RTX 3050) làm mốc đối chứng chính. Bảng~\ref{tab:v0_vs_improvements} tổng hợp mức cải thiện định lượng của từng phiên bản trên toàn bộ 1.236 ảnh kiểm thử so với mốc chuẩn V0.
 
 \begin{table}[H]
 \centering
-\caption{Các mốc tham khảo từ Bảng 2 của Kunwar \cite{kunwar2026garbage}. Điện năng lấy riêng cột Develop.}
-\label{tab:sota_comparison}
+\caption{Tổng hợp mức cải thiện của chuỗi V1a--V4 so với Baseline giả lập V0 trên 1.236 ảnh kiểm thử}
+\label{tab:v0_vs_improvements}
 {\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{|P{3cm}|C|C|C|C|C|}
+\begin{tabularx}{\textwidth}{|L|M{1.4cm}|M{1.5cm}|M{1.5cm}|M{1.5cm}|M{1.6cm}|M{1.5cm}|}
 \hline
-Mô hình & Acc (\%) & Recall & F1 & Giây & kWh\\
+\textbf{Mẫu} & \makecell{\textbf{Acc}\\\textbf{(\%)}} & \makecell{\textbf{$\Delta$ Acc}\\\textbf{(đpt)}} & \makecell{\textbf{Macro}\\\textbf{F1 (\%)}} & \makecell{\textbf{$\Delta$ F1}\\\textbf{(đpt)}} & \makecell{\textbf{Số lỗi}\\\textbf{($\Delta$ vs V0)}} & \makecell{\textbf{Precision}\\\textbf{metal (\%)}} \\
 \hline
-EN-V2M & 94,15 & 0,93 & 0,93 & 7137,81 & 0,312758 \\
+\textbf{V0 (Baseline)} & 92,72 & 0,00 & 92,06 & 0,00 & 90 (0) & 79,28 \\
 \hline
-EN-V2M-256 & 93,61 & 0,93 & 0,93 & 6169,28 & 0,268021 \\
+V1a & 93,69 & +0,97 & 92,95 & +0,89 & 78 ($-12$) & 81,13 \\
 \hline
-EN-V2M-384 & 94,58 & 0,94 & 0,94 & 8084,41 & 0,349793 \\
+V1 & 93,28 & +0,56 & 92,73 & +0,67 & 83 ($-7$) & 79,65 \\
 \hline
-EN-V2S & 95,13 & 0,95 & 0,95 & 6057,87 & 0,260761 \\
+V2a & 95,39 & +2,67 & 94,96 & +2,90 & 57 ($-33$) & 91,92 \\
 \hline
-EN-V2S-256 & 93,77 & 0,94 & 0,93 & 5908,89 & 0,253505 \\
+V2b & 95,79 & +3,07 & 95,46 & +3,40 & 52 ($-38$) & 91,00 \\
 \hline
-EN-V2S-384 & 94,50 & 0,94 & 0,94 & 4044,54 & 0,173350 \\
+V3 & 93,61 & +0,89 & 92,93 & +0,87 & 79 ($-11$) & 78,57 \\
 \hline
-MN & 66,94 & 0,65 & 0,65 & 2420,15 & 0,105006 \\
-\hline
-MN-256 & 67,88 & 0,66 & 0,66 & 2480,46 & 0,107556 \\
-\hline
-MN-384 & 70,39 & 0,68 & 0,68 & 2536,73 & 0,109357 \\
-\hline
-RN50 & 92,61 & 0,92 & 0,92 & 5228,93 & 0,225157 \\
-\hline
-RN50-256 & 91,91 & 0,91 & 0,91 & 5830,07 & 0,251346 \\
-\hline
-RN50-384 & 92,39 & 0,92 & 0,92 & 5643,32 & 0,246099 \\
-\hline
-RN101 & 92,77 & 0,93 & 0,93 & 7331,92 & 0,317505 \\
-\hline
-RN101-256 & 92,31 & 0,92 & 0,92 & 5147,28 & 0,222811 \\
-\hline
-RN101-384 & 92,64 & 0,93 & 0,92 & 7445,92 & 0,327963 \\
+\textbf{V4 (Đã chốt)} & \textbf{95,71} & \textbf{+2,99} & \textbf{95,12} & \textbf{+3,06} & \textbf{53 ($-37$)} & \textbf{91,75} \\
 \hline
 \end{tabularx}}
 \end{table}
-EN-V2S và EN-V2M chỉ EfficientNetV2S và EfficientNetV2M, MN chỉ MobileNet, RN50 và RN101 chỉ ResNet50 và ResNet101. Hậu tố 256 hoặc 384 chỉ kích thước đầu vào của biến thể tương ứng.
+So với Baseline V0, việc bỏ giới hạn trần 1.000 ảnh ở V1a giúp giảm 12 lỗi kiểm thử (+0,89 điểm phần trăm macro F1). Bước nhảy rõ rệt nhất đến từ tinh chỉnh hai giai đoạn kèm giữ cố định thống kê Batch Normalization ở V2a, V2b và V4: độ chính xác nhận diện \texttt{metal} tăng hơn 12 điểm phần trăm (từ 79,28\% lên 91,75\% ở V4), còn tổng số ảnh dự đoán sai giảm từ 90 xuống 53 ảnh (giảm 41,1\% lượng lỗi). Đáng chú ý, toàn bộ chuỗi cải tiến từ V0 lên V4 vẫn giữ nguyên kiến trúc 23.771.594 tham số và hầu như không làm tăng thời gian suy luận thực tế.
 
 \section{Chi phí triển khai và giới hạn}
 V4 có 23.771.594 tham số, checkpoint 90,97 MiB. Nhóm đo riêng lượt truyền xuôi FP32, một ảnh mỗi lượt, 10 lượt làm nóng và 100 lượt đo. Trên RTX 3050 Laptop, trung vị là 11,39 ms và phân vị 95 là 15,42 ms. Trên i5-12500H với 4 luồng, các giá trị là 133,97 và 233,76 ms. Kết quả chưa bao gồm tải ảnh và xử lý yêu cầu web.

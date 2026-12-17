@@ -15,12 +15,12 @@ Thư mục này chứa bộ mẫu báo cáo LaTeX (`subfiles`) dùng chung cho c
 
 ---
 
-## 2. Quy ước định vị thực nghiệm & so sánh SOTA
-- **V0 là Baseline SOTA tái lập:** Phiên bản `V0` bám sát phương pháp ResNet50 trong bài báo nền tảng *Kunwar (2026)* trên bộ chia khóa của nhóm, đóng vai trò mốc chuẩn SOTA đối chứng công bằng.
-- **V1a, V1, V2a, V2b, V3, V4 là chuỗi cải tiến có kiểm soát:** Xây dựng trên `V0` để đo lường mức cải thiện từng kỹ thuật và so sánh vượt mốc Baseline SOTA.
-- **Tách bạch Validation và Test:**
+## 2. Quy ước định vị thực nghiệm & đối chứng Baseline V0
+- **Làm rõ sai khác giữa Bài báo và Mã nguồn tác giả:** Bài báo *Kunwar (2026)* mô tả kích thước ảnh `Original` / `256×256` / `384×384` và viết không dùng tăng cường dữ liệu ở bước baseline, trong khi mã nguồn thực nghiệm của tác giả (`commit eddeaaaa`) đọc ảnh `Original` rồi resize về `400×400` kèm tăng cường hình học.
+- **V0 là Baseline giả lập theo mã nguồn và dữ liệu gốc của tác giả:** Phiên bản `V0` được nhóm giả lập trên PyTorch với ảnh `400×400`, `CAP=1000` (`8.269` ảnh Train) và đóng băng backbone trên tập chia khóa 0 rò rỉ (`seed=42`). **Không** dùng số Bảng 2 của bài báo để so sánh trực tiếp do lệch điều kiện thực thi và cách đo.
+- **V1a, V1, V2a, V2b, V3, V4 là chuỗi cải tiến có kiểm soát đối chứng trực tiếp với V0:**
   - Dùng số liệu **Validation (1.221 ảnh)** ở Bảng 4.1 để chốt mô hình thắng cuộc (`V4`, không chọn lại `V2b` theo Test).
-  - Tập **Test (1.236 ảnh)** đánh giá độc lập toàn bộ 7 mô hình (`V0–V4`) và đối chiếu với Bảng 2 *Kunwar (2026)* (lưu ý chỉ tham khảo chéo do khác quy trình chia tách/môi trường).
+  - Dùng tập **Test (1.236 ảnh)** ở Bảng 4.2 & Bảng 4.4 để định lượng mức cải thiện của toàn bộ chuỗi `V1a–V4` so với mốc chuẩn **V0**.
 
 ---
 
@@ -28,21 +28,20 @@ Thư mục này chứa bộ mẫu báo cáo LaTeX (`subfiles`) dùng chung cho c
 
 | Chương / Phần | Yêu cầu giảng viên | Trạng thái & Tệp nguồn trong repo để hoàn thiện |
 | :--- | :--- | :--- |
-| **Bìa & Mở đầu** (`Bia.tex`, `Bia_lot.tex`, `0_1_*`, `0_2_*`) | Phân công nhóm | Đã đồng bộ theo `Checklist 2 người – 3 ngày`; điền họ tên/MSSV/GVHD vào bìa |
-| **Chương 1** (`1_Bai_toan_va_ly_thuyet.tex`) | **1. Bài toán** & **Phân tích SOTA** | Khung dàn ý sẵn; tra `docs/Lecture Notes.pdf` (PEAS, Learning Agent, Mitchell) & `docs/7774-Article Text-41625-1-10-20260623.pdf` |
-| **Chương 2** (`2_Du_lieu_dau_vao.tex`) | **4. Dữ liệu đầu vào** | Khung dàn ý sẵn; tra `README.md`, `results/data_audit/review.md`, `results/dataset_analysis/class_distribution.png`, `docs/OOD_BENCHMARK_GUIDE.md` |
-| **Chương 3** (`3_Phuong_phap_va_mo_hinh.tex`) | **2. Phương pháp**<br>**3. Mô hình** | Khung dàn ý sẵn; tra `src/train_resnet50_baseline.py`, `results/resnet50_baseline/val_analysis.md`, `configs/day1.md`, `configs/day2.md`, `configs/day3.lock.json`, `src/train_resnet50_v0_se.py` |
-| **Chương 4** (`4_Ket_qua_va_so_sanh_SOTA.tex`) | **6. Kết quả đánh giá**<br>**7. So sánh với SOTA** | **Đã viết hoàn chỉnh & kèm 3 hình thật** (`report/Hinhve/day3_{comparison,test_v4,gradcam}.png`) từ `results/day3_summary.md`, `results/day3/` |
-| **Chương 5** (`5_Kien_truc_va_demo_he_thong.tex`) | **5. Kiến trúc hệ thống**<br>*(Demo Web nạp V4)* | Khung dàn ý đã đồng bộ Ngày 3; tra `results/day3/backend_checks.txt`, `backend/API_CONTRACT.md`, `docs/SPEC.md`, `docs/UI_DESIGN_IFML.md` |
-| **Chương 6** (`6_Ket_luan.tex`) | Tổng kết | Khung dàn ý đã đồng bộ Ngày 3 (chờ bổ sung OOD nếu kịp chụp 30–50 ảnh) |
-| **Kịch bản thuyết trình** (`SLIDE_SCRIPT.md`) | Đủ 7 mục (đầy đủ Ngày 3) | Đã cập nhật 26 slide chính + 5 Q&A với toàn bộ số liệu & hình thật Ngày 3 |
+| **Bìa & Mở đầu** (`Bia.tex`, `Bia_lot.tex`, `0_1_*`, `0_2_*`) | Phân công nhóm | Đã đồng bộ theo `Checklist 2 người – 3 ngày` và định vị giả lập V0; điền họ tên/MSSV/GVHD vào bìa |
+| **Chương 1** (`1_Bai_toan_va_ly_thuyet.tex`) | **1. Bài toán** & **Cơ sở lý thuyết** | **Đã viết đầy đủ nội dung & công thức**: PEAS, Learning Agent, $(T,P,E)$, CNN & ResNet50 Bottleneck, Transfer Learning, Two-Stage FT + Frozen BN, AMP/Grad-Accum/Adam/CE/WCE/Augmentation, Macro F1/Bootstrap/Grad-CAM |
+| **Chương 2** (`2_Du_lieu_dau_vao.tex`) | **4. Dữ liệu đầu vào** | Đã điền đủ Bảng 10 lớp (`12.259` ảnh) & kiểm toán 0 rò rỉ; bổ sung chèn `results/dataset_analysis/class_distribution.png` |
+| **Chương 3** (`3_Phuong_phap_va_mo_hinh.tex`) | **2. Phương pháp**<br>**3. Mô hình** | Đã điền đủ Bảng đối chiếu Paper vs Code vs V0 (`400×400`), chẩn đoán 71 lỗi, thử nghiệm sáng `plastic` & ma trận `V0–V4` |
+| **Chương 4** (`4_Ket_qua_va_so_sanh_SOTA.tex`) | **6. Kết quả đánh giá**<br>**7. Đối chứng với Baseline V0** | **Đã hoàn chỉnh** các bảng Val/Test/10 lớp của Phú + 3 hình thật (`day3_*.png`); Mục 4.5 đã cập nhật bảng đối chứng `V1a–V4` vs `V0` |
+| **Chương 5** (`5_Kien_truc_va_demo_he_thong.tex`) | **5. Kiến trúc hệ thống**<br>*(Demo Web nạp V4)* | Khung dàn ý đã đồng bộ Ngày 3; bổ sung ảnh chụp màn hình Demo & sơ đồ luồng `POST /api/predict` |
+| **Chương 6** (`6_Ket_luan.tex`) | Tổng kết | Đã hoàn thiện ý chính (chỉ cần chỉnh văn phong kết nối hoặc thêm kết quả OOD nếu kịp chụp 30–50 ảnh) |
+| **Kịch bản thuyết trình** (`SLIDE_SCRIPT.md`) | Đủ 7 mục (đầy đủ Ngày 3) | Đã viết theo văn xuôi đầy đủ cho người mới học Deep Learning (kèm Từ điển thuật ngữ DL, diễn giải 3 tầng công thức, trích dẫn IEEE `[1]`–`[19]` đồng bộ `.bib` & nguồn nội bộ repo; 9 chương + 6 Q&A) |
 
 ---
 
 ## 4. Checklist trước khi nộp bài
 - [ ] Điền đầy đủ mã học phần, tên GVHD, ngày nộp và danh sách thành viên (`Bia.tex`, `Bia_lot.tex`, `0_1_Phan_cong_cong_viec.tex`).
-- [ ] Điền văn phong hoàn chỉnh thay cho các ghi chú `\todo{...}` ở Chương 1, 2, 3, 5, 6 (Chương 4 đã hoàn chỉnh).
+- [ ] Chỉnh lại hoặc xóa các ghi chú `\todo{...}` còn lại trong Chương 0.2, 2, 3, 5, 6 (Chương 1 và Chương 4 đã sẵn sàng biên dịch).
 - [ ] Nếu kịp thu thập 30–50 ảnh tự chụp Việt Nam cho `T10/T18`, chạy `scripts/prepare_ood.py` & `scripts/evaluate_day3.py --ood` rồi bổ sung kết quả vào Chương 4 & 6.
-- [ ] Chèn đầy đủ hình minh họa (phân bố dữ liệu, kiến trúc ResNet50, giao diện IFML, biểu đồ V0–V4, Confusion Matrix, Grad-CAM) vào `Hinhve/`.
-- [ ] Xóa hoặc thay thế toàn bộ ghi chú `\todo{...}` màu đỏ bằng văn phong học thuật hoàn chỉnh.
+- [ ] Chèn đầy đủ hình minh họa (phân bố dữ liệu, kiến trúc ResNet50, giao diện IFML/Demo) vào `Hinhve/`.
 - [ ] Rà soát mục lục, danh mục hình/bảng và tài liệu tham khảo IEEE sau khi Recompile lần cuối trên Overleaf.

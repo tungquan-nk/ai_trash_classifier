@@ -3,10 +3,10 @@
 
 % Mục bắt buộc của giảng viên: (4) Dữ liệu đầu vào
 
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu mục tiêu Chương 2 (mô tả nguồn dữ liệu Garbage Dataset, quy trình kiểm toán chống rò rỉ dữ liệu độc lập của nhóm, thách thức đặc trưng và chiến lược tập Train giữa SOTA tái lập V0 với các bản cải tiến).}
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu mục tiêu Chương 2 (mô tả nguồn dữ liệu gốc Garbage Dataset, quy trình kiểm toán chống rò rỉ dữ liệu độc lập bằng MD5 và pHash 64-bit, lý giải quy chuẩn kích thước $400 \times 400$ theo mã nguồn tác giả và chiến lược tập Train giữa Baseline giả lập V0 với các bản cải tiến V1a--V4).}
 
 \section{Nguồn dữ liệu và cấu trúc 10 lớp rác thải}
-\todo{Mô tả nguồn gốc bộ dữ liệu The Garbage Dataset (GD / Kaggle Garbage Classification V2) từ Kunwar (2026) \cite{kunwar2026garbage} và thống kê phân bố 10 lớp (xem \texttt{README.md} và \texttt{results/dataset\_analysis/}):}
+Bộ dữ liệu sử dụng trong đồ án là \textit{The Garbage Dataset} (GD, phiên bản ảnh gốc \texttt{gd\_original}) do Kunwar (2026) \cite{kunwar2026garbage} tổng hợp và công bố kèm theo công trình gốc. Tổng thể dữ liệu sau làm sạch gồm \textbf{12.259 ảnh RGB} thuộc \textbf{10 lớp rác thải}. Bảng~\ref{tab:dataset_distribution} trình bày thống kê số lượng ảnh từng lớp trên tập chia khóa cố định theo tỷ lệ 80/10/10 (\texttt{seed=42}).
 
 \begin{table}[H]
 \centering
@@ -17,48 +17,48 @@
 \hline
 \textbf{Lớp} & \textbf{Ý nghĩa tiếng Việt} & \textbf{Tổng} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \makecell{\textbf{Tỷ lệ}\\\textbf{(\%)}} \\
 \hline
-\texttt{battery} & Pin / ắc quy (rác nguy hại) & -- & -- & -- & -- & -- \\
+\texttt{battery} & Pin / ắc quy (rác nguy hại) & 756 & 604 & 75 & 77 & 6,17 \\
 \hline
-\texttt{biological} & Rác hữu cơ phân hủy sinh học & -- & -- & -- & -- & -- \\
+\texttt{biological} & Rác hữu cơ phân hủy sinh học & 699 & 559 & 69 & 71 & 5,70 \\
 \hline
-\texttt{cardboard} & Bìa các-tông & -- & -- & -- & -- & -- \\
+\texttt{cardboard} & Bìa các-tông & 1.411 & 1.128 & 141 & 142 & 11,51 \\
 \hline
-\texttt{clothes} & Quần áo / vải vóc & -- & -- & -- & -- & -- \\
+\texttt{clothes} & Quần áo / vải vóc & 1.892 & 1.513 & 189 & 190 & 15,43 \\
 \hline
-\texttt{glass} & Thủy tinh & -- & -- & -- & -- & -- \\
+\texttt{glass} & Thủy tinh & 1.736 & 1.388 & 173 & 175 & 14,16 \\
 \hline
-\texttt{metal} & Kim loại & -- & -- & -- & -- & -- \\
+\texttt{metal} & Kim loại & 930 & 744 & 93 & 93 & 7,59 \\
 \hline
-\texttt{paper} & Giấy & -- & -- & -- & -- & -- \\
+\texttt{paper} & Giấy & 1.336 & 1.068 & 133 & 135 & 10,90 \\
 \hline
-\texttt{plastic} & Nhựa & -- & -- & -- & -- & -- \\
+\texttt{plastic} & Nhựa & 1.597 & 1.277 & 159 & 161 & 13,03 \\
 \hline
-\texttt{shoes} & Giày dép & -- & -- & -- & -- & -- \\
+\texttt{shoes} & Giày dép & 1.449 & 1.159 & 144 & 146 & 11,82 \\
 \hline
-\texttt{trash} & Rác hỗn hợp / không tái chế & -- & -- & -- & -- & -- \\
+\texttt{trash} & Rác hỗn hợp / không tái chế & 453 & 362 & 45 & 46 & 3,70 \\
 \hline
-\textbf{Tổng cộng} & \textbf{10 lớp rác thải} & -- & -- & -- & -- & \textbf{100\%} \\
+\textbf{Tổng cộng} & \textbf{10 lớp rác thải} & \textbf{12.259} & \textbf{9.802} & \textbf{1.221} & \textbf{1.236} & \textbf{100,00} \\
 \hline
 \end{tabularx}}
 \end{table}
 
 \section{Quy trình làm sạch và kiểm toán chống rò rỉ dữ liệu}
-\todo{Tóm tắt quy trình làm sạch trong bài báo gốc và bước kiểm toán độc lập của nhóm trước khi tái lập và cải tiến SOTA (xem \texttt{configs/day1.md} và \texttt{results/data\_audit/review.md}):}
+\todo{Tóm tắt quy trình làm sạch của bộ dữ liệu nguồn và bước kiểm toán độc lập của nhóm trước khi giả lập Baseline V0 và huấn luyện cải tiến (xem \texttt{configs/day1.md} và \texttt{results/data\_audit/review.md}):}
 \begin{itemize}
-    \item \textbf{Làm sạch từ bài báo gốc:} Loại bỏ ảnh trùng lặp tuyệt đối bằng băm \textbf{MD5}, ảnh gần trùng bằng \textbf{pHash}, lọc watermark (TrustMark) và ảnh lỗi/chứa kênh alpha.
-    \item \textbf{Kiểm toán độc lập của nhóm (pHash 64-bit, Hamming $< 5$):} \todo{Nêu kết quả rà soát xuyên ranh giới Train / Validation / Test phát hiện số cặp ứng viên nghi ngờ và kết luận kiểm tra thủ công xác nhận \textbf{0 rò rỉ dữ liệu} trước khi khóa split.}
+    \item \textbf{Làm sạch từ nguồn dữ liệu gốc:} Loại bỏ ảnh trùng lặp tuyệt đối bằng băm \textbf{MD5}, lọc ảnh gần trùng bằng \textbf{pHash}, lọc dấu thủy ấn (TrustMark) và các tệp ảnh lỗi hoặc có kênh alpha.
+    \item \textbf{Kiểm toán trùng lặp tuyệt đối (SHA-256) và gần trùng (pHash 64-bit, Hamming $< 5$):} Trên đủ 12.259 ảnh thu được 12.259 mã SHA-256 khác nhau. Khi quét 25.592.670 cặp xuyên ranh giới Train / Validation / Test, bộ lọc ghi nhận duy nhất 3 cặp ứng viên có khoảng cách 4 bit (0 cặp vượt ranh giới Train--Test); kiểm tra thủ công xác nhận cả 3 cặp đều là vật thể khác nhau (cảnh báo nhầm), kết luận \textbf{0 rò rỉ dữ liệu} trước khi khóa bộ chia.
 \end{itemize}
 
 \section{Đặc trưng và thách thức của dữ liệu}
-\todo{Phân tích 4 thách thức chính ảnh hưởng trực tiếp tới mô hình phân loại (lấy số liệu đặc trưng từ Kunwar 2026):}
+\todo{Phân tích 4 thách thức chính ảnh hưởng trực tiếp tới mô hình phân loại dựa trên kết quả khảo sát dữ liệu:}
 \begin{itemize}
-    \item \textbf{Nền phức tạp và độ nổi bật thấp:} Chỉ số entropy nền cao, tỷ lệ vùng vật thể nổi bật (\textit{foreground saliency}) rất thấp.
-    \item \textbf{Mất cân bằng lớp nghiêm trọng:} Lớp lớn nhất (\texttt{clothes}) gấp hơn 4 lần lớp nhỏ nhất (\texttt{trash}).
-    \item \textbf{Chênh lệch ánh sáng và mẫu ngoại lệ:} Phân bố độ sáng lệch về vùng phơi sáng mạnh; tồn tại ảnh ngoại lệ (tập trung nhiều nhất ở \texttt{plastic}, \texttt{cardboard}, \texttt{paper}).
+    \item \textbf{Nền phức tạp và độ nổi bật thấp:} Nhiều ảnh chụp rác trong bối cảnh thực tế có hậu cảnh nhiều chi tiết hoặc độ tương phản biên vật thể thấp.
+    \item \textbf{Mất cân bằng lớp nghiêm trọng:} Lớp lớn nhất (\texttt{clothes}, 1.892 ảnh) gấp 4,18 lần lớp nhỏ nhất (\texttt{trash}, 453 ảnh).
+    \item \textbf{Chênh lệch ánh sáng và mẫu ngoại lệ:} Có sự biến thiên mạnh về phơi sáng, bóng đổ, chụp cận cảnh mất viền vật thể hoặc nhãn hiệu phản quang.
     \item \textbf{Tương đồng liên lớp:} Đặc trưng hình thái và phản xạ bề mặt dễ chồng lấn giữa \texttt{glass}--\texttt{plastic}, \texttt{cardboard}--\texttt{paper} và \texttt{glass}--\texttt{metal}.
 \end{itemize}
 
-\figplaceholder{Phân bố số lượng ảnh theo 10 lớp trên bộ dữ liệu chuẩn}{Gợi ý: Chèn tệp biểu đồ có sẵn \texttt{results/dataset\_analysis/class\_distribution.png} vào \texttt{Hinhve/class\_distribution.png} và bỏ chú thích lệnh bên dưới.}
+\figplaceholder{Phân bố số lượng ảnh theo 10 lớp trên bộ dữ liệu chuẩn}{Gợi ý: Sao chép biểu đồ có sẵn \texttt{results/dataset\_analysis/class\_distribution.png} vào \texttt{Hinhve/class\_distribution.png} và bỏ chú thích đoạn lệnh bên dưới.}
 % \begin{figure}[H]
 %     \centering
 %     \includegraphics[width=0.9\textwidth]{Hinhve/class_distribution.png}
@@ -66,23 +66,23 @@
 %     \label{fig:dataset_overview}
 % \end{figure}
 
-\section{Chiến lược phân chia dữ liệu: Baseline SOTA (V0) so với các bản cải tiến}
+\section{Chiến lược phân chia dữ liệu: Baseline giả lập V0 và các bản cải tiến}
 \todo{Nêu rõ quy tắc khóa chia dữ liệu và khác biệt tập huấn luyện có kiểm soát (xem \texttt{configs/day1.md} và \texttt{src/train\_resnet50\_baseline.py}):}
 \begin{itemize}
-    \item \textbf{Bộ chia khóa chung (seed 42, tỷ lệ 80/10/10):} Toàn bộ mọi mô hình đều dùng chung tuyệt đối một tập Validation và một tập Test để bảo đảm đối chứng SOTA công bằng.
-    \item \textbf{Tập Train của Baseline SOTA tái lập (V0):} Áp dụng \textit{random undersampling} giới hạn trần \texttt{CAP = 1.000} ảnh/lớp (8.269 ảnh) theo đúng bài báo Kunwar (2026).
-    \item \textbf{Tập Train của chuỗi cải tiến (V1a--V4):} Giữ nguyên toàn bộ tập Train (9.802 ảnh) để tận dụng triệt để dữ liệu, đồng thời kiểm chứng có làm suy giảm lớp thiểu số (\texttt{trash}) hay không.
+    \item \textbf{Bộ chia khóa chung (\texttt{seed=42}, tỷ lệ 80/10/10):} Toàn bộ 7 mô hình (V0 và V1a--V4) dùng chung tuyệt đối một tập Validation (1.221 ảnh) và một tập Test (1.236 ảnh) được băm SHA-256 kiểm chứng toàn vẹn trước mỗi lần chạy.
+    \item \textbf{Tập Train của Baseline giả lập V0:} Áp dụng \textit{random undersampling} giới hạn trần \texttt{CAP = 1.000} ảnh/lớp (\texttt{train\_subset.json}, còn 8.269 ảnh Train) bám sát đúng logic mã nguồn của tác giả.
+    \item \textbf{Tập Train của chuỗi cải tiến (V1a--V4):} Giữ nguyên toàn bộ 9.802 ảnh Train nhằm tận dụng đầy đủ dữ liệu hợp lệ sẵn có, đồng thời kiểm chứng thực nghiệm ảnh hưởng lên lớp thiểu số (\texttt{trash}).
 \end{itemize}
 
-\section{Tiền xử lý đầu vào và tăng cường dữ liệu}
-\todo{Mô tả chuỗi biến đổi ảnh (\textit{transform pipeline}) khi huấn luyện và khi đánh giá (xem \texttt{src/train\_resnet50\_baseline.py}, \texttt{configs/day1.md} và \texttt{configs/day2.md}):}
+\section{Tiền xử lý đầu vào $400\times400$ và tăng cường dữ liệu}
+\todo{Giải thích lý do sử dụng kích thước $400\times400$ và trình bày chuỗi biến đổi ảnh (xem \texttt{src/train\_resnet50\_baseline.py}, \texttt{src/train\_resnet50\_v3.py}, \texttt{configs/day2.md}):}
 \begin{itemize}
-    \item \textbf{Chuẩn hóa chung (Train / Val / Test):} Chuyển RGB, thay đổi kích thước về $400 \times 400$ bằng nội suy \texttt{BILINEAR}, chuẩn hóa theo trung bình và độ lệch chuẩn của ImageNet.
-    \item \textbf{Tăng cường hình học nền (V0--V2b):} \todo{Liệt kê lật ngang ngẫu nhiên (\texttt{RandomHorizontalFlip}) và biến đổi affine (\texttt{RandomAffine}, góc xoay và tỷ lệ thu phóng).}
-    \item \textbf{Tăng cường ánh sáng có kiểm soát (V3, V4):} \todo{Nêu phép biến đổi \texttt{ColorJitter} độ sáng/tương phản ($\pm 10\%$) áp dụng riêng trên tập Train để khắc phục độ nhạy phơi sáng.}
-    \item \textbf{Quy chuẩn chuẩn bị tập ảnh thực tế OOD Việt Nam (\texttt{T10}):} \todo{Nêu ngắn gọn quy trình kiểm tra trùng lặp SHA-256 và khóa \texttt{manifest.csv} qua \texttt{scripts/prepare\_ood.py} (\texttt{docs/OOD\_BENCHMARK\_GUIDE.md}) cho bộ 30--50 ảnh tự chụp độc lập (chưa có dữ liệu ảnh OOD).}
+    \item \textbf{Chuẩn hóa kích thước $400 \times 400$ theo mã nguồn tác giả:} Mặc dù văn bản bài báo Kunwar (2026) \cite{kunwar2026garbage} mô tả ba bộ ảnh \texttt{Original} (đa độ phân giải, phổ biến $512 \times 384$), \texttt{Standardized\_256} ($256 \times 256$) và \texttt{Standardized\_384} ($384 \times 384$), mã nguồn thực nghiệm công khai của tác giả lại đọc ảnh từ thư mục \texttt{Original} rồi thay đổi kích thước trực tiếp về $400 \times 400$ (nội suy \texttt{BILINEAR}, không đệm viền giữ tỷ lệ). Nhóm tuân thủ đúng cấu hình $400 \times 400$ này cho toàn bộ V0--V4 và cả đường ống suy luận ứng dụng để bảo đảm giả lập sát với mã nguồn gốc, kèm chuẩn hóa kênh RGB theo ImageNet.
+    \item \textbf{Tăng cường hình học nền (V0--V4):} Lật ngang ngẫu nhiên (\texttt{RandomHorizontalFlip}) và biến đổi affine (\texttt{RandomAffine}, xoay tối đa $\pm 72^\circ$, tỷ lệ thu phóng $0{,}8\text{--}1{,}2$) áp dụng riêng trên tập Train, mô phỏng phép tăng cường Keras trong mã nguồn tác giả.
+    \item \textbf{Tăng cường ánh sáng có kiểm soát (V3, V4):} Bổ sung \texttt{ColorJitter} thay đổi độ sáng và độ tương phản ngẫu nhiên trong ngưỡng $\pm 10\%$ trên tập Train để tăng sức chống chịu trước hiện tượng phơi sáng lệch.
+    \item \textbf{Quy chuẩn chuẩn bị tập ảnh thực tế OOD Việt Nam (\texttt{T10}):} Trình bày quy trình kiểm tra trùng lặp SHA-256 và đóng khóa \texttt{manifest.csv} qua \texttt{scripts/prepare\_ood.py} (\texttt{docs/OOD\_BENCHMARK\_GUIDE.md}) cho bộ 30--50 ảnh tự chụp độc lập (hiện chưa thu thập ảnh OOD nên chưa có kết quả đánh giá trên tập này).
 \end{itemize}
 
-\todo{Kết chương: Tóm tắt lại bộ dữ liệu chuẩn đã khóa sạch không rò rỉ và dẫn sang Chương 3 về quá trình tái lập chuẩn SOTA V0, chẩn đoán lỗi và thiết kế mô hình cải tiến.}
+\todo{Kết chương: Tóm tắt bộ dữ liệu gốc 12.259 ảnh đã kiểm toán 0 rò rỉ, khóa tỷ lệ 80/10/10 và quy chuẩn đầu vào $400\times400$, dẫn sang Chương 3 về giả lập Baseline V0 và thiết kế chuỗi cải tiến.}
 
 \end{document}

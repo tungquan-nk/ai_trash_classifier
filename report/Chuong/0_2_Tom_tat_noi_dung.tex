@@ -4,13 +4,13 @@
 \chapter*{TÓM TẮT NỘI DUNG}
 \addcontentsline{toc}{chapter}{TÓM TẮT NỘI DUNG}
 
-\todo{Viết ngắn gọn 150--250 từ tóm lược toàn bộ báo cáo theo đúng trọng tâm môn Nhập môn Trí tuệ nhân tạo và kết quả hoàn thiện đến Ngày 3:}
+\todo{Viết lại ngắn gọn 150--250 từ thành văn phong liền mạch cho bản nộp cuối dựa trên 4 ý chính đã chốt sau:}
 
 \begin{itemize}
-    \item \textbf{Bài toán \& Phân tích SOTA:} \todo{Nêu bài toán phân loại 10 lớp rác thải sinh hoạt từ ảnh chụp thực tế và 4 khoảng trống rút ra từ bài báo State-of-the-Art nền tảng của Kunwar (2026) trên bộ Garbage Dataset (12.259 ảnh).}
-    \item \textbf{Tái lập SOTA (V0) \& Chẩn đoán lỗi:} \todo{Tóm tắt quá trình chuyển thể trung thực Baseline ResNet50 (V0) sang PyTorch (đạt 92,72\% Test Accuracy, khớp sát 92,61\% của bài báo), cùng phân tích 71 lỗi và độ nhạy sáng trên Validation làm cơ sở cải tiến.}
-    \item \textbf{Chuỗi cải tiến (V1--V4) \& Kết quả Ngày 3:} \todo{Tóm tắt các cải tiến có kiểm soát (dữ liệu đầy đủ, tinh chỉnh 2 giai đoạn với frozen BN stats, ColorJitter $\pm 10\%$). Mô hình chốt V4 đạt 96,81\% Macro F1 trên Validation và 95,71\% Accuracy / 95,12\% Macro F1 trên 1.236 ảnh Test (giảm 90 xuống 53 lỗi so với V0), kèm Grad-CAM (sửa 5/12 ca khó) và tốc độ suy luận 11,39\,ms trên GPU / 133,97\,ms trên CPU.}
-    \item \textbf{Hệ thống tích hợp Demo:} \todo{Nêu ngắn việc đóng gói Final Winner V4 vào ứng dụng web EcoSort AI (157 backend tests đạt) nhằm minh họa suy luận thời gian thực, đồng thời chỉ rõ hạng mục đánh giá ảnh OOD Việt Nam còn chờ bộ ảnh tự chụp độc lập.}
+    \item \textbf{Bài toán \& Cơ sở lý thuyết:} Phát biểu bài toán phân loại 10 lớp rác thải sinh hoạt từ ảnh chụp ($400 \times 400$ RGB) theo khung lý thuyết môn Nhập môn Trí tuệ nhân tạo (tác tử PEAS, Learning Agent, định nghĩa Mitchell), đồng thời trình bày đầy đủ cơ sở lý thuyết học sâu sử dụng trong đồ án (CNN, ResNet50 Bottleneck, Transfer Learning, tinh chỉnh hai giai đoạn với Frozen Batch Normalization, luồng huấn luyện AMP/tích lũy gradient và Grad-CAM).
+    \item \textbf{Kiểm toán dữ liệu \& Giả lập Baseline V0:} Từ bộ \textit{The Garbage Dataset} (12.259 ảnh gốc, Kunwar 2026), nhóm kiểm toán sạch 0 rò rỉ dữ liệu bằng MD5 và pHash 64-bit, khóa cố định tập chia 80/10/10 (\texttt{seed=42}). Nhóm rà soát và phát hiện các sai khác giữa văn bản bài báo và mã nguồn thực nghiệm của tác giả (kích thước $400 \times 400$ thay vì $256$/$384$, tăng cường hình học thay vì không tăng cường), từ đó giả lập nghiêm ngặt mô hình Baseline \textbf{V0} theo đúng mã nguồn và dữ liệu gốc của tác giả làm mốc đối chứng nội bộ công bằng.
+    \item \textbf{Chuỗi cải tiến (V1a--V4) \& Kết quả đối chứng với V0:} Dựa trên chẩn đoán 71 lỗi Validation và thí nghiệm nhạy sáng của V0, nhóm thiết kế chuỗi cải tiến có kiểm soát (tận dụng toàn bộ 9.802 ảnh Train, tinh chỉnh hai giai đoạn mở khóa \texttt{layer3+layer4} kèm giữ nguyên thống kê BatchNorm, kết hợp \texttt{ColorJitter} $\pm 10\%$). Mô hình chốt \textbf{V4} đạt \textbf{96,81\%} Macro $F_1$ trên Validation (giảm còn 32 lỗi) và \textbf{95,71\%} Accuracy / \textbf{95,12\%} Macro $F_1$ trên 1.236 ảnh Test (tăng \textbf{+3,06 điểm phần trăm} Macro $F_1$ và giảm từ 90 xuống 53 lỗi so với V0), kèm trực quan hóa Grad-CAM (sửa đúng 5/12 ca khó) và tốc độ suy luận FP32 trung vị 11,39\,ms trên GPU / 133,97\,ms trên CPU.
+    \item \textbf{Hệ thống tích hợp Demo:} Đóng gói Final Winner V4 vào ứng dụng web EcoSort AI (FastAPI + React + Streamlit, 157/157 kiểm thử backend đạt chuẩn) nhằm minh họa suy luận thời gian thực, đồng thời ghi nhận hạng mục đánh giá tập ảnh OOD Việt Nam hiện mới hoàn thiện bộ công cụ và chờ thu thập ảnh thực tế.
 \end{itemize}
 
 \end{document}
