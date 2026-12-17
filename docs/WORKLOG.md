@@ -128,3 +128,9 @@
 - **Nguyên nhân đã xử lý:** `BaoCao_AI.tex` dùng `backend=bibtex` gây lỗi cắt byte ký tự `Đ` (`Đỗ Tiến Dũng`) khi rút gọn tên tác giả; toàn bộ bảng cũ dùng cột `l`/`c` hoặc `tabularx` thiếu cột `X` nên tràn lề phải `15.0 cm`, và `tab:sota_comparison` trộn `\midrule` làm đứt kẻ dọc.
 - **Files đã cập nhật:** `report/BaoCao_AI.tex` (đổi sang `backend=biber`, thêm `makecell` + `ragged2e` + cột `L/C/P/M`, ẩn số trang đến hết Tóm tắt theo chuẩn SOICT), `report/Bia.tex`, `report/Bia_lot.tex`, `report/Chuong/{0_1,1..5}_*.tex` (chuyển cả 15 bảng sang `tabularx` khổ dọc `\small`/`\footnotesize` + `\makecell` + `\hline` và bổ sung gợi ý Mở đầu/Kết chương), `report/README.md`.
 - **Kiểm tra:** Script `.venv\Scripts\python.exe` rà soát 12 file `.tex` và 15 bảng `tabularx` → **0 lỗi** (mọi bảng còn `4.32–10.88 cm` cho cột `L` co giãn, chuẩn `backend=biber`).
+
+## 16/12/2026 – Đánh giá và tích hợp V4 trên feature/resnet50-day3
+- Khóa V4 epoch 17 bằng validation. Test 1.236 ảnh cho 7 mô hình, xác minh 8.652 dự đoán. V4 đạt 95,71% accuracy và 95,12% macro F1.
+- Cập nhật checkpoint FastAPI và Streamlit, giữ nguyên kiến trúc và thứ tự 10 lớp. 157 kiểm thử backend đạt, gồm upload V0/V4 và đối chiếu top 3 với PyTorch.
+- Đo độ trễ FP32 batch 1, tạo Grad-CAM cho 12 ca validation, cập nhật Chương 5 và hướng dẫn trong results/day3_summary.md.
+- Chưa có ảnh OOD độc lập. Đã kiểm tra logic manifest bằng dữ liệu thử. Chưa biên dịch LaTeX hoặc chạy kiểm thử giao diện React trên trình duyệt.
