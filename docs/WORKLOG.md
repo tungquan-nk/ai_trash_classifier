@@ -128,3 +128,17 @@
 - **Nguyên nhân đã xử lý:** `BaoCao_AI.tex` dùng `backend=bibtex` gây lỗi cắt byte ký tự `Đ` (`Đỗ Tiến Dũng`) khi rút gọn tên tác giả; toàn bộ bảng cũ dùng cột `l`/`c` hoặc `tabularx` thiếu cột `X` nên tràn lề phải `15.0 cm`, và `tab:sota_comparison` trộn `\midrule` làm đứt kẻ dọc.
 - **Files đã cập nhật:** `report/BaoCao_AI.tex` (đổi sang `backend=biber`, thêm `makecell` + `ragged2e` + cột `L/C/P/M`, ẩn số trang đến hết Tóm tắt theo chuẩn SOICT), `report/Bia.tex`, `report/Bia_lot.tex`, `report/Chuong/{0_1,1..5}_*.tex` (chuyển cả 15 bảng sang `tabularx` khổ dọc `\small`/`\footnotesize` + `\makecell` + `\hline` và bổ sung gợi ý Mở đầu/Kết chương), `report/README.md`.
 - **Kiểm tra:** Script `.venv\Scripts\python.exe` rà soát 12 file `.tex` và 15 bảng `tabularx` → **0 lỗi** (mọi bảng còn `4.32–10.88 cm` cho cột `L` co giãn, chuẩn `backend=biber`).
+
+---
+
+## Soạn Kịch Bản Slide Chi Tiết (`report/SLIDE_SCRIPT.md`) (2026-12-16)
+- **Tài liệu đã đối chiếu:** Đọc trực tiếp Google Sheet `Checklist 2 người – 3 ngày` (21 task `T01–T21`: xong đến `T14` chọn V4 trên Val; chưa làm `T17` Test V4, `T10/T18` OOD & latency, `T11` Grad-CAM, `T21` thay V4 lên web) cùng `log.md`, `results/day2_comparison.csv`, `results/day2_class_f1.csv`, `results/resnet50_baseline/test_metrics.json`.
+- **Files đã tạo:** `report/SLIDE_SCRIPT.md` (25 slide chính + 5 slide Q&A phản biện cho 1 người trình bày + Live Demo web EcoSort AI, phủ đủ 7 yêu cầu giảng viên, trỏ 5 biểu đồ PNG sẵn có trong `results/`, tách bạch số Validation V4 với Test V0 & Kunwar 2026).
+- **Kiểm tra:** Script `.venv\Scripts\python.exe` xác nhận đủ 25 slide + 5 Q&A, 7 mục giảng viên, 15 đường dẫn file cục bộ hợp lệ → **0 errors**.
+
+---
+
+## Tái cấu trúc Báo cáo LaTeX & Kịch bản Slide theo trục Phân tích – Tái lập – Cải tiến SOTA (2026-12-16)
+- **Định hướng mới:** Đặt nghiên cứu SOTA làm xương sống cho cả `report/` lẫn `report/SLIDE_SCRIPT.md` (~85% AI/SOTA: Phân tích Kunwar 2026 & 4 khoảng trống → Tái lập V0 PyTorch & xác thực Test `92,72%` → Chẩn đoán 71 lỗi & độ nhạy sáng `plastic` → Cải tiến V1–V4 → So sánh SOTA), hạ Web App EcoSort AI thành phần minh họa triển khai/demo mô hình (~10–15%).
+- **Files đã cập nhật/thay thế:** Xóa `4_Kien_truc_he_thong.tex` & `5_Ket_qua_va_so_sanh_SOTA.tex`; cập nhật `BaoCao_AI.tex`, `0_2_*`, `1_*`, `2_*`, `3_*`, `6_*`, `README.md`; tạo mới `4_Ket_qua_va_so_sanh_SOTA.tex` & `5_Kien_truc_va_demo_he_thong.tex`; viết lại `SLIDE_SCRIPT.md` (25 slide + 5 Q&A).
+- **Kiểm tra:** Script `.venv\Scripts\python.exe` xác nhận 12 file `.tex`, 18 bảng `tabularx` (khổ dọc `<= 15 cm`, `backend=biber`), 25+5 slide và 13 đường dẫn tham chiếu hợp lệ → **0 errors**.

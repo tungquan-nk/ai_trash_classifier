@@ -3,24 +3,17 @@
 
 % Mục bắt buộc của giảng viên: (2) Phương pháp và (3) Mô hình
 
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu nội dung Chương 3 (Học chuyển giao, kiến trúc ResNet50 + MLP, tái lập Baseline SOTA V0 và lộ trình cải tiến có kiểm soát V1--V4).}
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu trọng tâm Chương 3 theo trình tự khoa học: kiến trúc ResNet50 + đầu phân loại MLP, quá trình tái lập trung thực Baseline SOTA (V0) từ bài báo gốc, phân tích chẩn đoán lỗi của V0 và thiết kế chuỗi cải tiến có kiểm soát V1--V4.}
 
-\section{Học chuyển giao và chiến lược tinh chỉnh}
-\todo{Trình bày nguyên lý Học chuyển giao (\textit{Transfer Learning}) từ bộ trọng số tiền huấn luyện ImageNet \cite{deng2009imagenet} và lý do phù hợp với bài toán phân loại rác:}
+\section{Kiến trúc mô hình ResNet50 và đầu phân loại MLP}
+\todo{Mô tả cấu trúc mạng ResNet50 \cite{he2016deep,deng2009imagenet} và lý do lựa chọn làm trục đối chứng SOTA (xem \texttt{src/train\_resnet50\_baseline.py} và \texttt{configs/day1.md}):}
 \begin{itemize}
-    \item Tận dụng bộ trích xuất đặc trưng cấp thấp/trung bình (biên, kết cấu, hình dạng) từ mạng đã học trên hơn 1 triệu ảnh tự nhiên.
-    \item So sánh hai chế độ: (1) Đóng băng backbone, chỉ huấn luyện đầu phân loại (\textit{Feature Extraction}); (2) Tinh chỉnh có kiểm soát (\textit{Fine-tuning}) mở khóa các khối sâu nhằm thích nghi miền dữ liệu rác thải.
+    \item \textbf{Lý do chọn ResNet50:} Là kiến trúc đại diện trong Kunwar (2026) cho phép tái lập và đối chứng trực tiếp, đồng thời phù hợp triển khai thực nghiệm lặp lại nhiều phiên bản trên GPU giới hạn bộ nhớ (4\,GB VRAM).
+    \item \textbf{Backbone ResNet50:} Mạng phần dư 50 tầng gồm \texttt{conv1} và 4 khối \texttt{layer1}--\texttt{layer4} sử dụng kết nối tắt (\textit{skip connection}) giúp truyền gradient ổn định, đầu ra vector đặc trưng 2048 chiều sau \textit{Global Average Pooling}.
+    \item \textbf{Đầu phân loại MLP tùy biến:} \texttt{Linear(2048 $\to$ 128) $\to$ ReLU $\to$ Dropout(0.2) $\to$ Linear(128 $\to$ 10)}.
 \end{itemize}
 
-\section{Kiến trúc mô hình ResNet50 và đầu phân loại}
-\todo{Mô tả cấu trúc mạng ResNet50 \cite{he2016deep} kết hợp đầu phân loại MLP tùy biến của nhóm (xem \texttt{configs/day1.md} và \texttt{backend/app/services/classifier.py}):}
-\begin{itemize}
-    \item \textbf{Backbone ResNet50:} Mạng phần dư 50 tầng gồm \texttt{conv1} và 4 giai đoạn \texttt{layer1}--\texttt{layer4} với kết nối tắt (\textit{skip connection}) giúp khắc phục suy biến gradient, đầu ra vector đặc trưng 2048 chiều sau \textit{Global Average Pooling}.
-    \item \textbf{Đầu phân loại MLP:} \texttt{Linear(2048 $\to$ 128) $\to$ ReLU $\to$ Dropout(0.2) $\to$ Linear(128 $\to$ 10)}.
-    \item \textbf{Giữ nguyên thống kê Batch Normalization (\textit{frozen BN stats}):} \todo{Giải thích lý do giữ cố định \texttt{running\_mean}/\texttt{running\_var} của các lớp BatchNorm trong backbone khi tinh chỉnh với kích thước batch nhỏ trên GPU 4\,GB.}
-\end{itemize}
-
-\figplaceholder{Kiến trúc ResNet50 + đầu phân loại MLP và sơ đồ mở khóa các tầng (V0--V4)}{Gợi ý: Đặt sơ đồ kiến trúc vào \texttt{Hinhve/resnet50\_architecture.png} và bỏ chú thích đoạn lệnh \texttt{\textbackslash includegraphics} bên dưới.}
+\figplaceholder{Kiến trúc ResNet50 + đầu phân loại MLP và vùng mở khóa các tầng (V0 vs V2a/V2b/V4)}{Gợi ý: Đặt sơ đồ kiến trúc vào \texttt{Hinhve/resnet50\_architecture.png} và bỏ chú thích đoạn lệnh bên dưới.}
 % \begin{figure}[H]
 %     \centering
 %     \includegraphics[width=0.92\textwidth]{Hinhve/resnet50_architecture.png}
@@ -28,15 +21,71 @@
 %     \label{fig:resnet50_arch}
 % \end{figure}
 
-\section{Phiên bản Baseline V0 -- Tái lập chuẩn SOTA từ bài báo gốc}
-\todo{Giải thích rõ vai trò của phiên bản V0 làm mốc chuẩn đối chứng SOTA công bằng:}
+\section{Quá trình tái lập chuẩn SOTA từ bài báo gốc -- Phiên bản V0}
+\todo{Trình bày chi tiết cách nhóm chuyển thể trung thực quy trình Baseline ResNet50 của Kunwar (2026) \cite{kunwar2026garbage} sang mã nguồn PyTorch (\texttt{src/train\_resnet50\_baseline.py}) để thiết lập mốc đối chứng công bằng:}
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu cấu hình giữa bài báo Kunwar (2026) và bản tái lập V0 (PyTorch)}
+\label{tab:sota_repro_config}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|P{3.6cm}|L|L|}
+\hline
+\textbf{Thành phần} & \textbf{Bài báo Kunwar (2026)} & \textbf{Bản tái lập V0 của nhóm} \\
+\hline
+Framework \& Trọng số & \todo{Keras / TensorFlow, ImageNet} & \todo{PyTorch (\texttt{IMAGENET1K\_V1})} \\
+\hline
+Tập dữ liệu Train & \todo{Undersampling trần mỗi lớp} & \todo{Khóa danh sách ảnh (\texttt{train\_subset.json})} \\
+\hline
+Tăng cường dữ liệu & \todo{Biến đổi hình học Keras} & \todo{Mô phỏng tương đương (\texttt{RandomHorizontalFlip}, \texttt{RandomAffine})} \\
+\hline
+Đầu phân loại \& BN & \todo{Đóng băng backbone + MLP} & \todo{Đóng băng backbone, giữ BN \texttt{eval()}, MLP + Dropout} \\
+\hline
+Tối ưu \& Phần cứng & \todo{20 epoch, batch chuẩn} & \todo{20 epoch, tích lũy gradient, AMP \texttt{float16}} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\section{Chẩn đoán điểm yếu của SOTA tái lập (V0) trên tập Validation}
+\todo{Tóm tắt kết quả phân tích lỗi của V0 trên tập Validation (\texttt{results/resnet50\_baseline/val\_analysis.md}) làm cơ sở khoa học đề xuất V1--V4:}
+
+\subsection{Phân tích các cặp nhầm lẫn trọng tâm}
 \begin{itemize}
-    \item Phiên bản \textbf{V0} được thiết kế bám sát quy trình thực nghiệm ResNet50 trong bài báo SOTA nền tảng của Kunwar (2026) \cite{kunwar2026garbage} (đóng băng backbone tiền huấn luyện ImageNet, dùng tập train giới hạn trần mỗi lớp, huấn luyện đầu phân loại MLP).
-    \item Mục tiêu của bước tái lập là kiểm chứng độ tương đồng với kết quả công bố trên bài báo gốc ngay trên bộ chia khóa của nhóm, từ đó thiết lập \textbf{mốc Baseline SOTA tái lập} đáng tin cậy để đo lường hiệu quả của mọi cải tiến tiếp theo.
+    \item \todo{Nêu tổng số lỗi của V0 trên 1.221 ảnh Validation và tỷ lệ áp đảo của 3 cặp nhầm vật liệu: \texttt{glass}--\texttt{plastic}, \texttt{cardboard}--\texttt{paper} và \texttt{glass}--\texttt{metal}.}
+    \item \todo{Chỉ rõ hạn chế ở lớp thiểu số \texttt{trash} (F1 thấp nhất) và lớp \texttt{metal} (nhiều dương tính giả từ ảnh thủy tinh phản sáng).}
 \end{itemize}
 
-\section{Chuỗi phiên bản cải tiến có kiểm soát (V1a, V1, V2a, V2b, V3, V4)}
-\todo{Trình bày phương pháp thực nghiệm thay đổi từng biến số có kiểm soát (\textit{controlled ablation}) dựa trên \texttt{configs/day1.md} và \texttt{configs/day2.md}:}
+\subsection{Thí nghiệm thăm dò độ nhạy ánh sáng trên lớp \texttt{plastic}}
+\todo{Điền số liệu thí nghiệm kiểm tra biến đổi độ sáng toàn ảnh và vùng viền 40 pixel trên 159 ảnh \texttt{plastic} (\texttt{results/resnet50\_baseline/val\_analysis.md}):}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả thí nghiệm độ nhạy độ sáng của Baseline V0 trên 159 ảnh lớp \texttt{plastic}}
+\label{tab:plastic_probe}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|L|M{1.6cm}|M{2.0cm}|M{1.7cm}|M{1.8cm}|M{1.8cm}|}
+\hline
+\textbf{Điều kiện biến đổi} & \makecell{\textbf{Số ảnh}\\\textbf{đúng}} & \makecell{\textbf{Recall}\\\textbf{\texttt{plastic} (\%)}} & \makecell{\textbf{Số ảnh}\\\textbf{đổi nhãn}} & \makecell{\textbf{Đúng $\to$}\\\textbf{Sai}} & \makecell{\textbf{Sai $\to$}\\\textbf{Đúng}} \\
+\hline
+Ảnh gốc ($400 \times 400$) & -- & -- & -- & -- & -- \\
+\hline
+Toàn ảnh $\times 0{,}8$ & -- & -- & -- & -- & -- \\
+\hline
+Toàn ảnh $\times 1{,}2$ & -- & -- & -- & -- & -- \\
+\hline
+Viền 40 px $\times 0{,}8$ & -- & -- & -- & -- & -- \\
+\hline
+Viền 40 px $\times 1{,}2$ & -- & -- & -- & -- & -- \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\section{Thiết kế chuỗi cải tiến có kiểm soát so với SOTA (V1a--V4)}
+\todo{Trình bày chiến lược thực nghiệm \textit{controlled ablation} dựa trên \texttt{configs/day1.md} và \texttt{configs/day2.md}:}
+\begin{itemize}
+    \item \textbf{Tinh chỉnh hai giai đoạn (\textit{Two-Stage Fine-Tuning}):} \todo{Khởi động riêng MLP head (5 epoch, $lr = 10^{-3}$) trước khi mở khóa \texttt{layer4} (V2a) hoặc \texttt{layer3 + layer4} (V2b, V4) với tốc độ học phân biệt để tránh phá hỏng trọng số tiền huấn luyện.}
+    \item \textbf{Giữ nguyên thống kê Batch Normalization (\textit{frozen BN stats}):} \todo{Giải thích lý do giữ các lớp BatchNorm ở chế độ \texttt{eval()} khi batch vật lý giảm còn 4 (tích lũy 8 bước = 32) trên GPU 4\,GB.}
+\end{itemize}
 
 \begin{table}[H]
 \centering
@@ -45,7 +94,7 @@
 {\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\textwidth}{|M{1.0cm}|P{2.2cm}|M{1.3cm}|M{1.3cm}|M{1.7cm}|M{1.3cm}|L|}
 \hline
-\makecell{\textbf{Phiên}\\\textbf{bản}} & \textbf{Vai trò} & \makecell{\textbf{Tập}\\\textbf{Train}} & \textbf{Loss} & \makecell{\textbf{Mở khóa}\\\textbf{Backbone}} & \makecell{\textbf{Tăng}\\\textbf{cường}} & \textbf{Giả thuyết chính} \\
+\makecell{\textbf{Phiên}\\\textbf{bản}} & \textbf{Vai trò} & \makecell{\textbf{Tập}\\\textbf{Train}} & \textbf{Loss} & \makecell{\textbf{Mở khóa}\\\textbf{Backbone}} & \makecell{\textbf{Tăng}\\\textbf{cường}} & \textbf{Giả thuyết kiểm chứng} \\
 \hline
 \textbf{V0} & Baseline SOTA tái lập & -- & -- & -- & -- & Tái lập mốc chuẩn bài báo Kunwar (2026) \\
 \hline
@@ -53,7 +102,7 @@ V1a & Cải tiến dữ liệu & -- & -- & -- & -- & \todo{Tận dụng toàn b�
 \hline
 V1 & Cải tiến hàm mất mát & -- & -- & -- & -- & \todo{Trọng số lớp xử lý mất cân bằng} \\
 \hline
-V2a & Tinh chỉnh 2 giai đoạn & -- & -- & -- & -- & \todo{Mở khóa \texttt{layer4} thích nghi đặc trưng rác} \\
+V2a & Tinh chỉnh 2 giai đoạn & -- & -- & -- & -- & \todo{Mở khóa \texttt{layer4} tách vật liệu gần nhau} \\
 \hline
 V2b & Mở rộng tinh chỉnh & -- & -- & -- & -- & \todo{Mở khóa \texttt{layer3+layer4} + frozen BN} \\
 \hline
@@ -66,18 +115,16 @@ V3 & Tăng cường ánh sáng & -- & -- & -- & -- & \todo{ColorJitter $\pm 10\%
 
 \section{Hàm mất mát, tối ưu hóa và bộ độ đo đánh giá}
 \begin{itemize}
-    \item \textbf{Hàm mất mát:} Trình bày Cross-Entropy chuẩn và dạng có trọng số lớp (\textit{Class-weighted Cross-Entropy}) dùng trong V1:
+    \item \textbf{Hàm mất mát:} Trình bày Cross-Entropy chuẩn và dạng có trọng số lớp (\textit{Class-weighted Cross-Entropy}) thử nghiệm ở V1:
     \begin{equation}
         \mathcal{L}_{\text{CE}} = -\sum_{c=1}^{K} w_c \, y_c \log(\hat{p}_c)
     \end{equation}
-    \item \textbf{Thuật toán tối ưu \& lịch tốc độ học:} \todo{Điền bộ tối ưu (Adam/AdamW), learning rate head vs backbone, gradient accumulation tạo effective batch size và cơ chế chọn checkpoint tốt nhất.}
-    \item \textbf{Bộ độ đo đánh giá:} Accuracy, Precision, Recall, $F_1$-score theo từng lớp và \textbf{Macro $F_1$} (tiêu chí chính chọn mô hình trên Validation để không bỏ qua lớp thiểu số như \texttt{trash}):
+    \item \textbf{Bộ độ đo xếp hạng \& kiểm định:} Lấy \textbf{Macro $F_1$} trên Validation làm tiêu chí chính để công bằng với lớp hiếm \texttt{trash}; kết hợp Accuracy, Precision/Recall từng lớp, kiểm định khoảng tin cậy \textbf{Bootstrap 95\%} và đo điện năng (Wh/kWh, $\text{g CO}_2\text{e}$) bằng CodeCarbon:
     \begin{equation}
         \text{Macro-}F_1 = \frac{1}{K}\sum_{c=1}^{K} \frac{2 \cdot \text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
     \end{equation}
-    \item \textbf{Độ đo hiệu quả tính toán \& năng lượng:} Thời gian huấn luyện/suy luận và điện năng tiêu thụ (Wh/kWh, $\text{g CO}_2\text{e}$) đo bằng CodeCarbon để đối chiếu trực tiếp với báo cáo của bài báo gốc.
 \end{itemize}
 
-\todo{Kết chương: Tóm tắt phương pháp và chuỗi mô hình đã thiết lập, dẫn sang Chương 4 về kiến trúc hệ thống EcoSort AI.}
+\todo{Kết chương: Tóm tắt quá trình tái lập V0, những điểm yếu đã chẩn đoán được và ma trận cải tiến V1--V4, dẫn sang Chương 4 trình bày kết quả đánh giá và so sánh đối chứng SOTA.}
 
 \end{document}

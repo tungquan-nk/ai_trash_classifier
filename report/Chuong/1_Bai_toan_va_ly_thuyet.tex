@@ -1,16 +1,16 @@
 \documentclass[../BaoCao_AI.tex]{subfiles}
 \begin{document}
 
-% Mục bắt buộc của giảng viên: (1) Bài toán
+% Mục bắt buộc của giảng viên: (1) Bài toán và (phân tích đầu vào cho) So sánh với SOTA
 
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu tổng quan Chương 1 gồm bối cảnh phân loại rác, phát biểu bài toán 10 lớp, cơ sở lý thuyết môn học và mục tiêu đối chứng SOTA.}
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu tổng quan Chương 1: đặt vấn đề bài toán phân loại rác 10 lớp, liên hệ cơ sở lý thuyết môn Nhập môn Trí tuệ nhân tạo, và phân tích chuyên sâu các mô hình State-of-the-Art làm nền tảng cho quá trình tái lập và cải tiến.}
 
 \section{Đặt vấn đề và bối cảnh thực tiễn}
 \todo{Viết 1--2 đoạn ngắn trình bày vấn đề thực tiễn:}
 \begin{itemize}
     \item Thực trạng rác thải sinh hoạt chưa được phân loại tại nguồn, tỷ lệ tái chế còn thấp và rủi ro lẫn rác nguy hại (pin, ắc quy) hoặc rác hữu cơ.
     \item Hạn chế của phân loại thủ công và sự cần thiết của hệ thống thị giác máy tính tự động nhận diện rác từ ảnh chụp camera/điện thoại.
-    \item Mục tiêu của đồ án: nghiên cứu cải tiến mô hình học sâu trên bài toán phân loại 10 loại rác thải và đóng gói thành ứng dụng web \textbf{EcoSort AI}.
+    \item Mục tiêu của đồ án: nghiên cứu phân tích, tái lập chuẩn \textit{State-of-the-Art} (SOTA) và cải tiến có kiểm soát mô hình học sâu ResNet50 trên bài toán phân loại 10 loại rác thải, kèm ứng dụng web minh họa mô hình (\textbf{EcoSort AI}).
 \end{itemize}
 
 \section{Phát biểu bài toán phân loại rác thải đa lớp}
@@ -32,15 +32,15 @@
 {\small\setlength{\tabcolsep}{5pt}
 \begin{tabularx}{\textwidth}{|P{4.0cm}|L|}
 \hline
-\textbf{Thành phần PEAS} & \textbf{Mô tả trong hệ thống EcoSort AI} \\
+\textbf{Thành phần PEAS} & \textbf{Mô tả trong bài toán phân loại rác} \\
 \hline
-Performance Measure (Đo hiệu năng) & \todo{Điền độ đo: Macro F1, Accuracy, Precision/Recall theo lớp, độ trễ phản hồi API, chi phí năng lượng.} \\
+Performance Measure (Đo hiệu năng) & \todo{Điền độ đo: Macro F1, Accuracy, Precision/Recall theo lớp, độ trễ suy luận, chi phí năng lượng (Wh).} \\
 \hline
 Environment (Môi trường) & \todo{Ảnh rác thải chụp từ camera/người dùng với nền phức tạp, ánh sáng thay đổi, vật thể đa dạng.} \\
 \hline
-Actuators (Bộ phận tác động) & \todo{Trả về nhãn phân loại, điểm tin cậy, gợi ý Top-3, nhãn tái chế/nguy hại và lưu lịch sử quét.} \\
+Actuators (Bộ phận tác động) & \todo{Trả về nhãn phân loại, điểm tin cậy, gợi ý Top-3, nhãn tái chế/nguy hại trên giao diện minh họa.} \\
 \hline
-Sensors (Cảm biến) & \todo{Camera thiết bị (WebRTC) hoặc luồng tệp ảnh tải lên qua giao diện web.} \\
+Sensors (Cảm biến) & \todo{Camera thiết bị (WebRTC) hoặc luồng tệp ảnh tải lên đầu vào.} \\
 \hline
 \end{tabularx}}
 \end{table}
@@ -72,12 +72,7 @@ Số lượng tác tử & \todo{Đơn tác tử (Single-agent)} & \todo{Chỉ c�
 \subsection{Tác tử có khả năng học và định nghĩa Mitchell $(T, P, E)$}
 \begin{itemize}
     \item \todo{Giải thích cấu trúc Tác tử có khả năng học (\textit{Learning Agent}): thành phần thực hiện (ResNet50 suy luận), thành phần phê bình (hàm mất mát Cross-Entropy / đánh giá Validation), thành phần học (cập nhật trọng số bằng tối ưu hóa).}
-    \item \todo{Phát biểu bài toán theo định nghĩa học máy của Tom Mitchell $(T, P, E)$ \cite{mitchell1997ml,soict2023ai}:}
-    \begin{itemize}
-        \item \textbf{Nhiệm vụ ($T$):} Phân loại ảnh rác vào đúng 1 trong 10 lớp.
-        \item \textbf{Độ đo hiệu năng ($P$):} Macro $F_1$ và Accuracy trên tập đánh giá độc lập.
-        \item \textbf{Kinh nghiệm ($E$):} Tập ảnh huấn luyện có gán nhãn từ bộ Garbage Dataset.
-    \end{itemize}
+    \item \todo{Phát biểu bài toán theo định nghĩa học máy của Tom Mitchell $(T, P, E)$ \cite{mitchell1997ml,soict2023ai}: nhiệm vụ ($T$) phân loại 10 lớp rác thải, độ đo ($P$) là Macro $F_1$ và Accuracy trên tập đánh giá độc lập, kinh nghiệm ($E$) là tập ảnh gán nhãn từ bộ Garbage Dataset.}
 \end{itemize}
 
 \subsection{Học có giám sát, phân chia dữ liệu và hiện tượng quá khớp}
@@ -86,15 +81,44 @@ Số lượng tác tử & \todo{Đơn tác tử (Single-agent)} & \todo{Chỉ c�
     \item \todo{Giải thích nguy cơ Quá khớp (\textit{Overfitting}) khi tinh chỉnh mạng sâu trên tập ảnh có quy mô vừa và cách kiểm soát (Dropout, Weight Decay, giữ nguyên thống kê Batch Normalization, Data Augmentation).}
 \end{itemize}
 
-\section{Tổng quan bài báo nền tảng và mục tiêu cải tiến}
+\section{Phân tích chuyên sâu State-of-the-Art (Kunwar, 2026)}
+\todo{Đặt nền tảng cho toàn bộ báo cáo bằng việc phân tích sâu bài báo SOTA gốc của Kunwar (2026) \cite{kunwar2026garbage,he2016deep,tan2021efficientnetv2,howard2017mobilenets}:}
+
+\subsection{Tổng quan công trình nền tảng và các kiến trúc SOTA đối chứng}
+\todo{Tóm tắt đóng góp của Kunwar (2026) trên bộ Garbage Dataset (12.259 ảnh, 10 lớp) và điền thông số chuẩn từ Table 2 của bài báo vào Bảng \ref{tab:sota_overview}:}
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp các mô hình State-of-the-Art trên Garbage Dataset trong Kunwar (2026)}
+\label{tab:sota_overview}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|L|P{2.2cm}|M{1.6cm}|M{1.5cm}|M{1.6cm}|P{3.0cm}|}
+\hline
+\textbf{Kiến trúc SOTA} & \makecell{\textbf{Kích thước}\\\textbf{ảnh}} & \makecell{\textbf{Accuracy}\\\textbf{(\%)}} & \makecell{\textbf{F1}\\\textbf{(bài báo)}} & \makecell{\textbf{Điện năng}\\\textbf{(kWh)}} & \textbf{Đặc điểm nổi bật} \\
+\hline
+MobileNet & 384 & -- & -- & -- & \todo{Nhẹ, nhanh nhất nhưng độ chính xác thấp.} \\
+\hline
+ResNet50 & 256 / 384 / Orig & -- & -- & -- & \todo{Mốc chuẩn họ Residual được chọn tái lập (V0).} \\
+\hline
+ResNet101 & Original & -- & -- & -- & \todo{Sâu hơn ResNet50, chi phí tính toán cao hơn.} \\
+\hline
+EfficientNetV2S / M & 384 / Original & -- & -- & -- & \todo{SOTA cao nhất trong bài báo gốc.} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\subsection{Phân tích các khoảng trống và hạn chế của SOTA bài báo}
+\todo{Chỉ ra 4 khoảng trống thực nghiệm trong Kunwar (2026) mà nhóm khai thác để cải tiến ResNet50:}
 \begin{itemize}
-    \item \todo{Tóm tắt đóng góp của bài báo gốc Kunwar (2026) \cite{kunwar2026garbage}: đề xuất bộ Garbage Dataset (12.259 ảnh, 10 lớp), quy trình làm sạch chống trùng lặp, và thực nghiệm chuẩn với ResNet50, ResNet101, MobileNet, EfficientNetV2S/M.}
-    \item \todo{Nhấn mạnh định vị thực nghiệm của nhóm: phiên bản \textbf{V0} tái lập đúng phương pháp Baseline ResNet50 của bài báo gốc làm mốc chuẩn \textbf{SOTA đối chứng}; các phiên bản \textbf{V1a, V1, V2a, V2b, V3, V4} là chuỗi cải tiến có kiểm soát nhằm vượt mốc Baseline SOTA này và đối chiếu lại với toàn bộ bảng chuẩn SOTA trong bài báo.}
+    \item \textbf{Cắt giảm dữ liệu huấn luyện (Undersampling):} \todo{Bài báo giới hạn trần 1.000 ảnh/lớp ở tập Train, bỏ bớt nhiều mẫu hợp lệ của các lớp phổ biến.}
+    \item \textbf{Đóng băng backbone chưa tách tốt vật liệu gần nhau:} \todo{Khi giữ nguyên bộ trích xuất đặc trưng ImageNet, các vật liệu phản chiếu hoặc mờ như thủy tinh, nhựa, kim loại và giấy--bìa vẫn dễ nhầm lẫn.}
+    \item \textbf{Chưa xử lý biến thiên ánh sáng mạnh:} \todo{Dữ liệu có độ lệch sáng (\textit{brightness skew}) lớn, nhưng bài báo chưa áp dụng tăng cường ánh sáng có kiểm soát kết hợp tinh chỉnh tầng sâu.}
+    \item \textbf{Thiếu phân tích lỗi định lượng theo cặp lớp:} \todo{Bài báo mới dừng ở chỉ số tổng thể và tổng quan từng lớp, chưa thực hiện thử nghiệm độ nhạy hay phân tích chi tiết các cặp nhầm lẫn làm kim chỉ nam cải tiến.}
 \end{itemize}
 
-\section{Phạm vi đề tài và bố cục báo cáo}
-\todo{Nêu ngắn gọn phạm vi (tập trung nhánh mô hình ResNet50 và hệ thống web EcoSort AI) cùng tóm tắt nội dung 6 chương của báo cáo.}
+\section{Mục tiêu, phạm vi và bố cục báo cáo}
+\todo{Nhấn mạnh định vị trọng tâm môn Nhập môn TTNT: Chương 1--4 đi sâu phân tích SOTA, tái lập chuẩn V0, chẩn đoán lỗi và chứng minh chuỗi cải tiến V1--V4; Chương 5 trình bày gọn kiến trúc hệ thống và ứng dụng web EcoSort AI làm công cụ triển khai và demo trực tiếp mô hình; Chương 6 tổng kết và định hướng phát triển.}
 
-\todo{Kết chương: Tóm tắt lại mục tiêu bài toán và viết 1--2 câu dẫn sang Chương 2 về dữ liệu đầu vào.}
+\todo{Kết chương: Tóm tắt bài toán và các khoảng trống SOTA vừa phân tích, viết 1--2 câu dẫn sang Chương 2 về dữ liệu đầu vào và quy trình kiểm toán 0 rò rỉ.}
 
 \end{document}

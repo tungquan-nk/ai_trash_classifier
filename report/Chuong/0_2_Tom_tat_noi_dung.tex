@@ -4,13 +4,13 @@
 \chapter*{TÓM TẮT NỘI DUNG}
 \addcontentsline{toc}{chapter}{TÓM TẮT NỘI DUNG}
 
-\todo{Viết ngắn gọn 150--250 từ tóm lược toàn bộ báo cáo sau khi hoàn tất các chương khác, gồm 4 ý chính dưới đây:}
+\todo{Viết ngắn gọn 150--250 từ tóm lược toàn bộ báo cáo theo đúng trọng tâm môn Nhập môn Trí tuệ nhân tạo:}
 
 \begin{itemize}
-    \item \textbf{Bài toán:} \todo{Nêu mục tiêu phân loại 10 loại rác thải sinh hoạt từ ảnh chụp thực tế và nhu cầu tích hợp vào ứng dụng hỗ trợ người dùng EcoSort AI.}
-    \item \textbf{Phương pháp \& Mô hình:} \todo{Nêu việc tái lập mô hình Baseline SOTA ResNet50 (V0) theo bài báo Kunwar (2026) trên bộ dữ liệu 12.259 ảnh, sau đó thực hiện chuỗi cải tiến có kiểm soát (V1--V4) gồm mở rộng toàn bộ tập huấn luyện, tinh chỉnh hai giai đoạn mở khóa các tầng sâu với frozen BN stats và tăng cường dữ liệu.}
-    \item \textbf{Kết quả \& Đối chứng SOTA:} \todo{Điền số liệu Macro F1 / Accuracy nổi bật của V4 so với Baseline V0 trên Validation và Test, cùng nhận xét đối chiếu với bảng chuẩn SOTA trong bài báo gốc.}
-    \item \textbf{Hệ thống:} \todo{Tóm tắt kiến trúc web EcoSort AI (React + FastAPI + PyTorch + SQLite/JWT) phục vụ nhận diện thời gian thực và thống kê tái chế.}
+    \item \textbf{Bài toán \& Phân tích SOTA:} \todo{Nêu bài toán phân loại 10 lớp rác thải sinh hoạt từ ảnh chụp thực tế và các khoảng trống rút ra khi phân tích công trình State-of-the-Art nền tảng của Kunwar (2026) trên bộ Garbage Dataset (12.259 ảnh).}
+    \item \textbf{Tái lập SOTA (V0) \& Chẩn đoán lỗi:} \todo{Tóm tắt quá trình chuyển thể trung thực Baseline ResNet50 từ bài báo sang PyTorch (V0), xác thực tương đương trên tập Test, cùng phân tích 71 lỗi và độ nhạy độ sáng làm cơ sở khoa học cho cải tiến.}
+    \item \textbf{Chuỗi cải tiến (V1--V4) \& Đối chứng SOTA:} \todo{Nêu tóm tắt kết quả chuỗi cải tiến có kiểm soát (giữ đủ tập train, tinh chỉnh 2 giai đoạn mở khóa \texttt{layer3+layer4} với frozen BN stats, tăng cường ColorJitter), nâng cao rõ rệt Macro $F_1$ và giảm mạnh lỗi so với Baseline SOTA tái lập V0.}
+    \item \textbf{Hệ thống tích hợp Demo:} \todo{Giới thiệu gọn ứng dụng web EcoSort AI như môi trường triển khai và minh họa trực quan năng lực suy luận thời gian thực của mô hình.}
 \end{itemize}
 
 \end{document}

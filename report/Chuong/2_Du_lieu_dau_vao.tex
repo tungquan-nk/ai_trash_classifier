@@ -3,10 +3,10 @@
 
 % Mục bắt buộc của giảng viên: (4) Dữ liệu đầu vào
 
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu mục tiêu Chương 2 (mô tả nguồn dữ liệu Garbage Dataset, làm sạch, thách thức, chia tách và tiền xử lý đầu vào).}
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu mục tiêu Chương 2 (mô tả nguồn dữ liệu Garbage Dataset, quy trình kiểm toán chống rò rỉ dữ liệu độc lập của nhóm, thách thức đặc trưng và chiến lược tập Train giữa SOTA tái lập V0 với các bản cải tiến).}
 
 \section{Nguồn dữ liệu và cấu trúc 10 lớp rác thải}
-\todo{Mô tả nguồn gốc bộ dữ liệu The Garbage Dataset (GD / Kaggle Garbage Classification V2) từ Kunwar (2026) \cite{kunwar2026garbage} và thống kê phân bố theo từng lớp (xem \texttt{README.md} và bài báo gốc):}
+\todo{Mô tả nguồn gốc bộ dữ liệu The Garbage Dataset (GD / Kaggle Garbage Classification V2) từ Kunwar (2026) \cite{kunwar2026garbage} và thống kê phân bố 10 lớp (xem \texttt{README.md} và \texttt{results/dataset\_analysis/}):}
 
 \begin{table}[H]
 \centering
@@ -42,47 +42,46 @@
 \end{tabularx}}
 \end{table}
 
-\section{Quy trình làm sạch và kiểm định chất lượng dữ liệu}
-\todo{Tóm tắt quy trình làm sạch trong bài báo gốc và bước kiểm định độc lập của nhóm (xem \texttt{configs/day1.md} và \texttt{docs/7774-Article Text-...pdf}):}
+\section{Quy trình làm sạch và kiểm toán chống rò rỉ dữ liệu}
+\todo{Tóm tắt quy trình làm sạch trong bài báo gốc và bước kiểm toán độc lập của nhóm trước khi tái lập và cải tiến SOTA (xem \texttt{configs/day1.md} và \texttt{results/data\_audit/review.md}):}
 \begin{itemize}
-    \item Loại bỏ ảnh trùng lặp tuyệt đối bằng băm \textbf{MD5} và ảnh gần trùng bằng \textbf{pHash} (ngưỡng khoảng cách Hamming).
-    \item Lọc ảnh chứa watermark (TrustMark), ảnh thiếu kênh RGB / chứa kênh alpha và lọc mẫu dị thường.
-    \item Kiểm tra độc lập trên bộ chia dữ liệu của nhóm: xác nhận \textbf{0 ảnh trùng lặp / 0 rò rỉ dữ liệu} giữa Train, Validation và Test.
+    \item \textbf{Làm sạch từ bài báo gốc:} Loại bỏ ảnh trùng lặp tuyệt đối bằng băm \textbf{MD5}, ảnh gần trùng bằng \textbf{pHash}, lọc watermark (TrustMark) và ảnh lỗi/chứa kênh alpha.
+    \item \textbf{Kiểm toán độc lập của nhóm (pHash 64-bit, Hamming $< 5$):} \todo{Nêu kết quả rà soát xuyên ranh giới Train / Validation / Test phát hiện số cặp ứng viên nghi ngờ và kết luận kiểm tra thủ công xác nhận \textbf{0 rò rỉ dữ liệu} trước khi khóa split.}
 \end{itemize}
 
 \section{Đặc trưng và thách thức của dữ liệu}
-\todo{Phân tích 4 thách thức chính khiến bài toán khó (lấy số liệu đặc trưng từ bài báo Kunwar 2026):}
+\todo{Phân tích 4 thách thức chính ảnh hưởng trực tiếp tới mô hình phân loại (lấy số liệu đặc trưng từ Kunwar 2026):}
 \begin{itemize}
-    \item \textbf{Nền phức tạp và độ nổi bật thấp:} Chỉ số entropy nền cao, tỷ lệ vùng vật thể nổi bật (\textit{foreground saliency}) thấp.
-    \item \textbf{Mất cân bằng lớp nghiêm trọng:} Lớp lớn nhất (\texttt{clothes}) gấp nhiều lần lớp nhỏ nhất (\texttt{trash}).
-    \item \textbf{Chênh lệch ánh sáng và mẫu ngoại lệ:} Phân bố độ sáng lệch về vùng phơi sáng mạnh; tồn tại ảnh ngoại lệ (đặc biệt ở \texttt{plastic}, \texttt{cardboard}, \texttt{paper}).
-    \item \textbf{Tương đồng liên lớp:} Ví dụ giữa \texttt{paper} và \texttt{cardboard}, hoặc giữa các vật liệu phản chiếu \texttt{glass} và \texttt{plastic}.
+    \item \textbf{Nền phức tạp và độ nổi bật thấp:} Chỉ số entropy nền cao, tỷ lệ vùng vật thể nổi bật (\textit{foreground saliency}) rất thấp.
+    \item \textbf{Mất cân bằng lớp nghiêm trọng:} Lớp lớn nhất (\texttt{clothes}) gấp hơn 4 lần lớp nhỏ nhất (\texttt{trash}).
+    \item \textbf{Chênh lệch ánh sáng và mẫu ngoại lệ:} Phân bố độ sáng lệch về vùng phơi sáng mạnh; tồn tại ảnh ngoại lệ (tập trung nhiều nhất ở \texttt{plastic}, \texttt{cardboard}, \texttt{paper}).
+    \item \textbf{Tương đồng liên lớp:} Đặc trưng hình thái và phản xạ bề mặt dễ chồng lấn giữa \texttt{glass}--\texttt{plastic}, \texttt{cardboard}--\texttt{paper} và \texttt{glass}--\texttt{metal}.
 \end{itemize}
 
-\figplaceholder{Phân bố số lượng ảnh theo lớp và ảnh minh họa 10 lớp rác thải}{Gợi ý: Đặt biểu đồ cột phân bố Train/Val/Test và lưới ảnh mẫu 10 lớp vào \texttt{Hinhve/dataset\_overview.png} rồi bỏ chú thích lệnh \texttt{\textbackslash includegraphics} bên dưới.}
+\figplaceholder{Phân bố số lượng ảnh theo 10 lớp trên bộ dữ liệu chuẩn}{Gợi ý: Chèn tệp biểu đồ có sẵn \texttt{results/dataset\_analysis/class\_distribution.png} vào \texttt{Hinhve/class\_distribution.png} và bỏ chú thích lệnh bên dưới.}
 % \begin{figure}[H]
 %     \centering
-%     \includegraphics[width=0.9\textwidth]{Hinhve/dataset_overview.png}
-%     \caption{Phân bố dữ liệu và ảnh minh họa 10 lớp rác thải}
+%     \includegraphics[width=0.9\textwidth]{Hinhve/class_distribution.png}
+%     \caption{Phân bố số lượng ảnh theo 10 lớp trong bộ Garbage Dataset}
 %     \label{fig:dataset_overview}
 % \end{figure}
 
-\section{Chiến lược phân chia dữ liệu: Baseline V0 so với các bản cải tiến}
-\todo{Nêu rõ quy tắc khóa chia dữ liệu và sự khác biệt đầu vào giữa V0 và V1--V4 (xem \texttt{configs/day1.md} và \texttt{configs/day2.md}):}
+\section{Chiến lược phân chia dữ liệu: Baseline SOTA (V0) so với các bản cải tiến}
+\todo{Nêu rõ quy tắc khóa chia dữ liệu và khác biệt tập huấn luyện có kiểm soát (xem \texttt{configs/day1.md} và \texttt{src/train\_resnet50\_baseline.py}):}
 \begin{itemize}
-    \item \textbf{Bộ chia khóa chung (seed 42, tỷ lệ 80/10/10):} Toàn bộ các thí nghiệm dùng chung tuyệt đối một tập Validation và một tập Test để bảo đảm so sánh công bằng.
-    \item \textbf{Tập Train của Baseline SOTA (V0):} Áp dụng \textit{random undersampling} giới hạn tối đa theo bài báo gốc (cắt trần số ảnh mỗi lớp) nhằm tái lập trung thực điều kiện Baseline của Kunwar (2026).
-    \item \textbf{Tập Train của các bản cải tiến (V1a--V4):} Giữ toàn bộ ảnh hợp lệ trong tập Train để tận dụng dữ liệu ở các lớp nhiều mẫu, đồng thời kiểm chứng tác động có làm lệch lớp thiểu số (\texttt{trash}) hay không.
+    \item \textbf{Bộ chia khóa chung (seed 42, tỷ lệ 80/10/10):} Toàn bộ mọi mô hình đều dùng chung tuyệt đối một tập Validation và một tập Test để bảo đảm đối chứng SOTA công bằng.
+    \item \textbf{Tập Train của Baseline SOTA tái lập (V0):} Áp dụng \textit{random undersampling} giới hạn trần \texttt{CAP = 1.000} ảnh/lớp (8.269 ảnh) theo đúng bài báo Kunwar (2026).
+    \item \textbf{Tập Train của chuỗi cải tiến (V1a--V4):} Giữ nguyên toàn bộ tập Train (9.802 ảnh) để tận dụng triệt để dữ liệu, đồng thời kiểm chứng có làm suy giảm lớp thiểu số (\texttt{trash}) hay không.
 \end{itemize}
 
 \section{Tiền xử lý đầu vào và tăng cường dữ liệu}
-\todo{Mô tả chi tiết chuỗi biến đổi ảnh (\textit{transform pipeline}) khi huấn luyện và khi suy luận (xem \texttt{configs/day1.md}, \texttt{configs/day2.md} và \texttt{backend/API\_CONTRACT.md}):}
+\todo{Mô tả chuỗi biến đổi ảnh (\textit{transform pipeline}) khi huấn luyện và khi đánh giá (xem \texttt{src/train\_resnet50\_baseline.py}, \texttt{configs/day1.md} và \texttt{configs/day2.md}):}
 \begin{itemize}
-    \item \textbf{Chuẩn hóa chung (Train / Val / Test / Inference):} Chuyển RGB, thay đổi kích thước về $400 \times 400$ bằng nội suy \texttt{BILINEAR}, chuẩn hóa theo trung bình và độ lệch chuẩn của ImageNet.
-    \item \textbf{Tăng cường dữ liệu cơ bản (V0--V2b):} \todo{Liệt kê các phép biến đổi hình học cơ bản (lật ngang ngẫu nhiên, xoay/cắt nếu có).}
-    \item \textbf{Tăng cường màu sắc có kiểm soát (V3, V4):} \todo{Nêu phép biến đổi \texttt{ColorJitter} độ sáng/tương phản ($\pm 10\%$) để mô phỏng biến thiên ánh sáng thực tế.}
+    \item \textbf{Chuẩn hóa chung (Train / Val / Test):} Chuyển RGB, thay đổi kích thước về $400 \times 400$ bằng nội suy \texttt{BILINEAR}, chuẩn hóa theo trung bình và độ lệch chuẩn của ImageNet.
+    \item \textbf{Tăng cường hình học nền (V0--V2b):} \todo{Liệt kê lật ngang ngẫu nhiên (\texttt{RandomHorizontalFlip}) và biến đổi affine (\texttt{RandomAffine}, góc xoay và tỷ lệ thu phóng).}
+    \item \textbf{Tăng cường ánh sáng có kiểm soát (V3, V4):} \todo{Nêu phép biến đổi \texttt{ColorJitter} độ sáng/tương phản ($\pm 10\%$) áp dụng riêng trên tập Train để khắc phục độ nhạy phơi sáng.}
 \end{itemize}
 
-\todo{Kết chương: Tóm tắt lại đặc trưng bộ dữ liệu đầu vào và dẫn sang Chương 3 về phương pháp và kiến trúc mô hình.}
+\todo{Kết chương: Tóm tắt lại bộ dữ liệu chuẩn đã khóa sạch không rò rỉ và dẫn sang Chương 3 về quá trình tái lập chuẩn SOTA V0, chẩn đoán lỗi và thiết kế mô hình cải tiến.}
 
 \end{document}

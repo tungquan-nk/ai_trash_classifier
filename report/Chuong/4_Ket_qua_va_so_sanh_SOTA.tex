@@ -3,7 +3,7 @@
 
 % Mục bắt buộc của giảng viên: (6) Kết quả đánh giá và (7) So sánh với state of the art
 
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu nội dung Chương 5 (thiết lập thực nghiệm, đối chứng V1--V4 với Baseline SOTA V0 trên Validation, đánh giá tập Test và đối chiếu toàn diện với Kunwar 2026).}
+\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu trọng tâm Chương 4: thiết lập phần cứng/phần mềm, xác thực bản tái lập SOTA V0 trên tập Test độc lập, đối chứng hiệu năng chuỗi cải tiến V1--V4 trên Validation, phân tích giảm lỗi từng lớp và so sánh toàn diện với bảng chuẩn SOTA của Kunwar (2026).}
 
 \section{Môi trường thực nghiệm và cấu hình huấn luyện}
 \todo{Điền thông số phần cứng, môi trường phần mềm và siêu tham số chuẩn chung (xem \texttt{log.md}, \texttt{configs/day1.md}, \texttt{configs/day2.md}):}
@@ -28,8 +28,39 @@ Siêu tham số chung & \todo{Seed 42, số epoch tối đa, effective batch siz
 \end{tabularx}}
 \end{table}
 
-\section{Kết quả đối chứng chuỗi cải tiến với Baseline SOTA tái lập trên Validation}
-\todo{Điền số liệu thực nghiệm từ \texttt{results/day1\_summary.md} và \texttt{results/day2\_summary.md}. Nhấn mạnh đây là bảng đối chứng trên tập \textbf{Validation (1.221 ảnh)} để chọn mô hình tốt nhất trước khi mở khóa tập Test:}
+\section{Xác thực tái lập thành công SOTA (V0) trên tập Test độc lập}
+\todo{Điền kết quả đánh giá tập Test (1.236 ảnh) của bản tái lập V0 từ \texttt{results/resnet50\_baseline/test\_metrics.json} để chứng minh sự tương đồng với ResNet50 gốc trong Kunwar (2026), qua đó xác lập tư cách mốc đối chứng SOTA công bằng:}
+
+\begin{table}[H]
+\centering
+\caption{Xác thực bản tái lập SOTA (V0) so với ResNet50 công bố trong Kunwar (2026)}
+\label{tab:v0_repro_verify}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|L|P{2.4cm}|M{1.7cm}|M{1.7cm}|M{1.8cm}|M{1.6cm}|}
+\hline
+\textbf{Mô hình} & \textbf{Tập đánh giá} & \makecell{\textbf{Accuracy}\\\textbf{(\%)}} & \makecell{\textbf{Macro}\\\textbf{F1 (\%)}} & \makecell{\textbf{Weighted}\\\textbf{F1 (\%)}} & \makecell{\textbf{F1 \texttt{trash}}\\\textbf{(\%)}} \\
+\hline
+ResNet50-256 (Kunwar 2026) & Test bài báo & -- & -- & -- & -- \\
+\hline
+ResNet50-384 (Kunwar 2026) & Test bài báo & -- & -- & -- & -- \\
+\hline
+ResNet50-Original (Kunwar 2026) & Test bài báo & -- & -- & -- & -- \\
+\hline
+\textbf{ResNet50 V0 (Tái lập -- Nhóm)} & \textbf{Test nhóm} & -- & -- & -- & -- \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\figplaceholder{Ma trận nhầm lẫn của Baseline SOTA tái lập (V0) trên tập Test (1.236 ảnh)}{Gợi ý: Chèn tệp ảnh có sẵn \texttt{results/resnet50\_baseline/confusion\_matrix.png} vào \texttt{Hinhve/v0\_test\_cm.png} và bỏ chú thích lệnh bên dưới.}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.85\textwidth]{Hinhve/v0_test_cm.png}
+%     \caption{Ma trận nhầm lẫn của bản tái lập V0 trên tập Test độc lập}
+%     \label{fig:v0_test_cm}
+% \end{figure}
+
+\section{Kết quả đối chứng chuỗi cải tiến (V1--V4) với V0 trên Validation}
+\todo{Điền số liệu thực nghiệm trên tập Validation (1.221 ảnh) từ \texttt{results/day1\_summary.md} và \texttt{results/day2\_summary.md} để chứng minh hiệu quả từng bước cải tiến so với Baseline V0:}
 
 \begin{table}[H]
 \centering
@@ -58,20 +89,20 @@ V3 (V1a + Jitter) & -- & -- & -- & -- & -- & -- & -- \\
 \end{table}
 
 \begin{itemize}
-    \item \todo{Phân tích mức tăng Macro $F_1$ và Accuracy qua từng cải tiến có kiểm soát so với V0 (tác động của full-train V1a vs class weight V1; tác động quyết định của fine-tuning tầng sâu V2a/V2b; tác động của ColorJitter V3/V4).}
-    \item \todo{Báo cáo kết quả kiểm định khoảng tin cậy Bootstrap 95\% giữa V4 và V2b (\texttt{results/day2\_summary.md}) để đánh giá khách quan sự chênh lệch.}
+    \item \todo{Phân tích tác động từng cải tiến: lý do V1a vượt V0 và V1 (weighted CE); bước nhảy quyết định khi mở khóa \texttt{layer4} / \texttt{layer3+layer4}; hiệu quả kết hợp với ColorJitter ở V4.}
+    \item \todo{Báo cáo kiểm định khoảng tin cậy \textbf{Bootstrap 95\%} giữa V4 và V2b (\texttt{results/day2\_summary.md}) cùng chi phí năng lượng CodeCarbon (Wh / $\text{g CO}_2\text{e}$).}
 \end{itemize}
 
-\figplaceholder{Biểu đồ so sánh Macro F1 và Accuracy qua các phiên bản V0--V4 trên Validation}{Gợi ý: Xuất biểu đồ cột từ \texttt{results/day2\_comparison.csv} vào \texttt{Hinhve/val\_comparison.png}.}
+\figplaceholder{Đường học và so sánh các phiên bản V0--V4 trên tập Validation}{Gợi ý: Chèn tệp có sẵn \texttt{results/day2\_curves.png} vào \texttt{Hinhve/day2\_curves.png}.}
 % \begin{figure}[H]
 %     \centering
-%     \includegraphics[width=0.9\textwidth]{Hinhve/val_comparison.png}
-%     \caption{So sánh Macro $F_1$ và Accuracy của các phiên bản trên tập Validation}
+%     \includegraphics[width=0.92\textwidth]{Hinhve/day2_curves.png}
+%     \caption{Đường học và so sánh Macro $F_1$ / Accuracy các phiên bản trên tập Validation}
 %     \label{fig:val_comparison}
 % \end{figure}
 
-\section{Phân tích chi tiết theo lớp và phân tích lỗi}
-\todo{Điền chỉ số từng lớp của Baseline V0 và mô hình cải tiến tốt nhất từ \texttt{results/day2\_class\_f1.csv} / báo cáo phân loại:}
+\section{Phân tích chi tiết theo từng lớp và bằng chứng giảm lỗi}
+\todo{Điền chỉ số từng lớp từ \texttt{results/day2\_class\_f1.csv} và đối chiếu ma trận nhầm lẫn của V0 vs V4:}
 
 \begin{table}[H]
 \centering
@@ -107,16 +138,16 @@ V3 (V1a + Jitter) & -- & -- & -- & -- & -- & -- & -- \\
 \end{tabularx}}
 \end{table}
 
-\figplaceholder{Ma trận nhầm lẫn (Confusion Matrix) và trực quan hóa vùng chú ý Grad-CAM}{Gợi ý: Đặt ma trận nhầm lẫn và ảnh Grad-CAM \cite{selvaraju2017gradcam} của các ca dự đoán đúng/nhầm tiêu biểu (ví dụ \texttt{plastic}--\texttt{glass}, \texttt{paper}--\texttt{cardboard}, \texttt{trash}) vào \texttt{Hinhve/}.}
+\figplaceholder{So sánh Ma trận nhầm lẫn (V0 vs V4) và trực quan hóa Grad-CAM}{Gợi ý: Đặt song song \texttt{results/resnet50\_baseline/val\_confusion\_matrix.png} và \texttt{results/resnet50\_v4/val\_confusion\_matrix.png} cùng ảnh Grad-CAM \cite{selvaraju2017gradcam} (bước Ngày 3) vào \texttt{Hinhve/}.}
 % \begin{figure}[H]
 %     \centering
-%     \includegraphics[width=0.9\textwidth]{Hinhve/confusion_matrix_and_gradcam.png}
-%     \caption{Ma trận nhầm lẫn và trực quan hóa Grad-CAM trên các mẫu tiêu biểu}
+%     \includegraphics[width=0.92\textwidth]{Hinhve/cm_v0_vs_v4.png}
+%     \caption{So sánh ma trận nhầm lẫn giữa Baseline V0 và bản cải tiến V4}
 %     \label{fig:cm_gradcam}
 % \end{figure}
 
-\section{Đánh giá cuối cùng trên tập Test: Baseline V0 và bản cải tiến V4}
-\todo{LƯU Ý PHƯƠNG PHÁP LUẬN: Tuyệt đối giữ tập Test (1.236 ảnh) độc lập cho đánh giá cuối sau khi đã khóa lựa chọn mô hình từ Validation; không trộn số liệu Validation vào Bảng \ref{tab:test_v0_v4}. Điền kết quả V0 từ \texttt{results/resnet50\_baseline/test\_metrics.json} và bổ sung kết quả Test V4 sau khi hoàn thành Ngày 3.}
+\section{Đánh giá Test cuối và So sánh toàn diện với SOTA (Kunwar, 2026)}
+\todo{LƯU Ý PHƯƠNG PHÁP LUẬN: Tuyệt đối giữ tập Test (1.236 ảnh) độc lập cho đánh giá cuối sau khi đã khóa lựa chọn từ Validation; không trộn số liệu Validation vào cột Test. Điền số liệu V0 từ \texttt{results/resnet50\_baseline/test\_metrics.json} và bổ sung số liệu Test V4 sau bước T17 (Ngày 3).}
 
 \begin{table}[H]
 \centering
@@ -135,9 +166,6 @@ ResNet50 V4 (Cải tiến -- Ngày 3) & -- & -- & -- & -- & -- \\
 \hline
 \end{tabularx}}
 \end{table}
-
-\section{So sánh với các mô hình State-of-the-Art (Kunwar, 2026)}
-\todo{Đối chiếu trực tiếp kết quả tập Test của nhóm với toàn bộ bảng chuẩn SOTA trong bài báo gốc Kunwar (2026) \cite{kunwar2026garbage,he2016deep,tan2021efficientnetv2,howard2017mobilenets} (Bảng 2 của bài báo):}
 
 \begin{table}[H]
 \centering
@@ -164,7 +192,7 @@ EfficientNetV2M-384 & Kunwar (2026) & -- & -- & -- & -- \\
 \hline
 EfficientNetV2S-Original & Kunwar (2026) & -- & -- & -- & -- \\
 \hline\hline
-\textbf{ResNet50 V0 (Baseline SOTA tái lập)} & \textbf{Nhóm} & -- & -- & -- & -- \\
+\textbf{ResNet50 V0 (Baseline SOTA tái lập)} & \textbf{Nhóm (Test)} & -- & -- & -- & -- \\
 \hline
 \textbf{ResNet50 V4 (Cải tiến của nhóm)} & \textbf{Nhóm} & -- & -- & -- & -- \\
 \hline
@@ -174,17 +202,15 @@ EfficientNetV2S-Original & Kunwar (2026) & -- & -- & -- & -- \\
 \end{table}
 
 \begin{itemize}
-    \item \todo{\textbf{Kiểm chứng mốc tái lập SOTA (V0):} So sánh ResNet50 V0 của nhóm với ResNet50 trong Kunwar (2026) để chứng minh bản tái lập đạt độ tương đương, đủ điều kiện làm mốc SOTA công bằng.}
-    \item \todo{\textbf{Đánh giá mức vượt trội của bản cải tiến (V4):} So sánh V4 với mốc ResNet50 gốc trong bài báo, đồng thời đối chiếu với các kiến trúc mạnh hơn như ResNet101 và EfficientNetV2S/M về cả độ chính xác, số lượng tham số và điện năng tiêu thụ.}
-    \item \todo{\textbf{Mở rộng (tùy chọn):} Nếu các thành viên khác trong nhóm huấn luyện thêm mô hình khác trên cùng bộ chia 80/10/10, bổ sung dòng đối chiếu vào Bảng \ref{tab:sota_comparison}.}
+    \item \todo{\textbf{So sánh hiệu năng phân loại:} Đánh giá mức vượt trội của V4 so với mốc ResNet50 tái lập V0 và đối chiếu với ResNet101 / EfficientNetV2S trong Kunwar (2026) \cite{kunwar2026garbage,he2016deep,tan2021efficientnetv2,howard2017mobilenets}.}
+    \item \todo{\textbf{Lưu ý đối chiếu năng lượng:} Ghi rõ không so sánh trực tiếp kWh giữa các phần cứng và kích thước ảnh khác nhau như bằng chứng thuật toán.}
 \end{itemize}
 
-\section{Thảo luận và đánh giá hạn chế}
+\section{Thảo luận và hạn chế thực nghiệm}
 \begin{itemize}
-    \item \todo{Thảo luận lý do vì sao lớp \texttt{trash} (ít mẫu, đa dạng hình thái) và các cặp lớp vật liệu phản chiếu vẫn còn nhầm lẫn.}
-    \item \todo{Nhận xét sự đánh đổi giữa mở khóa nhiều tầng (\texttt{layer3+layer4}), chi phí huấn luyện và khả năng triển khai suy luận thời gian thực trên hệ thống EcoSort AI.}
+    \item \todo{Thảo luận nguyên nhân các lỗi còn tồn tại ở lớp \texttt{trash} và các cặp vật liệu phản chiếu; nêu rõ giới hạn mới chạy 1 seed (\texttt{42}) và cần đánh giá thêm trên tập ảnh thực tế (OOD).}
 \end{itemize}
 
-\todo{Kết chương: Tóm tắt kết quả thực nghiệm, khẳng định giá trị cải tiến của V4 so với Baseline SOTA tái lập V0 và dẫn sang Chương 6 (Kết luận).}
+\todo{Kết chương: Tóm tắt các kết quả đánh giá và khẳng định vị thế mô hình cải tiến so với SOTA, viết 1--2 câu dẫn sang Chương 5 về hệ thống web EcoSort AI phục vụ triển khai và demo mô hình.}
 
 \end{document}

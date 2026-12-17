@@ -1,0 +1,59 @@
+\documentclass[../BaoCao_AI.tex]{subfiles}
+\begin{document}
+
+% Mục bắt buộc của giảng viên: (5) Kiến trúc hệ thống (đặt gọn làm lớp triển khai & Demo mô hình)
+
+\todo{Mở đầu chương: Viết 1 đoạn ngắn làm rõ vai trò của Chương 5: đóng gói mô hình AI đã nghiên cứu thành hệ thống web EcoSort AI để minh họa khả năng suy luận thời gian thực và kiểm chứng quy trình tiền xử lý đầu cuối.}
+
+\section{Kiến trúc đường ống suy luận AI và hệ thống Demo EcoSort AI}
+\todo{Trình bày gọn kiến trúc 3 tầng phục vụ suy luận và minh họa mô hình (tham khảo \texttt{backend/API\_CONTRACT.md}, \texttt{docs/SPEC.md} và \texttt{docs/WORKLOG.md}):}
+\begin{itemize}
+    \item \textbf{Đường ống suy luận AI (\texttt{POST /api/predict}):} Nhận ảnh \texttt{multipart/form-data} $\to$ kiểm tra hợp lệ $\to$ tiền xử lý $400 \times 400$ (\texttt{BILINEAR}) + chuẩn hóa ImageNet đồng bộ tuyệt đối với lúc huấn luyện $\to$ dịch vụ \texttt{ClassifierService} trả về nhãn Top-1 và danh sách gợi ý \textbf{Top-3}.
+    \item \textbf{Xử lý tin cậy thấp và lỗi:} Khi độ tin cậy dưới ngưỡng $0{,}70$, giao diện cho phép chọn lại từ Top-3 gợi ý; các lỗi ảnh hỏng/vượt dung lượng trả mã lỗi tường minh (\texttt{400/413/422/5xx}), không giả lập dự đoán.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt thành phần công nghệ phục vụ triển khai và Demo mô hình EcoSort AI}
+\label{tab:demo_stack}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|P{2.8cm}|P{4.4cm}|L|}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ sử dụng} & \textbf{Vai trò phục vụ mô hình AI} \\
+\hline
+AI Inference & \todo{PyTorch, Torchvision (ResNet50)} & \todo{Nạp trọng số \texttt{best.pth}, thực thi tiền xử lý và suy luận Top-3} \\
+\hline
+Backend API & \todo{FastAPI, Uvicorn (\texttt{run\_server.py})} & \todo{Cung cấp \texttt{POST /api/predict}, \texttt{/health} và phục vụ single-origin} \\
+\hline
+Frontend Demo & \todo{React 19, TypeScript, Vite, Tailwind} & \todo{Giao diện WebRTC camera / tải ảnh và trang quản lý minh họa} \\
+\hline
+Lưu trữ \& Kiểm thử & \todo{SQLite (WAL), JWT, \texttt{pytest}} & \todo{Lưu lịch sử quét minh họa và kiểm thử tự động API/mô hình} \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\figplaceholder{Sơ đồ kiến trúc luồng suy luận AI và hệ thống Demo EcoSort AI}{Gợi ý: Vẽ sơ đồ gọn luồng ảnh từ trình duyệt $\to$ FastAPI (\texttt{/api/predict}) $\to$ PyTorch ResNet50 $\to$ kết quả 10 lớp vào \texttt{Hinhve/inference\_architecture.png}.}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{Hinhve/inference_architecture.png}
+%     \caption{Kiến trúc đường ống suy luận AI và hệ thống Demo EcoSort AI}
+%     \label{fig:inference_arch}
+% \end{figure}
+
+\section{Ứng dụng minh họa EcoSort AI và kịch bản kiểm thử}
+\begin{itemize}
+    \item \textbf{Kịch bản Demo trực tiếp:} \todo{Mô tả ngắn 3 màn hình theo IFML (\texttt{/} Quét ảnh/Camera trực tiếp, \texttt{/management} Thống kê \& Giỏ ve chai loại trừ \texttt{trash}/\texttt{battery}/\texttt{biological}, \texttt{/account} Đăng nhập JWT) đủ để giảng viên kiểm chứng mô hình chạy thực tế.}
+    \item \textbf{Kiểm thử \& Trạng thái tích hợp:} \todo{Nêu kết quả kiểm thử tự động Backend/Frontend và ghi chú minh bạch phiên bản checkpoint hiện đang nạp trên Demo (V0 10 lớp, chuẩn bị tráo sang V4 ở bước T21).}
+\end{itemize}
+
+\figplaceholder{Ảnh chụp màn hình Demo ứng dụng EcoSort AI}{Gợi ý: Chèn ảnh chụp màn hình dự đoán thực tế trên \texttt{http://127.0.0.1:8000} vào \texttt{Hinhve/ui\_demo.png}.}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{Hinhve/ui_demo.png}
+%     \caption{Minh họa kết quả nhận diện mô hình trên ứng dụng EcoSort AI}
+%     \label{fig:ui_demo}
+% \end{figure}
+
+\todo{Kết chương: Khẳng định hệ thống Demo EcoSort AI vận hành ổn định, sẵn sàng tích hợp checkpoint tốt nhất và dẫn sang Chương 6 (Kết luận).}
+
+\end{document}
