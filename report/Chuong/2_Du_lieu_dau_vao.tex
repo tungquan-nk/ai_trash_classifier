@@ -80,6 +80,7 @@
     \item \textbf{Chuẩn hóa chung (Train / Val / Test):} Chuyển RGB, thay đổi kích thước về $400 \times 400$ bằng nội suy \texttt{BILINEAR}, chuẩn hóa theo trung bình và độ lệch chuẩn của ImageNet.
     \item \textbf{Tăng cường hình học nền (V0--V2b):} \todo{Liệt kê lật ngang ngẫu nhiên (\texttt{RandomHorizontalFlip}) và biến đổi affine (\texttt{RandomAffine}, góc xoay và tỷ lệ thu phóng).}
     \item \textbf{Tăng cường ánh sáng có kiểm soát (V3, V4):} \todo{Nêu phép biến đổi \texttt{ColorJitter} độ sáng/tương phản ($\pm 10\%$) áp dụng riêng trên tập Train để khắc phục độ nhạy phơi sáng.}
+    \item \textbf{Quy chuẩn chuẩn bị tập ảnh thực tế OOD Việt Nam (\texttt{T10}):} \todo{Nêu ngắn gọn quy trình kiểm tra trùng lặp SHA-256 và khóa \texttt{manifest.csv} qua \texttt{scripts/prepare\_ood.py} (\texttt{docs/OOD\_BENCHMARK\_GUIDE.md}) cho bộ 30--50 ảnh tự chụp độc lập (chưa có dữ liệu ảnh OOD).}
 \end{itemize}
 
 \todo{Kết chương: Tóm tắt lại bộ dữ liệu chuẩn đã khóa sạch không rò rỉ và dẫn sang Chương 3 về quá trình tái lập chuẩn SOTA V0, chẩn đoán lỗi và thiết kế mô hình cải tiến.}

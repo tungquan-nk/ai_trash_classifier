@@ -167,3 +167,10 @@
 - Cập nhật checkpoint FastAPI và Streamlit, giữ nguyên kiến trúc và thứ tự 10 lớp. 157 kiểm thử backend đạt, gồm upload V0/V4 và đối chiếu top 3 với PyTorch.
 - Đo độ trễ FP32 batch 1, tạo Grad-CAM cho 12 ca validation, cập nhật Chương 5 và hướng dẫn trong `results/day3_summary.md`.
 - Chưa có ảnh OOD độc lập. Đã kiểm tra logic manifest bằng dữ liệu thử. Chưa biên dịch LaTeX hoặc chạy kiểm thử giao diện React trên trình duyệt.
+
+---
+
+## Đồng bộ Báo cáo & Kịch bản Slide theo Tiến độ Ngày 3 (2026-12-17)
+- **Đối chiếu tiến độ:** Khớp Google Sheet (`17/21` Đã làm) và các kết quả đã gộp trên `main` (`5e00bce`: Test 7 mô hình `1.236` ảnh với `V4` `95,71% Acc / 95,12% Macro F1`, Grad-CAM `5/12`, benchmark `11,39 ms` GPU / `133,97 ms` CPU, tích hợp `V4` với `157` tests, prototype SE CPU, còn chờ ảnh OOD `T10/T18`).
+- **Files đã cập nhật:** Giữ nguyên `report/Chuong/4_Ket_qua_va_so_sanh_SOTA.tex` & 3 ảnh `day3_*.png` của Phú; đồng bộ khung `0_1_*`, `0_2_*`, `1_*`, `2_*`, `3_*`, `5_*`, `6_*` và `report/README.md` sang tiến độ Ngày 3; nâng cấp `report/SLIDE_SCRIPT.md` (26 slide chính + 5 Q&A) với đầy đủ số liệu & hình ảnh Ngày 3.
+- **Kiểm tra:** Script `.venv\Scripts\python.exe` xác nhận `4_Ket_qua_va_so_sanh_SOTA.tex` nguyên vẹn, 12 file `.tex` / 16 bảng `tabularx` hợp lệ (`backend=biber`), 26+5 slide & 26 đường dẫn tham chiếu tồn tại → **0 errors**.

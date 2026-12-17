@@ -2,23 +2,23 @@
 \begin{document}
 
 \section{Tổng kết các kết quả đạt được}
-\todo{Tóm tắt cô đọng các đóng góp chính đúng trọng tâm nghiên cứu AI và đối chứng SOTA:}
+\todo{Tóm tắt cô đọng các đóng góp hoàn chỉnh qua 3 ngày đúng trọng tâm nghiên cứu AI và đối chứng SOTA:}
 \begin{itemize}
-    \item \textbf{Về phân tích và tái lập SOTA:} \todo{Phân tích khoảng trống trong Kunwar (2026), kiểm toán sạch bộ Garbage Dataset (0 rò rỉ dữ liệu) và tái lập chính xác Baseline SOTA ResNet50 (V0) khớp với số liệu công bố trên tập Test.}
-    \item \textbf{Về cải tiến mô hình dựa trên chẩn đoán lỗi:} \todo{Thực hiện chuỗi ablation có kiểm soát (V1--V4) dựa trên bằng chứng phân tích 71 lỗi và độ nhạy sáng, nâng cao rõ rệt Macro $F_1$, Accuracy và giảm mạnh các cặp nhầm vật liệu so với V0.}
-    \item \textbf{Về triển khai minh họa mô hình:} \todo{Xây dựng thành công hệ thống Demo EcoSort AI vận hành theo chuẩn hợp đồng API đồng bộ tiền xử lý $400 \times 400$ và xử lý độ tin cậy thấp.}
+    \item \textbf{Về phân tích và tái lập SOTA:} \todo{Phân tích khoảng trống trong Kunwar (2026), kiểm toán sạch bộ Garbage Dataset (0 rò rỉ dữ liệu) và tái lập chính xác Baseline SOTA ResNet50 (V0) đạt 92,72\% Accuracy trên 1.236 ảnh Test (khớp sát 92,61\% của bài báo).}
+    \item \textbf{Về cải tiến mô hình và kiểm thử toàn diện Ngày 3:} \todo{Chẩn đoán 71 lỗi \& độ nhạy sáng dẫn dắt chuỗi ablation V1--V4; chốt Final Winner V4 trên Validation (96,81\% Macro F1, 32 lỗi) không đổi lại theo Test; trên tập Test đạt 95,71\% Accuracy / 95,12\% Macro F1 (giảm 90 xuống 53 lỗi so với V0), trực quan hóa Grad-CAM sửa 5/12 ca khó và đo độ trễ FP32 trung vị 11,39\,ms trên GPU / 133,97\,ms trên CPU.}
+    \item \textbf{Về triển khai minh họa mô hình:} \todo{Tích hợp thành công Final Winner V4 lên FastAPI và Streamlit với 157/157 kiểm thử backend đạt chuẩn, đồng bộ tiền xử lý $400 \times 400$ và cơ chế gợi ý Top-3.}
 \end{itemize}
 
 \section{Hạn chế còn tồn tại}
 \begin{itemize}
-    \item \todo{Hạn chế thực nghiệm: mới chạy trên một seed (\texttt{42}), chênh lệch giữa hai cấu hình dẫn đầu cần thận trọng khi kết luận thống kê, và cần hoàn tất đánh giá Test chính thức cho V4.}
-    \item \todo{Hạn chế bài toán \& dữ liệu: lớp \texttt{trash} có số mẫu ít và đa dạng hình thái; mô hình hiện mới giải quyết phân loại đơn vật thể trên mỗi ảnh thay vì nhiều rác thải lẫn nhau.}
+    \item \todo{Hạn chế thực nghiệm: toàn bộ 7 mô hình mới chạy một seed (\texttt{42}), bỏ qua TTA và multi-seed (\texttt{T15}, \texttt{T16}); chưa xác minh từng ảnh Test có trùng hoàn toàn với Kunwar (2026) và có khác biệt phần cứng khi đo điện năng.}
+    \item \todo{Hạn chế dữ liệu thực tế \& bài toán: chưa có bộ ảnh OOD tự chụp tại Việt Nam (\texttt{T10/T18}) để đo độ sụt giảm khi đổi phân phối; lớp \texttt{trash} còn nhầm nhẹ và bài toán vẫn giới hạn ở phân loại đơn vật thể trên mỗi ảnh.}
 \end{itemize}
 
 \section{Hướng phát triển trong tương lai}
 \begin{itemize}
-    \item \todo{Hoàn thiện các hạng mục Ngày 3 trong checklist: đánh giá Test chính thức V4 (T17), thu thập và kiểm thử ảnh thực tế Việt Nam OOD (T10/T18), trực quan hóa Grad-CAM (T11) và cập nhật checkpoint V4 lên web Demo (T21).}
-    \item \todo{Mở rộng thử nghiệm đa seed, áp dụng quy trình cải tiến sang kiến trúc gọn nhẹ hơn cho thiết bị biên, và nâng cấp lên Object Detection cho ảnh chứa nhiều vật thể rác.}
+    \item \todo{Thu thập 30--50 ảnh rác thực tế tại Việt Nam và chạy bộ công cụ OOD sẵn có (\texttt{scripts/prepare\_ood.py}, \texttt{scripts/evaluate\_day3.py --ood}) để kiểm chứng năng lực tổng quát hóa ngoài phân phối.}
+    \item \todo{Mở rộng nhánh prototype \texttt{SE-ResNet50} (\texttt{src/train\_resnet50\_v0\_se.py}) thành huấn luyện đầy đủ, thử nghiệm đa seed để khẳng định ý nghĩa thống kê, và nâng cấp sang Object Detection cho ảnh chứa nhiều vật thể rác.}
 \end{itemize}
 
 \end{document}

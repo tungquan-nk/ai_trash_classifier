@@ -4,13 +4,13 @@
 \chapter*{TÓM TẮT NỘI DUNG}
 \addcontentsline{toc}{chapter}{TÓM TẮT NỘI DUNG}
 
-\todo{Viết ngắn gọn 150--250 từ tóm lược toàn bộ báo cáo theo đúng trọng tâm môn Nhập môn Trí tuệ nhân tạo:}
+\todo{Viết ngắn gọn 150--250 từ tóm lược toàn bộ báo cáo theo đúng trọng tâm môn Nhập môn Trí tuệ nhân tạo và kết quả hoàn thiện đến Ngày 3:}
 
 \begin{itemize}
-    \item \textbf{Bài toán \& Phân tích SOTA:} \todo{Nêu bài toán phân loại 10 lớp rác thải sinh hoạt từ ảnh chụp thực tế và các khoảng trống rút ra khi phân tích công trình State-of-the-Art nền tảng của Kunwar (2026) trên bộ Garbage Dataset (12.259 ảnh).}
-    \item \textbf{Tái lập SOTA (V0) \& Chẩn đoán lỗi:} \todo{Tóm tắt quá trình chuyển thể trung thực Baseline ResNet50 từ bài báo sang PyTorch (V0), xác thực tương đương trên tập Test, cùng phân tích 71 lỗi và độ nhạy độ sáng làm cơ sở khoa học cho cải tiến.}
-    \item \textbf{Chuỗi cải tiến (V1--V4) \& Đối chứng SOTA:} \todo{Nêu tóm tắt kết quả chuỗi cải tiến có kiểm soát (giữ đủ tập train, tinh chỉnh 2 giai đoạn mở khóa \texttt{layer3+layer4} với frozen BN stats, tăng cường ColorJitter), nâng cao rõ rệt Macro $F_1$ và giảm mạnh lỗi so với Baseline SOTA tái lập V0.}
-    \item \textbf{Hệ thống tích hợp Demo:} \todo{Giới thiệu gọn ứng dụng web EcoSort AI như môi trường triển khai và minh họa trực quan năng lực suy luận thời gian thực của mô hình.}
+    \item \textbf{Bài toán \& Phân tích SOTA:} \todo{Nêu bài toán phân loại 10 lớp rác thải sinh hoạt từ ảnh chụp thực tế và 4 khoảng trống rút ra từ bài báo State-of-the-Art nền tảng của Kunwar (2026) trên bộ Garbage Dataset (12.259 ảnh).}
+    \item \textbf{Tái lập SOTA (V0) \& Chẩn đoán lỗi:} \todo{Tóm tắt quá trình chuyển thể trung thực Baseline ResNet50 (V0) sang PyTorch (đạt 92,72\% Test Accuracy, khớp sát 92,61\% của bài báo), cùng phân tích 71 lỗi và độ nhạy sáng trên Validation làm cơ sở cải tiến.}
+    \item \textbf{Chuỗi cải tiến (V1--V4) \& Kết quả Ngày 3:} \todo{Tóm tắt các cải tiến có kiểm soát (dữ liệu đầy đủ, tinh chỉnh 2 giai đoạn với frozen BN stats, ColorJitter $\pm 10\%$). Mô hình chốt V4 đạt 96,81\% Macro F1 trên Validation và 95,71\% Accuracy / 95,12\% Macro F1 trên 1.236 ảnh Test (giảm 90 xuống 53 lỗi so với V0), kèm Grad-CAM (sửa 5/12 ca khó) và tốc độ suy luận 11,39\,ms trên GPU / 133,97\,ms trên CPU.}
+    \item \textbf{Hệ thống tích hợp Demo:} \todo{Nêu ngắn việc đóng gói Final Winner V4 vào ứng dụng web EcoSort AI (157 backend tests đạt) nhằm minh họa suy luận thời gian thực, đồng thời chỉ rõ hạng mục đánh giá ảnh OOD Việt Nam còn chờ bộ ảnh tự chụp độc lập.}
 \end{itemize}
 
 \end{document}
