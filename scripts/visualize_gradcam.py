@@ -1,3 +1,12 @@
+"""Generate Grad-CAM visualizations for ResNet50 checkpoints (T11).
+
+Reusable across V0 (baseline) and V1-V4 checkpoints. Supports either:
+- a folder of images (class subfolders or flat), or
+- a CSV manifest (such as ``datasets/ood_vn_test/manifest.csv`` or
+  ``results/resnet50_baseline/val_mistakes.csv``).
+"""
+from __future__ import annotations
+
 """Compare predicted-class Grad-CAM on the same hard validation images."""
 import argparse
 import csv

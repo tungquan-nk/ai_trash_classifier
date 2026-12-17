@@ -1,0 +1,9 @@
+{
+  "mode": "sanity",
+  "device": "cpu",
+  "trainable_params": 787850,
+  "total_params": 24295882,
+  "mean_loss": 19.305,
+  "elapsed_sec": 0.94,
+  "status": "passed_sanity_cpu_prototype"
+}
