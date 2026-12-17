@@ -28,10 +28,13 @@ def split_paths():
 def verify():
     if Path.cwd() != PROJECT:
         raise RuntimeError(f'Run from {PROJECT}')
+    # main appended unpinned backend extras after the exact Day 1 environment.
+    pinned = Path('requirements.txt').read_bytes().split(b'\n# Backend & Test dependencies\n', 1)[0]
     for filename, digest in LOCK['sha256'].items():
-        if hashlib.sha256(Path(filename).read_bytes()).hexdigest() != digest:
+        data = pinned if filename == 'requirements.txt' else Path(filename).read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
             raise RuntimeError(f'File changed: {filename}')
-    for line in Path('requirements.txt').read_text().splitlines():
+    for line in pinned.decode().splitlines():
         package, expected = line.split('==')
         if version(package) != expected:
             raise RuntimeError(f'{package}: expected {expected}, found {version(package)}')

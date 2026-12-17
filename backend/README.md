@@ -1,7 +1,7 @@
 # AI Trash Classifier Backend
 
 Dịch vụ FastAPI này nhận một ảnh và trả về các nhãn rác có điểm cao nhất từ
-bộ phân loại ResNet50 V2 đã được cấu hình (hoặc ResNet18 qua `MODEL_ARCH`). Model được nạp một lần khi ứng dụng
+bộ phân loại ResNet50 V4 đã được cấu hình (hoặc ResNet18 qua `MODEL_ARCH`). Model được nạp một lần khi ứng dụng
 khởi động và được dùng lại cho các request dự đoán.
 
 ## Cài đặt
@@ -40,7 +40,7 @@ CUDA.
 | Biến môi trường | Mặc định | Ý nghĩa |
 | --- | --- | --- |
 | `MODEL_ARCH` | `resnet50_baseline` | Kiến trúc model (`resnet50_baseline`, `resnet50` hoặc `resnet18`). |
-| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_baseline/best.pth` | File checkpoint ResNet50 Baseline (10 lớp). |
+| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_v4/best.pth` | File checkpoint ResNet50 V4 (10 lớp). |
 | `MODEL_CLASSES_PATH` | `results/resnet50_baseline/classes.json` | Danh sách JSON các nhãn của model, theo thứ tự chỉ số đầu ra. |
 | `MODEL_DEVICE` | `auto` | Chọn thiết bị: `auto`, `cpu` hoặc `cuda`. |
 | `MODEL_TOP_K` | `3` | Số nguyên dương: số dự đoán được yêu cầu. |

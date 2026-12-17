@@ -56,7 +56,7 @@ backend/
 | Biến môi trường | Mặc định | Ghi chú |
 | :--- | :--- | :--- |
 | `MODEL_ARCH` | `resnet50_baseline` | Hỗ trợ `resnet50_baseline`, `resnet50`, `resnet18` |
-| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_baseline/best.pth` | Đường dẫn tương đối từ root hoặc tuyệt đối |
+| `MODEL_CHECKPOINT_PATH` | `checkpoints/resnet50_v4/best.pth` | Đường dẫn tương đối từ root hoặc tuyệt đối |
 | `MODEL_CLASSES_PATH` | `results/resnet50_baseline/classes.json` | Danh sách nhãn JSON khớp thứ tự output model |
 | `MODEL_DEVICE` | `auto` | `auto`, `cpu`, `cuda` |
 | `MODEL_TOP_K` | `3` | Số lượng nhãn Top-K trả về |

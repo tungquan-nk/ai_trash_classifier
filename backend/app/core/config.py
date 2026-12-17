@@ -14,7 +14,7 @@ MAX_IMAGE_PIXELS = 25_000_000
 # when the application is launched with a different working directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_MODEL_ARCH = "resnet50_baseline"
-DEFAULT_MODEL_CHECKPOINT_PATH = "checkpoints/resnet50_baseline/best.pth"
+DEFAULT_MODEL_CHECKPOINT_PATH = "checkpoints/resnet50_v4/best.pth"
 DEFAULT_MODEL_CLASSES_PATH = "results/resnet50_baseline/classes.json"
 DEFAULT_MODEL_DEVICE = "auto"
 DEFAULT_MODEL_TOP_K = 3

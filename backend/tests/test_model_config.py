@@ -25,10 +25,10 @@ def reload_config(monkeypatch, **values):
     return importlib.reload(config)
 
 
-def test_model_defaults_point_to_existing_baseline_files(monkeypatch) -> None:
+def test_model_defaults_point_to_existing_v4_files(monkeypatch) -> None:
     cfg = reload_config(monkeypatch)
     assert cfg.MODEL_ARCH == "resnet50_baseline"
-    assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_baseline/best.pth"
+    assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_v4/best.pth"
     assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "results/resnet50_baseline/classes.json"
     assert cfg.MODEL_CHECKPOINT_PATH.is_file()
     assert cfg.MODEL_CLASSES_PATH.is_file()
@@ -108,7 +108,7 @@ def test_relative_paths_do_not_depend_on_current_working_directory(monkeypatch, 
     original_cwd = Path.cwd()
     try:
         os.chdir(tmp_path)
-        assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_baseline/best.pth"
+        assert cfg.MODEL_CHECKPOINT_PATH == cfg.PROJECT_ROOT / "checkpoints/resnet50_v4/best.pth"
         assert cfg.MODEL_CLASSES_PATH == cfg.PROJECT_ROOT / "results/resnet50_baseline/classes.json"
     finally:
         os.chdir(original_cwd)

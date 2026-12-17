@@ -1,17 +1,27 @@
 # Phân loại rác với ResNet50
 https://docs.google.com/document/d/1uSDeGTBcPFo8-GwNiNQdqh1TmLyqU2lMItQFQF8_gG8/edit?usp=sharing
 
-**Tiếp tục dự án sau khi pull.** Đọc [quy tắc cho agent](AGENTS.md) và [nhật ký bàn giao](log.md) để biết bước đã hoàn thành, cấu hình đã chọn và việc tiếp theo. Phần hướng dẫn web bên dưới dùng mô hình V0.
+**Tiếp tục dự án sau khi pull.** Đọc [quy tắc cho agent](AGENTS.md) và [nhật ký bàn giao](log.md) để biết bước đã hoàn thành, cấu hình đã chọn và việc tiếp theo. EcoSort và Streamlit mặc định dùng **V4 epoch 17** trên nhánh `feature/resnet50-day3`. Xem [báo cáo ngày 3](results/day3_summary.md) và [checkpoint V4](checkpoints/resnet50_v4/best.pth). V4 đạt accuracy 95,71% và macro F1 95,12% trên 1.236 ảnh test. Chưa có điểm OOD.
 
-## Tải mô hình ngày 2
+## Chạy V4
 
-Trên nhánh `feature/resnet50-improvements`, nhóm web có thể tải trực tiếp [V4 best.pth](checkpoints/resnet50_v4/best.pth) (epoch 17, khoảng 91 MiB). V4 đạt accuracy 97,38% và macro F1 96,81% trên validation. Chưa có kết quả test V4. Xem [so sánh ngày 2](results/day2_summary.md) và [hướng dẫn thực nghiệm](configs/day2.md).
+Từ thư mục gốc, sau khi cài môi trường, chọn một lệnh phù hợp bên dưới. Lệnh đầu dùng ảnh do bạn cung cấp. Xem [cài đặt FastAPI](backend/README.md) và [giao diện EcoSort](frontend/README.md) nếu dùng ứng dụng web.
+
+```bash
+python scripts/predict_day3.py anh.jpg
+python -m streamlit run app.py
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+## Tải mô hình và tái lập thí nghiệm
+
+Xem [so sánh validation](results/day2_summary.md) và [hướng dẫn huấn luyện](configs/day2.md).
 
 Để lấy toàn bộ checkpoint, cài Git LFS rồi chạy các lệnh sau. Nếu đã clone đúng nhánh, chỉ cần chạy `git lfs pull` trong repo.
 
 ```bash
 git lfs install
-git clone --branch feature/resnet50-improvements --single-branch https://github.com/tungquan-nk/ai_trash_classifier.git
+git clone --branch feature/resnet50-day3 --single-branch https://github.com/tungquan-nk/ai_trash_classifier.git
 cd ai_trash_classifier
 git lfs pull
 ```
@@ -30,9 +40,9 @@ Nhánh `feat/resnet50-baseline` dùng PyTorch để phân loại một ảnh và
 | `clothes` | Quần áo | `shoes` | Giày dép |
 | `glass` | Thủy tinh | `trash` | Rác khác |
 
-**Dùng ngay cho web.** Nhánh này có sẵn [best.pth](checkpoints/resnet50_baseline/best.pth) ở epoch 15 và [báo cáo đánh giá](results/resnet50_baseline/test_metrics.json). Để phân loại ảnh, làm bước 1 rồi chuyển thẳng đến bước 4. Bạn có thể bỏ qua việc tải dữ liệu và huấn luyện.
+**Chạy riêng V0.** Nhánh này có sẵn [best.pth](checkpoints/resnet50_baseline/best.pth) ở epoch 15 và [báo cáo đánh giá](results/resnet50_baseline/test_metrics.json). Để phân loại ảnh, làm bước 1 rồi chuyển thẳng đến bước 4. Bạn có thể bỏ qua việc tải dữ liệu và huấn luyện.
 
-[last.pth](checkpoints/resnet50_baseline/last.pth) lưu cả trạng thái huấn luyện ở epoch 20. Backend chỉ cần `best.pth` và mã Python. Giữ nguyên đường dẫn `checkpoints/resnet50_baseline/best.pth` khi triển khai.
+[last.pth](checkpoints/resnet50_baseline/last.pth) lưu cả trạng thái huấn luyện ở epoch 20. Giữ nguyên tệp V0 để kiểm tra cấu hình ngày 1.
 
 ## 1. Cài đặt
 

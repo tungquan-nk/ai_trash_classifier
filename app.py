@@ -17,7 +17,7 @@ from torchvision.transforms import InterpolationMode
 
 BASE_DIR = Path(__file__).resolve().parent
 
-MODEL_PATH = BASE_DIR / "checkpoints" / "resnet50_baseline" / "best.pth"
+MODEL_PATH = BASE_DIR / "checkpoints" / "resnet50_v4" / "best.pth"
 CLASSES_PATH = BASE_DIR / "results" / "resnet50_baseline" / "classes.json"
 
 DEVICE = torch.device(
@@ -99,7 +99,8 @@ def load_model():
     )
 
     if isinstance(checkpoint, dict) and "model" in checkpoint:
-        classes = checkpoint.get("classes", classes)
+        if checkpoint.get("classes") != classes:
+            raise ValueError("Thứ tự nhãn không khớp với checkpoint V4.")
         state_dict = checkpoint["model"]
     else:
         state_dict = checkpoint
@@ -193,7 +194,7 @@ st.markdown(
 
 st.markdown(
     '<div class="sub-title">'
-    'Hệ thống phân loại rác sử dụng Deep Learning - ResNet50 Baseline (10 nhóm rác)'
+    'Hệ thống phân loại rác sử dụng Deep Learning - ResNet50 V4 (10 nhóm rác)'
     '</div>',
     unsafe_allow_html=True,
 )
@@ -209,7 +210,7 @@ try:
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("Model", "ResNet50 Baseline")
+    col1.metric("Model", "ResNet50 V4")
     col2.metric("Số lớp", len(classes))
     col3.metric(
         "Thiết bị",
@@ -349,5 +350,5 @@ else:
 st.divider()
 
 st.caption(
-    "AI Waste Classification Project | ResNet50 Baseline | PyTorch"
+    "AI Waste Classification Project | ResNet50 V4 | PyTorch"
 )

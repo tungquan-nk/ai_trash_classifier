@@ -146,3 +146,8 @@
 - **T13 (Nhánh mở rộng V0):** Tạo `src/train_resnet50_v0_se.py` (ResNet50 V0 + `SEBlock` + `AdamW`/`CosineAnnealingLR`); chạy `--sanity` trên CPU pass (`0.94s`, `results/resnet50_v0_se_prototype/sanity_result.json`); không train full vì máy không có CUDA.
 - **T18 (Benchmark & OOD):** Chạy `scripts/benchmark_model.py` trên 71 ảnh OOD (CPU): **V0** (`54.93%` Acc, `52.37%` Macro F1, `134.675 ms` fwd, `90.968 MiB`) vs **V4** (`56.34%` Acc, `53.77%` Macro F1, `133.246 ms` fwd, `0.043424 kWh`).
 - **T19 (App V0):** `ClassifierService` (`backend/app/services/classifier.py`) load V0 (10 lớp) và dự đoán pass 10/10 ảnh OOD `.jpg`; `pytest backend/tests` chưa chạy hết do `.venv` thiếu `sqlalchemy`.
+## 16/12/2026 – Đánh giá và tích hợp V4 trên feature/resnet50-day3
+- Khóa V4 epoch 17 bằng validation. Test 1.236 ảnh cho 7 mô hình, xác minh 8.652 dự đoán. V4 đạt 95,71% accuracy và 95,12% macro F1.
+- Cập nhật checkpoint FastAPI và Streamlit, giữ nguyên kiến trúc và thứ tự 10 lớp. 157 kiểm thử backend đạt, gồm upload V0/V4 và đối chiếu top 3 với PyTorch.
+- Đo độ trễ FP32 batch 1, tạo Grad-CAM cho 12 ca validation, cập nhật Chương 5 và hướng dẫn trong results/day3_summary.md.
+- Chưa có ảnh OOD độc lập. Đã kiểm tra logic manifest bằng dữ liệu thử. Chưa biên dịch LaTeX hoặc chạy kiểm thử giao diện React trên trình duyệt.

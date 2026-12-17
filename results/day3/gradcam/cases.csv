@@ -1,0 +1,13 @@
+path,actual,figure,v0,v4
+val/plastic/plastic_804.jpg,plastic,case_01.png,cardboard,plastic
+val/paper/paper_1001.jpg,paper,case_02.png,trash,trash
+val/glass/glass_740.jpg,glass,case_03.png,trash,trash
+val/cardboard/cardboard_623.jpg,cardboard,case_04.png,paper,cardboard
+val/trash/trash_308.jpg,trash,case_05.png,plastic,plastic
+val/metal/metal_69.jpg,metal,case_06.png,paper,metal
+val/battery/battery_56.jpg,battery,case_07.png,cardboard,cardboard
+val/shoes/shoes_566.jpg,shoes,case_08.png,glass,shoes
+val/biological/biological_569.jpg,biological,case_09.png,glass,plastic
+val/plastic/plastic_1003.jpg,plastic,case_10.png,glass,glass
+val/paper/paper_790.jpg,paper,case_11.png,cardboard,paper
+val/plastic/plastic_742.jpg,plastic,case_12.png,glass,glass
