@@ -142,3 +142,28 @@
 - **Định hướng mới:** Đặt nghiên cứu SOTA làm xương sống cho cả `report/` lẫn `report/SLIDE_SCRIPT.md` (~85% AI/SOTA: Phân tích Kunwar 2026 & 4 khoảng trống → Tái lập V0 PyTorch & xác thực Test `92,72%` → Chẩn đoán 71 lỗi & độ nhạy sáng `plastic` → Cải tiến V1–V4 → So sánh SOTA), hạ Web App EcoSort AI thành phần minh họa triển khai/demo mô hình (~10–15%).
 - **Files đã cập nhật/thay thế:** Xóa `4_Kien_truc_he_thong.tex` & `5_Ket_qua_va_so_sanh_SOTA.tex`; cập nhật `BaoCao_AI.tex`, `0_2_*`, `1_*`, `2_*`, `3_*`, `6_*`, `README.md`; tạo mới `4_Ket_qua_va_so_sanh_SOTA.tex` & `5_Kien_truc_va_demo_he_thong.tex`; viết lại `SLIDE_SCRIPT.md` (25 slide + 5 Q&A).
 - **Kiểm tra:** Script `.venv\Scripts\python.exe` xác nhận 12 file `.tex`, 18 bảng `tabularx` (khổ dọc `<= 15 cm`, `backend=biber`), 25+5 slide và 13 đường dẫn tham chiếu hợp lệ → **0 errors**.
+
+---
+
+## Chuẩn bị công cụ OOD (T10) & Benchmark V0 (T18) trên `feat/ood-benchmark-v0` (2026-12-17)
+- **Branch/Base:** `feat/ood-benchmark-v0` tách từ `main` (`b4a8099`, chưa commit).
+- **Files đã tạo:** `scripts/prepare_ood_manifest.py` (khởi tạo 10 thư mục lớp trong `datasets/ood_vn_test/`, kiểm tra ảnh lỗi & sinh `manifest.csv` kèm SHA-256), `scripts/benchmark_model.py` (đo model size, latency batch=1 CPU/CUDA, đọc `emissions.csv` và đánh giá OOD khi có ảnh), `docs/OOD_BENCHMARK_GUIDE.md`.
+- **Kết quả kiểm thử:** Chạy `.venv\Scripts\python.exe scripts\prepare_ood_manifest.py --init-dirs` (tạo 10 thư mục lớp) và `.venv\Scripts\python.exe scripts\benchmark_model.py --run v0 --warmup 5 --runs 20` trên CPU (`PyTorch 2.15.0+cpu`): V0 `90.968 MiB` (`23,771,594` params), latency forward `88.842 ms` (`11.26 FPS`), preprocess+forward `88.148 ms` (`11.34 FPS`), OOD `pending_dataset` (0 ảnh); kết quả lưu tại `results/benchmark/resnet50_baseline/`.
+- **Lưu ý bước tiếp theo:** Chép bộ ảnh OOD vào `datasets/ood_vn_test/<10_classes>/`, chạy lại `prepare_ood_manifest.py` và `benchmark_model.py --run v0` (và `--run v4` nếu cần) để có bảng OOD đầy đủ.
+
+---
+
+## Hoàn thành toàn bộ tác vụ Người hỗ trợ (T10, T11, T13, T18, T19) trên `feat/ood-benchmark-v0` (2026-12-17)
+- **T10 (OOD Dataset):** Cài `pillow-heif 1.9.0` (`--no-deps`) để đọc `.HEIC`; `scripts/prepare_ood_manifest.py` xác nhận **71 ảnh hợp lệ** đủ 10 lớp trong `datasets/ood_vn_test/manifest.csv`.
+- **T11 (Grad-CAM):** Tạo `scripts/visualize_gradcam.py` (tương thích V0–V4, hỗ trợ `.HEIC` & EXIF); xuất **15 hình Grad-CAM** các ca sai của V0 tại `results/gradcam/resnet50_baseline/`.
+- **T13 (Nhánh mở rộng V0):** Tạo `src/train_resnet50_v0_se.py` (ResNet50 V0 + `SEBlock` + `AdamW`/`CosineAnnealingLR`); chạy `--sanity` trên CPU pass (`0.94s`, `results/resnet50_v0_se_prototype/sanity_result.json`); không train full vì máy không có CUDA.
+- **T18 (Benchmark & OOD):** Chạy `scripts/benchmark_model.py` trên 71 ảnh OOD (CPU): **V0** (`54.93%` Acc, `52.37%` Macro F1, `134.675 ms` fwd, `90.968 MiB`) vs **V4** (`56.34%` Acc, `53.77%` Macro F1, `133.246 ms` fwd, `0.043424 kWh`).
+- **T19 (App V0):** `ClassifierService` (`backend/app/services/classifier.py`) load V0 (10 lớp) và dự đoán pass 10/10 ảnh OOD `.jpg`; `pytest backend/tests` chưa chạy hết do `.venv` thiếu `sqlalchemy`.
+
+---
+
+## Đánh giá và tích hợp V4 trên `feature/resnet50-day3` (2026-12-16)
+- Khóa V4 epoch 17 bằng validation. Test 1.236 ảnh cho 7 mô hình, xác minh 8.652 dự đoán. V4 đạt 95,71% accuracy và 95,12% macro F1.
+- Cập nhật checkpoint FastAPI và Streamlit, giữ nguyên kiến trúc và thứ tự 10 lớp. 157 kiểm thử backend đạt, gồm upload V0/V4 và đối chiếu top 3 với PyTorch.
+- Đo độ trễ FP32 batch 1, tạo Grad-CAM cho 12 ca validation, cập nhật Chương 5 và hướng dẫn trong `results/day3_summary.md`.
+- Chưa có ảnh OOD độc lập. Đã kiểm tra logic manifest bằng dữ liệu thử. Chưa biên dịch LaTeX hoặc chạy kiểm thử giao diện React trên trình duyệt.

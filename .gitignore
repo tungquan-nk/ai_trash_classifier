@@ -44,7 +44,7 @@ frontend/dist/
 !/checkpoints/resnet50_*/
 !/checkpoints/resnet50_*/*.pth
 /results/**
-!/results/day[12]_*.*
+!/results/day[123]_*.*
 !/results/data_audit/
 !/results/data_audit/**
 !/results/dataset_analysis/
@@ -60,3 +60,6 @@ frontend/dist/
 /references/resnet50_source/
 
 /tasks
+!/results/day3/
+!/results/day3/**
+/results/day3/ood/

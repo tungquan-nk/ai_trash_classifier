@@ -1,216 +1,171 @@
 \documentclass[../BaoCao_AI.tex]{subfiles}
 \begin{document}
 
-% Mục bắt buộc của giảng viên: (6) Kết quả đánh giá và (7) So sánh với state of the art
-
-\todo{Mở đầu chương: Viết 1 đoạn ngắn giới thiệu trọng tâm Chương 4: thiết lập phần cứng/phần mềm, xác thực bản tái lập SOTA V0 trên tập Test độc lập, đối chứng hiệu năng chuỗi cải tiến V1--V4 trên Validation, phân tích giảm lỗi từng lớp và so sánh toàn diện với bảng chuẩn SOTA của Kunwar (2026).}
+Nhóm chọn mô hình trên 1.221 ảnh xác thực, khóa bảy checkpoint rồi đánh giá trên cùng 1.236 ảnh kiểm thử. Tất cả kết quả của nhóm dùng một seed (42).
 
 \section{Môi trường thực nghiệm và cấu hình huấn luyện}
-\todo{Điền thông số phần cứng, môi trường phần mềm và siêu tham số chuẩn chung (xem \texttt{log.md}, \texttt{configs/day1.md}, \texttt{configs/day2.md}):}
+Nhóm dùng RTX 3050 Laptop 4\,GB, Python 3.10.12, PyTorch 2.6.0 và CUDA 12.6. Mỗi lần huấn luyện khởi tạo từ ImageNet, dùng ảnh RGB $400\times400$, chuẩn hóa ImageNet, Adam và tối đa 20 epoch. Đầu phân loại bắt đầu với tốc độ học 0,001. Khi tinh chỉnh, tốc độ ban đầu là 0,0001 cho đầu phân loại và 0,00001 cho các khối được mở. Nhóm tích lũy gradient để mỗi lần cập nhật đầy đủ sử dụng 32 ảnh.
 
+\section{Chọn checkpoint trên tập xác thực}
+Mỗi lần chạy giữ epoch có accuracy cao nhất. Nhóm so sánh các checkpoint bằng macro F1, sau đó xét accuracy và lỗi từng lớp.
 \begin{table}[H]
 \centering
-\caption{Thông số môi trường thực nghiệm và cấu hình huấn luyện}
-\label{tab:exp_setup}
-{\small\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{|P{4.2cm}|L|}
-\hline
-\textbf{Hạng mục} & \textbf{Cấu hình sử dụng} \\
-\hline
-Phần cứng (GPU / RAM / CPU) & \todo{VD: NVIDIA RTX 3050 Laptop 4\,GB, ...} \\
-\hline
-Ngôn ngữ \& Thư viện & \todo{Python, PyTorch + CUDA, scikit-learn, CodeCarbon} \\
-\hline
-Kích thước đầu vào & \todo{$400 \times 400$ RGB, chuẩn hóa ImageNet} \\
-\hline
-Siêu tham số chung & \todo{Seed 42, số epoch tối đa, effective batch size, learning rate} \\
-\hline
-\end{tabularx}}
-\end{table}
-
-\section{Xác thực tái lập thành công SOTA (V0) trên tập Test độc lập}
-\todo{Điền kết quả đánh giá tập Test (1.236 ảnh) của bản tái lập V0 từ \texttt{results/resnet50\_baseline/test\_metrics.json} để chứng minh sự tương đồng với ResNet50 gốc trong Kunwar (2026), qua đó xác lập tư cách mốc đối chứng SOTA công bằng:}
-
-\begin{table}[H]
-\centering
-\caption{Xác thực bản tái lập SOTA (V0) so với ResNet50 công bố trong Kunwar (2026)}
-\label{tab:v0_repro_verify}
-{\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{|L|P{2.4cm}|M{1.7cm}|M{1.7cm}|M{1.8cm}|M{1.6cm}|}
-\hline
-\textbf{Mô hình} & \textbf{Tập đánh giá} & \makecell{\textbf{Accuracy}\\\textbf{(\%)}} & \makecell{\textbf{Macro}\\\textbf{F1 (\%)}} & \makecell{\textbf{Weighted}\\\textbf{F1 (\%)}} & \makecell{\textbf{F1 \texttt{trash}}\\\textbf{(\%)}} \\
-\hline
-ResNet50-256 (Kunwar 2026) & Test bài báo & -- & -- & -- & -- \\
-\hline
-ResNet50-384 (Kunwar 2026) & Test bài báo & -- & -- & -- & -- \\
-\hline
-ResNet50-Original (Kunwar 2026) & Test bài báo & -- & -- & -- & -- \\
-\hline
-\textbf{ResNet50 V0 (Tái lập -- Nhóm)} & \textbf{Test nhóm} & -- & -- & -- & -- \\
-\hline
-\end{tabularx}}
-\end{table}
-
-\figplaceholder{Ma trận nhầm lẫn của Baseline SOTA tái lập (V0) trên tập Test (1.236 ảnh)}{Gợi ý: Chèn tệp ảnh có sẵn \texttt{results/resnet50\_baseline/confusion\_matrix.png} vào \texttt{Hinhve/v0\_test\_cm.png} và bỏ chú thích lệnh bên dưới.}
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[width=0.85\textwidth]{Hinhve/v0_test_cm.png}
-%     \caption{Ma trận nhầm lẫn của bản tái lập V0 trên tập Test độc lập}
-%     \label{fig:v0_test_cm}
-% \end{figure}
-
-\section{Kết quả đối chứng chuỗi cải tiến (V1--V4) với V0 trên Validation}
-\todo{Điền số liệu thực nghiệm trên tập Validation (1.221 ảnh) từ \texttt{results/day1\_summary.md} và \texttt{results/day2\_summary.md} để chứng minh hiệu quả từng bước cải tiến so với Baseline V0:}
-
-\begin{table}[H]
-\centering
-\caption{Kết quả đối chứng các phiên bản cải tiến (V1--V4) so với Baseline SOTA tái lập (V0) trên tập Validation}
+\caption{Kết quả xác thực, thời gian các epoch và điện năng ước tính khi huấn luyện}
 \label{tab:val_ablation}
-{\footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\textwidth}{|L|M{1.0cm}|M{1.5cm}|M{1.2cm}|M{1.4cm}|M{1.0cm}|M{1.5cm}|M{1.5cm}|}
-\hline
-\textbf{Phiên bản} & \textbf{Epoch} & \makecell{\textbf{Macro}\\\textbf{F1 (\%)}} & \makecell{\textbf{Acc}\\\textbf{(\%)}} & \makecell{\textbf{F1 \texttt{trash}}\\\textbf{(\%)}} & \makecell{\textbf{Số}\\\textbf{lỗi}} & \makecell{\textbf{Thời}\\\textbf{gian}} & \makecell{\textbf{Điện năng}\\\textbf{(Wh)}} \\
-\hline
-\textbf{V0 (Baseline SOTA)} & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-V1a (Full train) & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-V1 (Class weight) & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-V2a (Mở \texttt{layer4}) & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-V2b (Mở \texttt{layer3+4}) & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-V3 (V1a + Jitter) & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-\textbf{V4 (V2b + Jitter)} & -- & -- & -- & -- & -- & -- & -- \\
-\hline
-\end{tabularx}}
-\end{table}
-
-\begin{itemize}
-    \item \todo{Phân tích tác động từng cải tiến: lý do V1a vượt V0 và V1 (weighted CE); bước nhảy quyết định khi mở khóa \texttt{layer4} / \texttt{layer3+layer4}; hiệu quả kết hợp với ColorJitter ở V4.}
-    \item \todo{Báo cáo kiểm định khoảng tin cậy \textbf{Bootstrap 95\%} giữa V4 và V2b (\texttt{results/day2\_summary.md}) cùng chi phí năng lượng CodeCarbon (Wh / $\text{g CO}_2\text{e}$).}
-\end{itemize}
-
-\figplaceholder{Đường học và so sánh các phiên bản V0--V4 trên tập Validation}{Gợi ý: Chèn tệp có sẵn \texttt{results/day2\_curves.png} vào \texttt{Hinhve/day2\_curves.png}.}
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[width=0.92\textwidth]{Hinhve/day2_curves.png}
-%     \caption{Đường học và so sánh Macro $F_1$ / Accuracy các phiên bản trên tập Validation}
-%     \label{fig:val_comparison}
-% \end{figure}
-
-\section{Phân tích chi tiết theo từng lớp và bằng chứng giảm lỗi}
-\todo{Điền chỉ số từng lớp từ \texttt{results/day2\_class\_f1.csv} và đối chiếu ma trận nhầm lẫn của V0 vs V4:}
-
-\begin{table}[H]
-\centering
-\caption{So sánh hiệu năng theo từng lớp giữa Baseline V0 và mô hình cải tiến tốt nhất}
-\label{tab:per_class_f1}
 {\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{|L|M{1.6cm}|M{1.5cm}|M{1.5cm}|M{1.6cm}|M{1.5cm}|M{1.5cm}|}
+\begin{tabularx}{\textwidth}{|L|C|C|C|C|C|C|C|}
 \hline
-\multirow{2}{*}{\textbf{Lớp}} & \multicolumn{3}{c|}{\makecell{\textbf{Baseline V0}\\\textbf{(SOTA tái lập)}}} & \multicolumn{3}{c|}{\makecell{\textbf{Mô hình cải tiến}\\\textbf{(V4)}}} \\
-\cline{2-7}
- & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1 (\%)} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1 (\%)} \\
+Mẫu & Epoch & \makecell{Macro\\F1 (\%)} & Acc (\%) & \makecell{F1 trash\\(\%)} & Lỗi & Phút:giây & Wh \\
 \hline
-\texttt{battery} & -- & -- & -- & -- & -- & -- \\
+V0 & 15 & 93,73 & 94,19 & 85,11 & 71 & 19:56 & -- \\
 \hline
-\texttt{biological} & -- & -- & -- & -- & -- & -- \\
+V1a & 19 & 94,13 & 94,51 & 86,67 & 67 & 22:03 & 26,52 \\
 \hline
-\texttt{cardboard} & -- & -- & -- & -- & -- & -- \\
+V1 & 12 & 93,12 & 93,69 & 81,63 & 77 & 18:51 & 22,53 \\
 \hline
-\texttt{clothes} & -- & -- & -- & -- & -- & -- \\
+V2a & 14 & 96,27 & 96,56 & 90,32 & 42 & 28:47 & 31,96 \\
 \hline
-\texttt{glass} & -- & -- & -- & -- & -- & -- \\
+V2b & 17 & 96,60 & 97,05 & 88,42 & 36 & 39:39 & 43,69 \\
 \hline
-\texttt{metal} & -- & -- & -- & -- & -- & -- \\
+V3 & 16 & 93,60 & 94,02 & 84,21 & 73 & 24:58 & 26,55 \\
 \hline
-\texttt{paper} & -- & -- & -- & -- & -- & -- \\
-\hline
-\texttt{plastic} & -- & -- & -- & -- & -- & -- \\
-\hline
-\texttt{shoes} & -- & -- & -- & -- & -- & -- \\
-\hline
-\texttt{trash} & -- & -- & -- & -- & -- & -- \\
+V4 & 17 & 96,81 & 97,38 & 88,42 & 32 & 40:21 & 43,42 \\
 \hline
 \end{tabularx}}
 \end{table}
+Dấu gạch ngang chỉ số liệu thiếu. CodeCarbon ước tính điện năng của hệ thống. V1a dùng đầy đủ 9.802 ảnh và cải thiện macro F1 so với V0, trong khi tăng trọng số lớp ở V1 làm điểm giảm. Tinh chỉnh khối cuối ở V2a giảm 25 lỗi so với V1a. Mở thêm khối áp chót ở V2b giảm tiếp 6 lỗi. Thay đổi độ sáng và tương phản khi cố định backbone (V3) chưa cải thiện so với V1a.
 
-\figplaceholder{So sánh Ma trận nhầm lẫn (V0 vs V4) và trực quan hóa Grad-CAM}{Gợi ý: Đặt song song \texttt{results/resnet50\_baseline/val\_confusion\_matrix.png} và \texttt{results/resnet50\_v4/val\_confusion\_matrix.png} cùng ảnh Grad-CAM \cite{selvaraju2017gradcam} (bước Ngày 3) vào \texttt{Hinhve/}.}
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[width=0.92\textwidth]{Hinhve/cm_v0_vs_v4.png}
-%     \caption{So sánh ma trận nhầm lẫn giữa Baseline V0 và bản cải tiến V4}
-%     \label{fig:cm_gradcam}
-% \end{figure}
+V4 kết hợp cách tinh chỉnh của V2b và biến đổi ảnh của V3. V4 dẫn V2b 0,22 điểm phần trăm macro F1 theo số liệu chưa làm tròn. Khoảng bootstrap ghép cặp 95\% từ $-0{,}62$ đến $+1{,}02$ điểm phần trăm chứa 0. Nhóm giữ V4 epoch 17 cho ứng dụng nhưng chưa thể khẳng định lợi thế ổn định qua các lần huấn luyện.
 
-\section{Đánh giá Test cuối và So sánh toàn diện với SOTA (Kunwar, 2026)}
-\todo{LƯU Ý PHƯƠNG PHÁP LUẬN: Tuyệt đối giữ tập Test (1.236 ảnh) độc lập cho đánh giá cuối sau khi đã khóa lựa chọn từ Validation; không trộn số liệu Validation vào cột Test. Điền số liệu V0 từ \texttt{results/resnet50\_baseline/test\_metrics.json} và bổ sung số liệu Test V4 sau bước T17 (Ngày 3).}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.97\textwidth]{day3_comparison.png}
+\caption{Accuracy và macro F1. Hai tập được biểu diễn riêng, chỉ điểm xác thực dùng để chọn mô hình.}
+\end{figure}
 
+\section{Kết quả trên tập kiểm thử}
 \begin{table}[H]
 \centering
-\caption{Kết quả đánh giá cuối cùng trên tập Test (1.236 ảnh): Baseline SOTA tái lập (V0) so với bản cải tiến (V4)}
+\caption{Kiểm thử trên 1.236 ảnh. Các chỉ số sau cột số ảnh đúng có đơn vị phần trăm.}
 \label{tab:test_v0_v4}
-{\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{|L|M{1.6cm}|M{1.6cm}|M{1.7cm}|M{1.5cm}|M{1.7cm}|}
+{\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|L|C|C|C|C|C|C|}
 \hline
-\textbf{Mô hình} & \makecell{\textbf{Test Acc}\\\textbf{(\%)}} & \makecell{\textbf{Macro F1}\\\textbf{(\%)}} & \makecell{\textbf{Weighted}\\\textbf{F1 (\%)}} & \makecell{\textbf{F1 \texttt{trash}}\\\textbf{(\%)}} & \makecell{\textbf{Độ trễ}\\\textbf{(ms/ảnh)}} \\
+Mẫu & Đúng & Acc & \makecell{Macro\\F1} & \makecell{Weighted\\F1} & F1 trash & \makecell{Precision\\metal}\\
 \hline
-ResNet50 V0 (Baseline SOTA tái lập) & -- & -- & -- & -- & -- \\
+V0 & 1146 & 92,72 & 92,06 & 92,74 & 83,15 & 79,28 \\
 \hline
-ResNet50 V4 (Cải tiến -- Ngày 3) & -- & -- & -- & -- & -- \\
+V1a & 1158 & 93,69 & 92,95 & 93,68 & 83,72 & 81,13 \\
 \hline
-\textbf{Mức cải thiện ($\Delta = \text{V4} - \text{V0}$)} & -- & -- & -- & -- & -- \\
+V1 & 1153 & 93,28 & 92,73 & 93,29 & 84,78 & 79,65 \\
+\hline
+V2a & 1179 & 95,39 & 94,96 & 95,37 & 86,67 & 91,92 \\
+\hline
+V2b & 1184 & 95,79 & 95,46 & 95,79 & 89,36 & 91,00 \\
+\hline
+V3 & 1157 & 93,61 & 92,93 & 93,64 & 83,15 & 78,57 \\
+\hline
+V4 & 1183 & 95,71 & 95,12 & 95,71 & 85,71 & 91,75 \\
 \hline
 \end{tabularx}}
 \end{table}
+V4 giảm từ 90 xuống 53 lỗi so với V0 và tăng 3,06 điểm phần trăm macro F1. V2b đúng nhiều hơn V4 một ảnh trên tập kiểm thử. Nhóm giữ nguyên lựa chọn trước kiểm thử để tránh dùng chính tập này cho việc chọn mô hình.
+
+\section{Phân tích lỗi và Grad-CAM}
+\begin{table}[H]
+\centering
+\caption{Precision, recall và F1 theo lớp trên tập kiểm thử (\%)}
+\label{tab:per_class_f1}
+{\footnotesize
+\begin{tabularx}{\textwidth}{|P{2.2cm}|C|C|C|C|C|C|}
+\hline
+Lớp & \multicolumn{3}{c|}{V0} & \multicolumn{3}{c|}{V4}\\
+\hline
+ & Precision & Recall & F1 & Precision & Recall & F1\\
+\hline
+battery & 94,74 & 93,51 & 94,12 & 100,00 & 97,40 & 98,68 \\
+\hline
+biological & 98,57 & 97,18 & 97,87 & 95,95 & 100,00 & 97,93 \\
+\hline
+cardboard & 93,01 & 93,66 & 93,33 & 97,14 & 95,77 & 96,45 \\
+\hline
+clothes & 98,95 & 99,47 & 99,21 & 99,47 & 99,47 & 99,47 \\
+\hline
+glass & 93,25 & 86,86 & 89,94 & 94,35 & 95,43 & 94,89 \\
+\hline
+metal & 79,28 & 94,62 & 86,27 & 91,75 & 95,70 & 93,68 \\
+\hline
+paper & 92,86 & 86,67 & 89,66 & 95,31 & 90,37 & 92,78 \\
+\hline
+plastic & 86,83 & 90,06 & 88,41 & 92,07 & 93,79 & 92,92 \\
+\hline
+shoes & 98,63 & 98,63 & 98,63 & 98,63 & 98,63 & 98,63 \\
+\hline
+trash & 86,05 & 80,43 & 83,15 & 86,67 & 84,78 & 85,71 \\
+\hline
+\end{tabularx}}
+\end{table}
+V4 nhận đúng 39 trong 46 ảnh rác khác. Có 5 ảnh thủy tinh bị gán thành nhựa và 5 ảnh nhựa bị gán thành thủy tinh.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.65\textwidth]{day3_test_v4.png}
+\caption{Ma trận nhầm lẫn V4 trên tập kiểm thử. Hàng là nhãn thật, cột là nhãn dự đoán.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\textwidth]{day3_gradcam.png}
+\caption{Ảnh xác thực và Grad-CAM của V0, V4. V4 nhận đúng hộp nhựa mà V0 nhầm thành bìa.}
+\end{figure}
+Nhóm áp dụng Grad-CAM \cite{selvaraju2017gradcam} tại khối cuối cho 12 ảnh xác thực chọn từ các lỗi của V0. V4 sửa đúng 5 ảnh. Vùng sáng cho thấy tín hiệu liên quan đến lớp dự đoán. Mẫu chọn lọc này không đại diện cho toàn bộ tập ảnh.
+
+\section{Đối chiếu với nghiên cứu của Kunwar}
+Bảng 2 của Kunwar \cite{kunwar2026garbage} công bố accuracy 92,61\% cho RN50 và 95,13\% cho EN-V2S ở kích thước gốc. V0 của nhóm đạt 92,72\%, gần với mốc RN50. V4 đạt 95,71\%. Chưa xác minh hai nghiên cứu dùng cùng từng ảnh kiểm thử. Bài báo ghi F1 mà không tách macro và weighted trong bảng này. Khác biệt về chia dữ liệu, môi trường và cách đo năng lượng giới hạn việc so sánh trực tiếp. Các mốc trên chỉ dùng tham khảo.
 
 \begin{table}[H]
 \centering
-\caption{So sánh kết quả trên tập Test với các mô hình State-of-the-Art trong Kunwar (2026)}
+\caption{Các mốc tham khảo từ Bảng 2 của Kunwar \cite{kunwar2026garbage}. Điện năng lấy riêng cột Develop.}
 \label{tab:sota_comparison}
 {\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{|L|P{2.2cm}|M{1.5cm}|M{1.7cm}|M{1.6cm}|M{1.6cm}|}
+\begin{tabularx}{\textwidth}{|P{3cm}|C|C|C|C|C|}
 \hline
-\textbf{Mô hình} & \textbf{Nguồn} & \makecell{\textbf{Accuracy}\\\textbf{(\%)}} & \makecell{\textbf{Macro /}\\\textbf{W. F1}} & \makecell{\textbf{Thời}\\\textbf{gian}} & \makecell{\textbf{Năng lượng}\\\textbf{(kWh)}} \\
+Mô hình & Acc (\%) & Recall & F1 & Giây & kWh\\
 \hline
-MobileNet-384 & Kunwar (2026) & -- & -- & -- & -- \\
+EN-V2M & 94,15 & 0,93 & 0,93 & 7137,81 & 0,312758 \\
 \hline
-ResNet50-256 & Kunwar (2026) & -- & -- & -- & -- \\
+EN-V2M-256 & 93,61 & 0,93 & 0,93 & 6169,28 & 0,268021 \\
 \hline
-ResNet50-384 & Kunwar (2026) & -- & -- & -- & -- \\
+EN-V2M-384 & 94,58 & 0,94 & 0,94 & 8084,41 & 0,349793 \\
 \hline
-ResNet50-Original & Kunwar (2026) & -- & -- & -- & -- \\
+EN-V2S & 95,13 & 0,95 & 0,95 & 6057,87 & 0,260761 \\
 \hline
-ResNet101-Original & Kunwar (2026) & -- & -- & -- & -- \\
+EN-V2S-256 & 93,77 & 0,94 & 0,93 & 5908,89 & 0,253505 \\
 \hline
-EfficientNetV2S-384 & Kunwar (2026) & -- & -- & -- & -- \\
+EN-V2S-384 & 94,50 & 0,94 & 0,94 & 4044,54 & 0,173350 \\
 \hline
-EfficientNetV2M-384 & Kunwar (2026) & -- & -- & -- & -- \\
+MN & 66,94 & 0,65 & 0,65 & 2420,15 & 0,105006 \\
 \hline
-EfficientNetV2S-Original & Kunwar (2026) & -- & -- & -- & -- \\
-\hline\hline
-\textbf{ResNet50 V0 (Baseline SOTA tái lập)} & \textbf{Nhóm (Test)} & -- & -- & -- & -- \\
+MN-256 & 67,88 & 0,66 & 0,66 & 2480,46 & 0,107556 \\
 \hline
-\textbf{ResNet50 V4 (Cải tiến của nhóm)} & \textbf{Nhóm} & -- & -- & -- & -- \\
+MN-384 & 70,39 & 0,68 & 0,68 & 2536,73 & 0,109357 \\
 \hline
-\todo{Mô hình mở rộng khác (nếu ghép thêm)} & \todo{Nhóm} & -- & -- & -- & -- \\
+RN50 & 92,61 & 0,92 & 0,92 & 5228,93 & 0,225157 \\
+\hline
+RN50-256 & 91,91 & 0,91 & 0,91 & 5830,07 & 0,251346 \\
+\hline
+RN50-384 & 92,39 & 0,92 & 0,92 & 5643,32 & 0,246099 \\
+\hline
+RN101 & 92,77 & 0,93 & 0,93 & 7331,92 & 0,317505 \\
+\hline
+RN101-256 & 92,31 & 0,92 & 0,92 & 5147,28 & 0,222811 \\
+\hline
+RN101-384 & 92,64 & 0,93 & 0,92 & 7445,92 & 0,327963 \\
 \hline
 \end{tabularx}}
 \end{table}
+EN-V2S và EN-V2M chỉ EfficientNetV2S và EfficientNetV2M, MN chỉ MobileNet, RN50 và RN101 chỉ ResNet50 và ResNet101. Hậu tố 256 hoặc 384 chỉ kích thước đầu vào của biến thể tương ứng.
 
-\begin{itemize}
-    \item \todo{\textbf{So sánh hiệu năng phân loại:} Đánh giá mức vượt trội của V4 so với mốc ResNet50 tái lập V0 và đối chiếu với ResNet101 / EfficientNetV2S trong Kunwar (2026) \cite{kunwar2026garbage,he2016deep,tan2021efficientnetv2,howard2017mobilenets}.}
-    \item \todo{\textbf{Lưu ý đối chiếu năng lượng:} Ghi rõ không so sánh trực tiếp kWh giữa các phần cứng và kích thước ảnh khác nhau như bằng chứng thuật toán.}
-\end{itemize}
+\section{Chi phí triển khai và giới hạn}
+V4 có 23.771.594 tham số, checkpoint 90,97 MiB. Nhóm đo riêng lượt truyền xuôi FP32, một ảnh mỗi lượt, 10 lượt làm nóng và 100 lượt đo. Trên RTX 3050 Laptop, trung vị là 11,39 ms và phân vị 95 là 15,42 ms. Trên i5-12500H với 4 luồng, các giá trị là 133,97 và 233,76 ms. Kết quả chưa bao gồm tải ảnh và xử lý yêu cầu web.
 
-\section{Thảo luận và hạn chế thực nghiệm}
-\begin{itemize}
-    \item \todo{Thảo luận nguyên nhân các lỗi còn tồn tại ở lớp \texttt{trash} và các cặp vật liệu phản chiếu; nêu rõ giới hạn mới chạy 1 seed (\texttt{42}) và cần đánh giá thêm trên tập ảnh thực tế (OOD).}
-\end{itemize}
-
-\todo{Kết chương: Tóm tắt các kết quả đánh giá và khẳng định vị thế mô hình cải tiến so với SOTA, viết 1--2 câu dẫn sang Chương 5 về hệ thống web EcoSort AI phục vụ triển khai và demo mô hình.}
-
+EcoSort dùng V4 với cùng thứ tự 10 nhãn và phép chuẩn hóa. Nhóm chưa có bộ ảnh Việt Nam độc lập để đánh giá thay đổi phân phối. Mỗi đầu vào vẫn nhận một nhãn trong 10 lớp. Cần kiểm tra thêm ảnh đa vật thể, nền phức tạp và các trường hợp ngoài phạm vi trước khi kết luận về sử dụng thực tế.
 \end{document}
